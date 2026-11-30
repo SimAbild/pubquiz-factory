@@ -1,6 +1,24 @@
 # Pubquiz Factory — projektnoter til Claude
 
-Simon arbejder på projektet fra både bærbar og stationær. Denne fil er den fælles hukommelse — hold "Status" opdateret, når et byggetrin er færdigt.
+Simon arbejder på projektet fra både bærbar og stationær. Denne fil er den fælles hukommelse — hold "Status" og "Overlevering" opdateret, når et byggetrin er færdigt eller en session slutter.
+
+Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-guidelines.md
+
+## Overlevering (seneste session, 2026-11-30, bærbar)
+
+Simon flytter til **stationæren**. Gjort i denne session (commit `1b87124` + denne):
+- Stakken gjort ens på alle maskiner: låste image-versioner, porte 15678/17474/17687, projektnavn `pubquiz-factory`.
+- Scripts: `scripts/setup.ps1`, `scripts/export-workflows.ps1`, `scripts/import-workflows.ps1`.
+- 4 test-workflows eksporteret til `factory/n8n-workflows/` (github test, neo4j test, Gemini test, ollama neo4j test).
+- Denne fil + `docs/claude/simon-guidelines.md` lagt i repoet.
+
+**Første gang på stationæren — hjælp ham igennem i denne rækkefølge og tjek hvert trin af:**
+1. `factory/.env` findes med de SAMME værdier som på den bærbare (han indsætter dem selv — bed ikke om at se dem).
+2. Docker Desktop kører → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1`. Ved "FEJL:" — læs beskeden; ved reserveret port: vælg en anden i `.env`.
+3. http://localhost:15678 → opret ejerkonto → `scripts\import-workflows.ps1`.
+4. Opret credentials i n8n: Gemini + Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD). Kør de importerede test-workflows for at bekræfte.
+5. Node.js LTS installeret (`winget install OpenJS.NodeJS.LTS`) → `npm install` i `app/` → `npx expo start` virker.
+6. Derefter: **B6 QuizCard** som øvelse (se Status).
 
 ## Status
 
