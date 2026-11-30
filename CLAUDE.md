@@ -17,9 +17,11 @@ Stationæren er sat op og virker: Docker-stakken kører, 4 test-workflows import
 
 ## Status
 
-- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B6 færdige.
+- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B7 færdige.
 - B6 QuizCard (2026-11-30): `app/src/components/QuizCard.js` viser navn (fed), "tid · pris" og alle tags som mærker. `app/src/utils/format.js` har `formatPrice` (null → "Price unknown", 0 → "Free") og `formatTime` (null → "Start time unknown"). Simon skrev `formatTime` selv.
-- **Næste: B7 — Detaljeside og navigation** (guide afsnit 6.8, "B7"). Pladsholderen `app/src/app/quiz/[id].js` findes. QuizCard skal have en `onPress`-prop (skærmen bestemmer navigationen), detaljesiden finder quizzen ud fra id. Henvisninger: `Pressable` + `onPress` i `app/src/components/WeekStrip.js`, filter-funktion i `app/src/utils/quizzes.js` (find ligner). Detaljesiden kan vise det, kortet ikke viser: `deal`, `endTime`, `prize`, `signUpType`.
+- B7 Detaljeside (2026-11-30): QuizCard er en `Pressable` med `onPress`-prop; `index.js` navigerer med ``router.push(`/quiz/${item.id}`)``. `app/src/app/quiz/[id].js` henter id med `useLocalSearchParams`, finder quizzen med `getQuizById` (`find`, i `utils/quizzes.js`) og viser navn + sted; ukendt id → "Quiz not found". Simon forstår nu fil-baseret routing (`[id]` = pladsholder) og Stack som "bunke papirer".
+- **Næste: B8 — Oprydning** (`npx expo lint`, fjern ubrugte imports — fx `PlaceholderScreen` i `quiz/[id].js` hvis den stadig står der).
+- **Til sidst (Simons ønske):** layout på QuizCard og detaljesiden skal matche `design/Pub Quiz CPH – app screens.html`. Detaljesiden mangler også `deal`, `prize`, `endTime`, `signUpType`.
 
 **Beslutninger (Simon, 2026-11-30) — afviger fra guiden:**
 - Kortet viser **alle tags**, ikke "maks 3 + +N". Begrundelse: der kommer ikke mange tags pr. quiz.

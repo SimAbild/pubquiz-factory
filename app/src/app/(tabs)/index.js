@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {FlatList, StyleSheet, Text, View} from 'react-native';
-
+import {router} from 'expo-router'
 import { getTodayName } from '../../utils/days';
 
 import {getAllQuizzes} from "../../services/quizzes";
@@ -25,7 +25,8 @@ export default function AllQuizzesScreen() {
       <FlatList
           data={quizzesForDay}
           keyExtractor={(quiz) => quiz.id}
-          renderItem={({item}) => <QuizCard quiz={item}/>}
+          renderItem={({item}) => <QuizCard quiz={item} onPress={() => router.push(`/quiz/${item.id}`)}/>}
+
           ListEmptyComponent={<Text>No quizzes added yet</Text>}
         />
 

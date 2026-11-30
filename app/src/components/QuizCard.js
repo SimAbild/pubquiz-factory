@@ -1,18 +1,18 @@
-import {StyleSheet, Text, View} from 'react-native'
+import {Pressable, StyleSheet, Text, View} from 'react-native'
 import {formatPrice, formatTime} from "../utils/format";
 
-export default function QuizCard({quiz}) {
+export default function QuizCard({quiz, onPress}) {
     return (
-        <View style={styles.card}>
+        <Pressable style={styles.card} onPress={onPress}>
 
             <Text style={styles.name}>{quiz.name}</Text>
             <Text>{formatTime(quiz.startTime)} · {formatPrice(quiz.priceDkk)}</Text>
-
             <View style={styles.tags}>
                 {quiz.tags.map((tag) => (<Text style={styles.tag} key={tag}>{tag}</Text>))}
             </View>
 
-        </View>
+
+        </Pressable>
     )
 }
 
