@@ -20,7 +20,11 @@ Stationæren er sat op og virker: Docker-stakken kører, 4 test-workflows import
 - Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B7 færdige.
 - B6 QuizCard (2026-11-30): `app/src/components/QuizCard.js` viser navn (fed), "tid · pris" og alle tags som mærker. `app/src/utils/format.js` har `formatPrice` (null → "Price unknown", 0 → "Free") og `formatTime` (null → "Start time unknown"). Simon skrev `formatTime` selv.
 - B7 Detaljeside (2026-11-30): QuizCard er en `Pressable` med `onPress`-prop; `index.js` navigerer med ``router.push(`/quiz/${item.id}`)``. `app/src/app/quiz/[id].js` henter id med `useLocalSearchParams`, finder quizzen med `getQuizById` (`find`, i `utils/quizzes.js`) og viser navn + sted; ukendt id → "Quiz not found". Simon forstår nu fil-baseret routing (`[id]` = pladsholder) og Stack som "bunke papirer".
-- **Næste: B8 — Oprydning** (`npx expo lint`, fjern ubrugte imports — fx `PlaceholderScreen` i `quiz/[id].js` hvis den stadig står der).
+- B8 (2026-11-30): ESLint sat op (`app/eslint.config.js`, `npm run lint` i `app/`), 0 fejl/advarsler.
+- F1 (2026-11-30): `factory/prompts/spec-template.md` (Steel House-eksempel: admin-besked → AI-svar som JSON) og `factory/prompts/refine-prompt.md` (rolle, input med `{{ADMIN_MESSAGE}}`/`{{PAGE_TEXT}}`/`{{TAGS}}`/`{{SIMILAR_QUIZZES}}`, regler, output, eksempel). Testet i Google AI Studio: "tidspunkt mangler" og "deal med pris" giver begge rigtigt svar. Claude skrev prompten på Simons ønske — reglerne er hans egne beslutninger fra B6.
+  - **Vedligehold:** blokken "Det viser appen i dag" i `refine-prompt.md` skal opdateres, når kortet eller detaljesiden ændres — ellers skriver AI'en forkerte acceptkriterier.
+  - Gemini kan ikke selv åbne links: Refine-workflowet (F3) skal hente sidens tekst med en HTTP Request-node og sende den som `{{PAGE_TEXT}}`.
+- **Næste: F2 — Quizzer ind i Neo4j** (guide afsnit 7.6). Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
 - **Til sidst (Simons ønske):** layout på QuizCard og detaljesiden skal matche `design/Pub Quiz CPH – app screens.html`. Detaljesiden mangler også `deal`, `prize`, `endTime`, `signUpType`.
 
 **Beslutninger (Simon, 2026-11-30) — afviger fra guiden:**
