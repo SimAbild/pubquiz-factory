@@ -4,21 +4,16 @@ Simon arbejder på projektet fra både bærbar og stationær. Denne fil er den f
 
 Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-guidelines.md
 
-## Overlevering (seneste session, 2026-11-30, bærbar)
+## Overlevering (seneste session, 2026-11-30, stationær)
 
-Simon flytter til **stationæren**. Gjort i denne session (commit `1b87124` + denne):
-- Stakken gjort ens på alle maskiner: låste image-versioner, porte 15678/17474/17687, projektnavn `pubquiz-factory`.
-- Scripts: `scripts/setup.ps1`, `scripts/export-workflows.ps1`, `scripts/import-workflows.ps1`.
-- 4 test-workflows eksporteret til `factory/n8n-workflows/` (github test, neo4j test, Gemini test, ollama neo4j test).
-- Denne fil + `docs/claude/simon-guidelines.md` lagt i repoet.
+Stationæren er sat op og virker: Docker-stakken kører, 4 test-workflows importeret, credentials oprettet (alle tests grønne), `npx expo start` virker.
+- Fundet og rettet: `react-dom` (hentet automatisk som peer dependency i 19.3.1) passede ikke med `react` 19.3.0 → `npm ci` fejlede på ren maskine. Låst til 19.3.0 i `app/package.json` (commit `cb51206`).
 
-**Første gang på stationæren — hjælp ham igennem i denne rækkefølge og tjek hvert trin af:**
-1. `factory/.env` findes med de SAMME værdier som på den bærbare (han indsætter dem selv — bed ikke om at se dem).
-2. Docker Desktop kører → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1`. Ved "FEJL:" — læs beskeden; ved reserveret port: vælg en anden i `.env`.
-3. http://localhost:15678 → opret ejerkonto → `scripts\import-workflows.ps1`.
-4. Opret credentials i n8n: Gemini + Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD). Kør de importerede test-workflows for at bekræfte.
-5. Node.js LTS installeret (`winget install OpenJS.NodeJS.LTS`) → `npm install` i `app/` → `npx expo start` virker.
-6. Derefter: **B6 QuizCard** som øvelse (se Status).
+**Åbne punkter:**
+- **Næste gang på den bærbare:** `git pull` → `npm ci` i `app/` (ikke `npm install`). Tjek `npm --version` — stationæren har 11.6.2; forskellig npm-version giver støj i `package-lock.json` (fx `"libc"`-linjer).
+- **Credential-id'er er forskellige på de to maskiner.** Workflows eksporteret fra én maskine peger på credentials, der ikke findes på den anden → noderne skal have credential valgt igen efter import. Ikke løst. Mulig løsning at drøfte med Simon: flyt credentials krypteret med `n8n export:credentials` / `import:credentials` (virker fordi `N8N_ENCRYPTION_KEY` er ens) — uden for Git, ligesom `.env`.
+- Læringsnote: han har ikke svaret på, hvad `N8N_ENCRYPTION_KEY` bruges til (krypterer credentials i n8n's database). Tag det op sammen med punktet ovenfor.
+- Valgfrit, eget commit: `npx expo install --check` foreslår `expo ~58.1.0` og `expo-router ~58.0.33`. Kør aldrig `npm audit fix --force` (bryder SDK-låste versioner).
 
 ## Status
 
@@ -41,7 +36,7 @@ Simon flytter til **stationæren**. Gjort i denne session (commit `1b87124` + de
 
 ## Lokal opsætning (ens på alle maskiner)
 
-- Ny maskine: installer Docker Desktop, Node.js LTS, Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials i n8n.
+- Ny maskine: installer Docker Desktop, Node.js LTS, Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials i n8n inde fra hver node ("Create new credential", så noden kobles): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163) → `npm ci` i `app/` → `npx expo start`.
 - Før maskineskift: `scripts\export-workflows.ps1` → commit → push. Efter: `git pull` → `scripts\import-workflows.ps1`.
 - Porte (kun 127.0.0.1): **n8n 15678**, **Neo4j 17474 (HTTP) / 17687 (Bolt)**. Kan overskrives i `.env`. Guiden nævner 5678/7474 — brug portene her.
 - Compose-projektnavn `pubquiz-factory`; volumes hedder `factory_*` (bevarer den bærbares data). Image-versioner er låst i `factory/docker-compose.yml`.
