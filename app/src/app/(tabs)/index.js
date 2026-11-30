@@ -6,6 +6,7 @@ import { getTodayName } from '../../utils/days';
 import {getAllQuizzes} from "../../services/quizzes";
 import {getQuizzesForDay} from "../../utils/quizzes";
 import WeekStrip from "../../components/WeekStrip";
+import QuizCard from "../../components/QuizCard";
 
 export default function AllQuizzesScreen() {
   const [selectedDay, setSelectedDay] = useState(getTodayName());
@@ -24,7 +25,7 @@ export default function AllQuizzesScreen() {
       <FlatList
           data={quizzesForDay}
           keyExtractor={(quiz) => quiz.id}
-          renderItem={({item}) => <Text>{item.name}</Text>}
+          renderItem={({item}) => <QuizCard quiz={item}/>}
           ListEmptyComponent={<Text>No quizzes added yet</Text>}
         />
 
