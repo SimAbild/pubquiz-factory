@@ -4,20 +4,27 @@ Simon arbejder på projektet fra både bærbar og stationær. Denne fil er den f
 
 Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-guidelines.md
 
-## Overlevering (seneste session, 2026-11-30, stationær)
+## Overlevering (seneste session, 2026-11-30, stationær → i morgen 2026-12-01)
 
-Stationæren er sat op og virker: Docker-stakken kører, 4 test-workflows importeret, credentials oprettet (alle tests grønne), `npx expo start` virker.
-- Fundet og rettet: `react-dom` (hentet automatisk som peer dependency i 19.3.1) passede ikke med `react` 19.3.0 → `npm ci` fejlede på ren maskine. Låst til 19.3.0 i `app/package.json` (commit `cb51206`).
+**Gjort 2026-11-30 (stationær, alt committet og pushet):**
+- Stationæren sat op (Docker-stak, workflows importeret, credentials Gemini/Neo4j/GitHub oprettet, Expo virker). `react-dom` låst til 19.3.0, så `npm ci` virker fra bunden.
+- App: B6 QuizCard, B7 detaljeside, B8 ESLint. Data rettet efter Simons gennemgang (pris = deltagelse, deals i `deal`, Kapiche fjernet).
+- Fabrik: F1 prompt + spec-skabelon, testet i AI Studio.
+- Læringsstil skrevet i `docs/claude/simon-guidelines.md` — **læs den først**. Ren FØR/EFTER-kode virkede; ord-tunge forklaringer og symboler i kode gjorde ikke.
 
-**Åbne punkter:**
-- **Næste gang på den bærbare:** `git pull` → `npm ci` i `app/` (ikke `npm install`). Tjek `npm --version` — stationæren har 11.6.2; forskellig npm-version giver støj i `package-lock.json` (fx `"libc"`-linjer).
-- **Credential-id'er er forskellige på de to maskiner.** Workflows eksporteret fra én maskine peger på credentials, der ikke findes på den anden → noderne skal have credential valgt igen efter import. Ikke løst. Mulig løsning at drøfte med Simon: flyt credentials krypteret med `n8n export:credentials` / `import:credentials` (virker fordi `N8N_ENCRYPTION_KEY` er ens) — uden for Git, ligesom `.env`.
-- Læringsnote: han har ikke svaret på, hvad `N8N_ENCRYPTION_KEY` bruges til (krypterer credentials i n8n's database). Tag det op sammen med punktet ovenfor.
-- Valgfrit, eget commit: `npx expo install --check` foreslår `expo ~58.1.0` og `expo-router ~58.0.33`. Kør aldrig `npm audit fix --force` (bryder SDK-låste versioner).
+**Start i morgen — tjek af i denne rækkefølge:**
+1. **Bærbar?** `git pull` → `npm ci` i `app/` (nye pakker: react-dom-rettelse + ESLint). Tjek `npm --version` mod stationærens 11.6.2. Ingen n8n-workflows er ændret i dag, så import er ikke nødvendig. **Stationær?** Bare `git pull`.
+2. Docker Desktop kører → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` (sikker at køre igen) → n8n på http://localhost:15678.
+3. **Beslut credential-problemet, før F2-workflowet eksporteres** (første rigtige workflow, der skal i Git): credential-id'er er forskellige på de to maskiner, så et workflow eksporteret fra én maskine mister sin Neo4j-credential på den anden. Forslag: flyt credentials krypteret med `n8n export:credentials --all` / `import:credentials` (virker, fordi `N8N_ENCRYPTION_KEY` er ens), uden for Git ligesom `.env`. Simon har ikke svaret på, hvad `N8N_ENCRYPTION_KEY` bruges til — tag det op her.
+4. **F2 — Quizzer ind i Neo4j** (guide linje 951). Nyt n8n-workflow "Neo4j – synk quizzer": hent quizzes.json fra main → én item pr. quiz → byg fast embed-tekst (navn, sted, dage, tags) → Ollama `http://ollama:11434/api/embed` → Neo4j `MERGE` på id + `(Quiz)-[:HAS_TAG]->(Tag)` → `CREATE VECTOR INDEX` (768, cosine). Start fra det importerede "ollama neo4j test"-workflow, som allerede kalder begge. Færdig når: én Quiz-node pr. quiz (17) i Neo4j Browser (http://localhost:17474), og en ny kørsel giver ikke flere noder.
+
+**Øvrige åbne punkter:**
+- Valgfrit, eget commit: `npx expo install --check` foreslår `expo ~58.1.0` og `expo-router ~58.0.33`. Kør aldrig `npm audit fix --force`.
+- Små tomme-linjer-oprydninger i `app/src` blev sprunget over i B8 (kosmetisk).
 
 ## Status
 
-- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B7 færdige.
+- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B8 færdige. Fabrik: F1 færdig.
 - B6 QuizCard (2026-11-30): `app/src/components/QuizCard.js` viser navn (fed), "tid · pris" og alle tags som mærker. `app/src/utils/format.js` har `formatPrice` (null → "Price unknown", 0 → "Free") og `formatTime` (null → "Start time unknown"). Simon skrev `formatTime` selv.
 - B7 Detaljeside (2026-11-30): QuizCard er en `Pressable` med `onPress`-prop; `index.js` navigerer med ``router.push(`/quiz/${item.id}`)``. `app/src/app/quiz/[id].js` henter id med `useLocalSearchParams`, finder quizzen med `getQuizById` (`find`, i `utils/quizzes.js`) og viser navn + sted; ukendt id → "Quiz not found". Simon forstår nu fil-baseret routing (`[id]` = pladsholder) og Stack som "bunke papirer".
 - B8 (2026-11-30): ESLint sat op (`app/eslint.config.js`, `npm run lint` i `app/`), 0 fejl/advarsler.
@@ -35,7 +42,7 @@ Stationæren er sat op og virker: Docker-stakken kører, 4 test-workflows import
 ## Sådan hjælper du Simon
 
 - Han er datamatikerstuderende (3. semester) og skal kunne forklare alt til eksamen. **Han skriver selv al app-kode.**
-- Byggetrin laves som øvelser: færdigt eksempel → udfyld `____` → facit + fejlfindingstabel. Hvert hint peger nøjagtigt på fil + linje, hvor lignende kode er brugt (tjek linjenumre med grep først).
+- Byggetrin laves i små skridt, hvor hvert skridt kan ses (på telefonen / i n8n / i Neo4j Browser): ren FØR-blok → ren EFTER-blok → kort nummereret "Det skal du gøre"-liste → hvad han skal se. Når han har set mønstret, får han selv en lille opgave med "input → output"-eksempler (virkede for `formatTime` og `getQuizById`). `____`-udfyldning og lange tabeller forvirrede ham.
 - Guide-afsnit: tabeller "Ændring / Hvorfor (til eksamen)", markering ⚙️ Opsætning vs 🔨 Du bygger selv.
 - Typiske fejl: forkert placeret `}` i JSX-props, `=` i stedet for `=>`, glemt placeholder-tekst. Giv præcise linjehints.
 - Svar på dansk.
