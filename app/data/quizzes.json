@@ -11,7 +11,7 @@
     "endTime": null,
     "priceDkk": 89,
     "priceNote": null,
-    "deal": null,
+    "deal": "Free bar 1 hour",
     "prize": null,
     "signUpType": "unknown",
     "signUpUrl": null,
@@ -30,7 +30,7 @@
     "endTime": null,
     "priceDkk": 89,
     "priceNote": null,
-    "deal": null,
+    "deal": "Free bar 1 hour",
     "prize": null,
     "signUpType": "instagram",
     "signUpUrl": null,
@@ -104,14 +104,14 @@
     "days": ["Tuesday", "Thursday"],
     "startTime": "19:00",
     "endTime": null,
-    "priceDkk": 70,
+    "priceDkk": 0,
     "priceNote": null,
-    "deal": null,
+    "deal": "Free beer 1 hour: 70 kr",
     "prize": null,
     "signUpType": "email",
     "signUpUrl": null,
     "quizUrl": null,
-    "tags": ["Deal", "Email sign-up"]
+    "tags": ["Free", "Deal", "Email sign-up"]
   },
   {
     "id": "grisen",
@@ -123,33 +123,14 @@
     "days": ["Wednesday"],
     "startTime": "19:00",
     "endTime": null,
-    "priceDkk": null,
-    "priceNote": "150 kr (incl. free draught)",
-    "deal": null,
+    "priceDkk": 0,
+    "priceNote": null,
+    "deal": "Free draught during the quiz: 150 kr",
     "prize": null,
     "signUpType": "online",
     "signUpUrl": null,
     "quizUrl": null,
-    "tags": ["Deal", "Prize", "Online sign-up"]
-  },
-  {
-    "id": "kapiche",
-    "name": "Kapiche",
-    "venue": "Kapiche",
-    "address": null,
-    "latitude": null,
-    "longitude": null,
-    "days": ["Wednesday"],
-    "startTime": "20:00",
-    "endTime": null,
-    "priceDkk": null,
-    "priceNote": null,
-    "deal": null,
-    "prize": null,
-    "signUpType": "tickets",
-    "signUpUrl": null,
-    "quizUrl": null,
-    "tags": ["Prize", "Tickets"]
+    "tags": ["Free", "Deal", "Prize", "Online sign-up"]
   },
   {
     "id": "leanowski",
@@ -180,14 +161,14 @@
     "days": ["Wednesday"],
     "startTime": "21:00",
     "endTime": null,
-    "priceDkk": null,
+    "priceDkk": 0,
     "priceNote": null,
     "deal": null,
     "prize": null,
     "signUpType": "none",
     "signUpUrl": null,
     "quizUrl": null,
-    "tags": ["No sign-up"]
+    "tags": ["Free", "No sign-up", "Drop-in"]
   },
   {
     "id": "nostress",
@@ -199,14 +180,14 @@
     "days": ["Tuesday"],
     "startTime": "19:00",
     "endTime": null,
-    "priceDkk": null,
+    "priceDkk": 0,
     "priceNote": null,
     "deal": null,
     "prize": null,
     "signUpType": "online",
     "signUpUrl": null,
     "quizUrl": null,
-    "tags": ["Book online", "Drop-in"]
+    "tags": ["Free", "Book online", "Drop-in"]
   },
   {
     "id": "proud-mary",
@@ -239,7 +220,7 @@
     "endTime": null,
     "priceDkk": 50,
     "priceNote": null,
-    "deal": null,
+    "deal": "Free beer 1 hour",
     "prize": null,
     "signUpType": "online",
     "signUpUrl": null,
@@ -258,7 +239,7 @@
     "endTime": null,
     "priceDkk": 50,
     "priceNote": null,
-    "deal": null,
+    "deal": "1 free beer",
     "prize": null,
     "signUpType": "unknown",
     "signUpUrl": null,
@@ -275,14 +256,14 @@
     "days": ["Tuesday"],
     "startTime": "20:00",
     "endTime": null,
-    "priceDkk": null,
+    "priceDkk": 0,
     "priceNote": null,
     "deal": null,
     "prize": null,
-    "signUpType": "door",
+    "signUpType": "drop-in",
     "signUpUrl": null,
     "quizUrl": null,
-    "tags": ["Sign up at door", "First come first served"]
+    "tags": ["Free", "Drop-in", "First come first served"]
   },
   {
     "id": "the-fluffy-duck",
@@ -298,10 +279,10 @@
     "priceNote": null,
     "deal": null,
     "prize": null,
-    "signUpType": "unknown",
+    "signUpType": "online",
     "signUpUrl": null,
     "quizUrl": null,
-    "tags": ["Free", "Prize"]
+    "tags": ["Free", "Prize", "Online sign-up"]
   },
   {
     "id": "the-moose",
@@ -315,7 +296,7 @@
     "endTime": null,
     "priceDkk": 50,
     "priceNote": null,
-    "deal": null,
+    "deal": "1 free draught",
     "prize": null,
     "signUpType": "sms",
     "signUpUrl": null,
@@ -332,13 +313,13 @@
     "days": ["Thursday"],
     "startTime": "19:00",
     "endTime": null,
-    "priceDkk": null,
-    "priceNote": "150 kr (incl. free draught)",
-    "deal": null,
+    "priceDkk": 0,
+    "priceNote": null,
+    "deal": "Free beer all night: 150 kr",
     "prize": null,
     "signUpType": "email",
     "signUpUrl": null,
     "quizUrl": null,
-    "tags": ["Deal", "Prize", "Email sign-up"]
+    "tags": ["Free", "Deal", "Prize", "Email sign-up"]
   }
 ]
