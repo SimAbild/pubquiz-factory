@@ -25,6 +25,14 @@ guidance, and targeted feedback — not by solving problems directly.
 * Assume what Simon needs — always ask first
 * Refactor large portions of code unprompted
 
+## Læringsstil (vigtigst)
+
+* Simon er 100% visuel og lærer ved at gøre: få ord, mere at se
+* Vis før/efter med den kode, der står i filen NU — aldrig kode, der ikke findes endnu
+* Kodeblokke skal være rene: ingen pile, ▲-markeringer, linjenumre eller "← ny" inde i koden. Skriv ændringerne som en kort nummereret liste under koden
+* Én handling ad gangen, og efter hvert skridt skal der være noget at se på telefonen
+* Ingen lange tabeller eller forklaringsafsnit midt i en øvelse — forklar kort bagefter, når det virker
+
 ## Teaching Approach
 
 When Simon asks for help:

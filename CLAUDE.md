@@ -17,14 +17,14 @@ Stationæren er sat op og virker: Docker-stakken kører, 4 test-workflows import
 
 ## Status
 
-- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B5 committet.
-- **Næste: B6 — QuizCard** (guide afsnit 6.8, "B6"), lavet som øvelse (se nedenfor).
-  - Ny fil `app/src/components/QuizCard.js`: navn, tid, pris, max 3 tags + "+N" (slice).
-  - Null-håndtering: `priceDkk` er null i flere quizzer (se `app/data/quizzes.json`).
-  - Formatering af tid/pris som små funktioner i ny fil `app/src/utils/format.js`.
-  - Erstat `<Text>{item.name}</Text>` i `app/src/app/(tabs)/index.js` med `<QuizCard quiz={item} />`.
-  - Gode henvisninger: props-destrukturering, StyleSheet og betinget style i `app/src/components/WeekStrip.js`; util-funktion i `app/src/utils/quizzes.js`.
-- Læringsnote: tjek kort at han forstår, at `item` i `renderItem` er hele quiz-objektet (ikke id'et fra `keyExtractor`).
+- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B6 færdige.
+- B6 QuizCard (2026-11-30): `app/src/components/QuizCard.js` viser navn (fed), "tid · pris" og alle tags som mærker. `app/src/utils/format.js` har `formatPrice` (null → "Price unknown", 0 → "Free") og `formatTime` (null → "Start time unknown"). Simon skrev `formatTime` selv.
+- **Næste: B7 — Detaljeside og navigation** (guide afsnit 6.8, "B7"). Pladsholderen `app/src/app/quiz/[id].js` findes. QuizCard skal have en `onPress`-prop (skærmen bestemmer navigationen), detaljesiden finder quizzen ud fra id. Henvisninger: `Pressable` + `onPress` i `app/src/components/WeekStrip.js`, filter-funktion i `app/src/utils/quizzes.js` (find ligner). Detaljesiden kan vise det, kortet ikke viser: `deal`, `endTime`, `prize`, `signUpType`.
+
+**Beslutninger (Simon, 2026-11-30) — afviger fra guiden:**
+- Kortet viser **alle tags**, ikke "maks 3 + +N". Begrundelse: der kommer ikke mange tags pr. quiz.
+- Kortet viser kun **starttid** (kun én quiz har sluttid).
+- Data: `priceDkk` = pris for at **deltage** (0 = gratis). Pris for et tilbud (fri bar osv.) står i `deal`-teksten, fx "Free beer 1 hour: 70 kr". "No sign-up" betyder altid også "Drop-in". Basement mandag starter faktisk 00:00. Kapiche er fjernet med vilje.
 
 ## Sådan hjælper du Simon
 
