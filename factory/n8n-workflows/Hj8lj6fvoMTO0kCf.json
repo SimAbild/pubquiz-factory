@@ -1,0 +1,109 @@
+{
+  "updatedAt": "2026-11-20T15:41:41.144Z",
+  "createdAt": "2026-11-20T15:30:03.572Z",
+  "id": "Hj8lj6fvoMTO0kCf",
+  "name": "github test",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f0523d3c-d22e-4393-92c5-18509695b9f9",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "resource": "repository",
+        "operation": "get",
+        "owner": {
+          "__rl": true,
+          "value": "SimAbild",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "pubquiz-factory",
+          "mode": "list",
+          "cachedResultName": "pubquiz-factory",
+          "cachedResultUrl": "https://github.com/SimAbild/pubquiz-factory"
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "position": [
+        224,
+        0
+      ],
+      "id": "c82b2b33-7de3-4b18-a7a5-88de4004b916",
+      "name": "Get a repository",
+      "webhookId": "69436af7-1771-48e9-843e-578de650eb0d",
+      "credentials": {
+        "githubApi": {
+          "id": "JJ37PRzk078xFzs9",
+          "name": "GitHub account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Get a repository",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "1620af43-958a-496d-9085-85cb3d06bdd0",
+  "activeVersionId": null,
+  "versionCounter": 15,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-20T15:30:03.572Z",
+      "createdAt": "2026-11-20T15:30:03.572Z",
+      "role": "workflow:owner",
+      "workflowId": "Hj8lj6fvoMTO0kCf",
+      "projectId": "NuNlA5pAdU64Du0o",
+      "project": {
+        "updatedAt": "2026-11-20T14:50:35.358Z",
+        "createdAt": "2026-11-20T14:47:31.498Z",
+        "id": "NuNlA5pAdU64Du0o",
+        "name": "Simon Abildtrup <abildtrup123@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "72fc5d4b-d326-46a2-90ad-2ec886127cb0"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

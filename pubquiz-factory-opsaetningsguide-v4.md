@@ -191,6 +191,8 @@ git push
 
 # 3. Docker-stakken på den bærbare
 
+> **Opdateret:** Stakken er siden gjort ens på alle maskiner. Den gældende opsætning er `factory/docker-compose.yml` (låste versioner) og `scripts/setup.ps1`. Portene er nu **n8n 15678** og **Neo4j 17474/17687** i stedet for 5678/7474 nedenfor. Se "Lokal opsætning" i `CLAUDE.md`.
+
 ## 3.1 Installer Docker Desktop
 
 **PowerShell (din bærbare)**

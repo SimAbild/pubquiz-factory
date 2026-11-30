@@ -1,0 +1,106 @@
+{
+  "updatedAt": "2026-11-20T15:43:44.705Z",
+  "createdAt": "2026-11-20T15:42:46.053Z",
+  "id": "OEXniA0tQhDYL7L9",
+  "name": "neo4j test",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "78d42071-0d4e-43fb-929c-cf32df747a9a",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://neo4j:7474/db/neo4j/query/v2 ",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "statement",
+              "value": "RETURN 1 AS test"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "b97e46c6-80f5-4428-8ee2-ef446c0cfdc4",
+      "name": "HTTP Request",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "QSSBqOBhbYfZY7ES",
+          "name": "neo4j"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "da42e541-cd7a-4953-93fa-8c554b6bdc7f",
+  "activeVersionId": null,
+  "versionCounter": 11,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-20T15:42:46.053Z",
+      "createdAt": "2026-11-20T15:42:46.053Z",
+      "role": "workflow:owner",
+      "workflowId": "OEXniA0tQhDYL7L9",
+      "projectId": "NuNlA5pAdU64Du0o",
+      "project": {
+        "updatedAt": "2026-11-20T14:50:35.358Z",
+        "createdAt": "2026-11-20T14:47:31.498Z",
+        "id": "NuNlA5pAdU64Du0o",
+        "name": "Simon Abildtrup <abildtrup123@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "72fc5d4b-d326-46a2-90ad-2ec886127cb0"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

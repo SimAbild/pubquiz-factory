@@ -1,0 +1,130 @@
+{
+  "updatedAt": "2026-11-20T15:29:54.778Z",
+  "createdAt": "2026-11-20T14:56:44.667Z",
+  "id": "TJFITE3X6oC2ToHw",
+  "name": "ollama neo4j test",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "79966ab4-c3c6-46c0-9a24-f87eee393a77",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/embed",
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "jsonBody": " {\"model\": \"nomic-embed-text\", \"input\": \"pubquiz tirsdag\"}\n",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        0
+      ],
+      "id": "eccb88f6-727b-415d-a04f-97d949a8747b",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://neo4j:7474/db/neo4j/query/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "bodyParameters": {
+          "parameters": [
+            {}
+          ]
+        },
+        "jsonBody": "{\"statement\": \"RETURN 1 AS test\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        224,
+        208
+      ],
+      "id": "1e1ea0b1-5921-4425-9949-b286a0e397ed",
+      "name": "HTTP Request1",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "QSSBqOBhbYfZY7ES",
+          "name": "neo4j"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "cfbbd44e-ca51-49eb-ba9d-af7e13ddb9bf",
+  "activeVersionId": null,
+  "versionCounter": 24,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-20T14:56:44.667Z",
+      "createdAt": "2026-11-20T14:56:44.667Z",
+      "role": "workflow:owner",
+      "workflowId": "TJFITE3X6oC2ToHw",
+      "projectId": "NuNlA5pAdU64Du0o",
+      "project": {
+        "updatedAt": "2026-11-20T14:50:35.358Z",
+        "createdAt": "2026-11-20T14:47:31.498Z",
+        "id": "NuNlA5pAdU64Du0o",
+        "name": "Simon Abildtrup <abildtrup123@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "72fc5d4b-d326-46a2-90ad-2ec886127cb0"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

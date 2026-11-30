@@ -1,0 +1,122 @@
+{
+  "updatedAt": "2026-11-20T15:29:39.850Z",
+  "createdAt": "2026-11-20T15:11:27.895Z",
+  "id": "Edy6ftpUml7ZQVVQ",
+  "name": "Gemini test",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.5,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c87d1e63-f561-4804-8eed-9084733f1c0d",
+      "name": "When chat message received",
+      "webhookId": "2ca97e91-a6c9-4ce4-a3b4-5e10ce68a541"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        384,
+        0
+      ],
+      "id": "1fbe9731-38f1-422f-9bc8-3f0e53be0817",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        256,
+        208
+      ],
+      "id": "dc4ac296-0c95-414e-b9eb-be4835c84010",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "aP5T1hal3X21df0c",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "5f622a0c-dca4-4b2e-afac-e08d6d2294d7",
+  "activeVersionId": null,
+  "versionCounter": 2,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-20T15:11:27.895Z",
+      "createdAt": "2026-11-20T15:11:27.895Z",
+      "role": "workflow:owner",
+      "workflowId": "Edy6ftpUml7ZQVVQ",
+      "projectId": "NuNlA5pAdU64Du0o",
+      "project": {
+        "updatedAt": "2026-11-20T14:50:35.358Z",
+        "createdAt": "2026-11-20T14:47:31.498Z",
+        "id": "NuNlA5pAdU64Du0o",
+        "name": "Simon Abildtrup <abildtrup123@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "72fc5d4b-d326-46a2-90ad-2ec886127cb0"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}
