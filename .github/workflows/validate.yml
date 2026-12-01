@@ -3,13 +3,10 @@
 name: Valider quizdata
 
 on:
-  # Hver PR, der ændrer data eller selve valideringen
+  # Alle PR'er — tjekket er påkrævet i rulesettet på main. Med et paths-filter ville en PR
+  # uden dataændringer vente for evigt på et tjek, der aldrig starter. Det tager ca. 16 sekunder.
   pull_request:
-    paths:
-      - 'app/data/**'
-      - 'scripts/validate-quizzes.js'
-      - '.github/workflows/validate.yml'
-  # Sikkerhedsnet: også når nogen pusher direkte til main
+  # Sikkerhedsnet: også når nogen pusher direkte til main (admin-undtagelsen)
   push:
     branches: [main]
     paths:
