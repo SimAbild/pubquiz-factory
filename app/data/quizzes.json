@@ -26,7 +26,7 @@
     "latitude": null,
     "longitude": null,
     "days": ["Wednesday"],
-    "startTime": "20:30",
+    "startTime": "8.30pm",
     "endTime": null,
     "priceDkk": 89,
     "priceNote": null,
@@ -54,7 +54,7 @@
     "signUpType": "unknown",
     "signUpUrl": null,
     "quizUrl": null,
-    "tags": ["Prize"]
+    "tags": ["Prize", "Englsh"]
   },
   {
     "id": "cucaracha-bar",
