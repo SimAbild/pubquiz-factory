@@ -95,25 +95,6 @@
     "tags": ["Free", "League", "Prize"]
   },
   {
-    "id": "farfars-bodega",
-    "name": "Farfars Bodega",
-    "venue": "Farfars Bodega",
-    "address": null,
-    "latitude": null,
-    "longitude": null,
-    "days": ["Tuesday", "Thursday"],
-    "startTime": "19:00",
-    "endTime": null,
-    "priceDkk": 0,
-    "priceNote": null,
-    "deal": "Free beer 1 hour: 70 kr",
-    "prize": null,
-    "signUpType": "email",
-    "signUpUrl": null,
-    "quizUrl": null,
-    "tags": ["Free", "Deal", "Email sign-up"]
-  },
-  {
     "id": "grisen",
     "name": "Grisen",
     "venue": "Grisen",
