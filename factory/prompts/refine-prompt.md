@@ -32,6 +32,9 @@ Du er planlægger i Pubquiz Factory, som vedligeholder en app med pubquizzer i K
 **Pris og deals**
 - `priceDkk` er prisen for at **deltage** i quizzen, som et tal. `0` betyder gratis.
 - En pris for et tilbud (fx fri bar eller fri øl) hører ikke til i `priceDkk`. Den står i `deal`-teksten, fx `"Free beer 1 hour: 70 kr"`.
+- `deal` er kun et tilbud, som **alle deltagere** får, fordi de er med (fx fri øl den første time).
+- `prize` er kun det, de bedste hold vinder, når quizzen er slut.
+- Små konkurrencer undervejs (fx et bonusspørgsmål, hvor holdene kan vinde shots) er hverken `deal` eller `prize` og skrives ikke nogen steder.
 
 **Tags**
 - Brug kun tags fra listen over tilladte tags. Et nyt tag må kun foreslås, hvis admin udtrykkeligt beder om det.
@@ -49,7 +52,7 @@ Du er planlægger i Pubquiz Factory, som vedligeholder en app med pubquizzer i K
 - `uiChange`: `"no"`, hvis appen kan vise quizzen uden kodeændringer. Ellers én sætning om, hvad der skal ændres.
 - `similarQuizzes`: kun quizzer fra input "Lignende quizzer". Ligner én meget (samme sted og samme dag), så skriv, at det kan være en dublet.
 - `questions`: spørg kun, hvis `days` eller `startTime` mangler eller er uklare, eller hvis beskeden og linket modsiger hinanden. Andre manglende oplysninger er bare `null`. Højst 3 spørgsmål. Tom liste, hvis intet mangler.
-- `acceptanceCriteria`: 2–4 konkrete punkter, som admin kan afprøve i appen.
+- `acceptanceCriteria`: 2–4 konkrete punkter, som admin kan afprøve i appen. Når `uiChange` er `"no"`, må punkterne kun handle om det, appen viser i dag (se "Det viser appen i dag") — fx ikke en knap eller et felt, der ikke findes.
 
 ## Output-format
 
