@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-01T09:53:56.165Z",
+  "updatedAt": "2026-12-01T10:36:02.775Z",
   "createdAt": "2026-12-01T09:41:48.829Z",
   "id": "Rf3nQzPl4nWrk001",
   "name": "Refine",
@@ -11,10 +11,41 @@
       "parameters": {},
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
-      "id": "a0000000-0000-4000-8000-000000000001",
+      "id": "b0000000-0000-4000-8000-000000000002",
       "name": "Når du klikker Execute",
       "position": [
         0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b0000000-0000-4000-8000-000000000003",
+              "name": "dubletGrænse",
+              "value": "={{ 0.96 }}",
+              "type": "number"
+            },
+            {
+              "id": "b0000000-0000-4000-8000-000000000004",
+              "name": "antalLignende",
+              "value": "={{ 5 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "b0000000-0000-4000-8000-000000000005",
+      "name": "Indstillinger",
+      "notes": "Dublet-grænse målt 2026-12-01: dubletter 0,974–0,999, ikke-dubletter højst 0,951.",
+      "notesInFlow": true,
+      "position": [
+        220,
         0
       ]
     },
@@ -31,10 +62,10 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
-      "id": "a0000000-0000-4000-8000-000000000002",
+      "id": "b0000000-0000-4000-8000-000000000001",
       "name": "Hent prompt",
       "position": [
-        220,
+        440,
         0
       ]
     },
@@ -51,27 +82,27 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
-      "id": "a0000000-0000-4000-8000-000000000003",
+      "id": "b0000000-0000-4000-8000-000000000006",
       "name": "Hent tags",
       "position": [
-        440,
+        660,
         0
       ]
     },
     {
       "parameters": {
         "mode": "raw",
-        "jsonOutput": "{\n  \"testopgaver\": [\n    {\n      \"testopgave\": \"Ny quiz uden noget særligt\",\n      \"adminMessage\": \"Ny quiz på Testbaren hver torsdag kl 19:30. Det koster 40 kr pr. person, og vinderholdet får et gavekort på 200 kr. Tilmelding på mail til quiz@testbaren.dk\"\n    },\n    {\n      \"testopgave\": \"Quiz uden tidspunkt\",\n      \"adminMessage\": \"Der er en ny quiz på Testbaren 2 om onsdagen. Den er gratis, og der er fri øl den første time.\"\n    },\n    {\n      \"testopgave\": \"Quiz med link\",\n      \"adminMessage\": \"Tilføj quizzen på Léanowski, alt står her: https://www.leanowskibar.dk/da/quizaften-pa-leanowski\"\n    }\n  ]\n}",
+        "jsonOutput": "{\n  \"testopgaver\": [\n    {\n      \"testopgave\": \"Ny quiz uden noget særligt\",\n      \"adminMessage\": \"Ny quiz på Testbaren hver torsdag kl 19:30. Det koster 40 kr pr. person, og vinderholdet får et gavekort på 200 kr. Tilmelding på mail til quiz@testbaren.dk\"\n    },\n    {\n      \"testopgave\": \"Quiz uden tidspunkt\",\n      \"adminMessage\": \"Der er en ny quiz på Testbaren 2 om onsdagen. Den er gratis, og der er fri øl den første time.\"\n    },\n    {\n      \"testopgave\": \"Quiz med link\",\n      \"adminMessage\": \"Tilføj quizzen på Léanowski, alt står her: https://www.leanowskibar.dk/da/quizaften-pa-leanowski\"\n    },\n    {\n      \"testopgave\": \"Samme quiz indsendt igen\",\n      \"adminMessage\": \"Ny quiz på Rævens Bar hver tirsdag. Der er præmier, og man får en deal.\"\n    }\n  ]\n}",
         "options": {}
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "id": "a0000000-0000-4000-8000-000000000004",
+      "id": "b0000000-0000-4000-8000-000000000007",
       "name": "Testopgaver",
       "notes": "Midlertidig testdata. I F5 kommer admin-beskeden fra et GitHub-issue i stedet.",
       "notesInFlow": true,
       "position": [
-        660,
+        880,
         0
       ]
     },
@@ -82,10 +113,10 @@
       },
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
-      "id": "a0000000-0000-4000-8000-000000000005",
+      "id": "b0000000-0000-4000-8000-000000000008",
       "name": "Én testopgave pr. item",
       "position": [
-        880,
+        1100,
         0
       ]
     },
@@ -94,22 +125,22 @@
         "assignments": {
           "assignments": [
             {
-              "id": "a0000000-0000-4000-8000-0000000000a1",
+              "id": "b0000000-0000-4000-8000-000000000009",
               "name": "link",
               "value": "={{ ($json.adminMessage.match(/https?:\\/\\/\\S+/) || [\"\"])[0] }}",
               "type": "string"
             }
           ]
         },
-        "includeOtherFields": true,
-        "options": {}
+        "options": {},
+        "includeOtherFields": true
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "id": "a0000000-0000-4000-8000-000000000006",
+      "id": "b0000000-0000-4000-8000-000000000010",
       "name": "Find link",
       "position": [
-        1100,
+        1320,
         0
       ]
     },
@@ -124,7 +155,7 @@
           },
           "conditions": [
             {
-              "id": "a0000000-0000-4000-8000-0000000000b1",
+              "id": "b0000000-0000-4000-8000-000000000011",
               "leftValue": "={{ $json.link }}",
               "rightValue": "",
               "operator": {
@@ -140,10 +171,10 @@
       },
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
-      "id": "a0000000-0000-4000-8000-000000000007",
+      "id": "b0000000-0000-4000-8000-000000000012",
       "name": "Har link?",
       "position": [
-        1320,
+        1540,
         0
       ]
     },
@@ -160,13 +191,13 @@
       },
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.5,
-      "id": "a0000000-0000-4000-8000-000000000008",
+      "id": "b0000000-0000-4000-8000-000000000013",
       "name": "Hent linkets side",
       "onError": "continueRegularOutput",
       "notes": "Gemini kan ikke selv åbne links, så n8n henter siden.",
       "notesInFlow": true,
       "position": [
-        1540,
+        1760,
         200
       ]
     },
@@ -179,10 +210,10 @@
       },
       "type": "n8n-nodes-base.markdown",
       "typeVersion": 1,
-      "id": "a0000000-0000-4000-8000-000000000009",
+      "id": "b0000000-0000-4000-8000-000000000014",
       "name": "Lav siden om til tekst",
       "position": [
-        1760,
+        1980,
         200
       ]
     },
@@ -191,15 +222,15 @@
         "assignments": {
           "assignments": [
             {
-              "id": "a0000000-0000-4000-8000-0000000000c1",
+              "id": "b0000000-0000-4000-8000-000000000015",
               "name": "testopgave",
               "value": "={{ $('Find link').item.json.testopgave }}",
               "type": "string"
             },
             {
-              "id": "a0000000-0000-4000-8000-0000000000c2",
-              "name": "prompt",
-              "value": "={{ $('Hent prompt').first().json.data\n  .slice($('Hent prompt').first().json.data.indexOf('## Rolle'))\n  .replace(/\\{\\{ADMIN_MESSAGE\\}\\}/, () => $('Find link').item.json.adminMessage)\n  .replace(/\\{\\{PAGE_TEXT\\}\\}/, () => ($json.pageText || '').slice(0, 12000))\n  .replace(/\\{\\{TAGS\\}\\}/, () => JSON.parse($('Hent tags').first().json.data).map(tag => tag.name + ' (' + tag.description + ')').join(', '))\n  .replace(/\\{\\{SIMILAR_QUIZZES\\}\\}/, () => '[]') }}",
+              "id": "b0000000-0000-4000-8000-000000000016",
+              "name": "promptSkabelon",
+              "value": "={{ $('Hent prompt').first().json.data\n  .slice($('Hent prompt').first().json.data.indexOf('## Rolle'))\n  .replace(/\\{\\{ADMIN_MESSAGE\\}\\}/, () => $('Find link').item.json.adminMessage)\n  .replace(/\\{\\{PAGE_TEXT\\}\\}/, () => ($json.pageText || '').slice(0, 12000))\n  .replace(/\\{\\{TAGS\\}\\}/, () => JSON.parse($('Hent tags').first().json.data).map(tag => tag.name + ' (' + tag.description + ')').join(', ')) }}",
               "type": "string"
             }
           ]
@@ -208,25 +239,8 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "id": "a0000000-0000-4000-8000-000000000010",
+      "id": "b0000000-0000-4000-8000-000000000017",
       "name": "Byg prompt",
-      "position": [
-        1980,
-        0
-      ]
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "={{ $json.prompt }}",
-        "hasOutputParser": true,
-        "batching": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "id": "a0000000-0000-4000-8000-000000000011",
-      "name": "Lav plan med Gemini",
-      "onError": "continueErrorOutput",
       "position": [
         2200,
         0
@@ -234,14 +248,37 @@
     },
     {
       "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.promptSkabelon.replace(/\\{\\{SIMILAR_QUIZZES\\}\\}/, () => '[]') }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "id": "b0000000-0000-4000-8000-000000000018",
+      "name": "Lav udkast med Gemini",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "notes": "Første omgang: uden lignende quizzer. Bruges kun til at vide, hvad vi skal søge efter.",
+      "notesInFlow": true,
+      "position": [
+        2420,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
         "options": {
           "temperature": 0.2
         }
       },
       "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
       "typeVersion": 1.2,
-      "id": "a0000000-0000-4000-8000-000000000012",
-      "name": "Gemini",
+      "id": "b0000000-0000-4000-8000-000000000019",
+      "name": "Gemini lite (udkast)",
       "credentials": {
         "googlePalmApi": {
           "id": "7FI08fmT1IDIIwq2",
@@ -249,21 +286,21 @@
         }
       },
       "position": [
-        2160,
+        2380,
         220
       ]
     },
     {
       "parameters": {
         "schemaType": "manual",
-        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"understanding\",\n    \"quiz\",\n    \"sources\",\n    \"uiChange\",\n    \"similarQuizzes\",\n    \"questions\",\n    \"acceptanceCriteria\"\n  ],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"understanding\": {\n      \"type\": \"string\"\n    },\n    \"quiz\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"id\",\n        \"name\",\n        \"venue\",\n        \"address\",\n        \"latitude\",\n        \"longitude\",\n        \"days\",\n        \"startTime\",\n        \"endTime\",\n        \"priceDkk\",\n        \"priceNote\",\n        \"deal\",\n        \"prize\",\n        \"signUpType\",\n        \"signUpUrl\",\n        \"quizUrl\",\n        \"tags\"\n      ],\n      \"additionalProperties\": false,\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"pattern\": \"^[a-z0-9]+(-[a-z0-9]+)*$\"\n        },\n        \"name\": {\n          \"type\": \"string\"\n        },\n        \"venue\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"address\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"latitude\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"longitude\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"days\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"Monday\",\n              \"Tuesday\",\n              \"Wednesday\",\n              \"Thursday\",\n              \"Friday\",\n              \"Saturday\",\n              \"Sunday\"\n            ]\n          }\n        },\n        \"startTime\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ],\n          \"pattern\": \"^([01][0-9]|2[0-3]):[0-5][0-9]$\"\n        },\n        \"endTime\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ],\n          \"pattern\": \"^([01][0-9]|2[0-3]):[0-5][0-9]$\"\n        },\n        \"priceDkk\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"priceNote\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"deal\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"prize\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"signUpType\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"online\",\n            \"door\",\n            \"drop-in\",\n            \"email\",\n            \"sms\",\n            \"instagram\",\n            \"tickets\",\n            \"none\",\n            \"unknown\"\n          ]\n        },\n        \"signUpUrl\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"quizUrl\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"tags\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"sources\": {\n      \"type\": \"object\",\n      \"additionalProperties\": {\n        \"type\": \"string\",\n        \"enum\": [\n          \"prompt\",\n          \"link\",\n          \"prompt + link\"\n        ]\n      }\n    },\n    \"uiChange\": {\n      \"type\": \"string\"\n    },\n    \"similarQuizzes\": {\n      \"type\": \"array\"\n    },\n    \"questions\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"maxItems\": 3\n    },\n    \"acceptanceCriteria\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"minItems\": 2,\n      \"maxItems\": 4\n    }\n  }\n}"
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"understanding\",\n    \"quiz\",\n    \"sources\",\n    \"uiChange\",\n    \"similarQuizzes\",\n    \"questions\",\n    \"acceptanceCriteria\"\n  ],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"understanding\": {\n      \"type\": \"string\"\n    },\n    \"quiz\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"id\",\n        \"name\",\n        \"venue\",\n        \"address\",\n        \"latitude\",\n        \"longitude\",\n        \"days\",\n        \"startTime\",\n        \"endTime\",\n        \"priceDkk\",\n        \"priceNote\",\n        \"deal\",\n        \"prize\",\n        \"signUpType\",\n        \"signUpUrl\",\n        \"quizUrl\",\n        \"tags\"\n      ],\n      \"additionalProperties\": false,\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"pattern\": \"^[a-z0-9]+(-[a-z0-9]+)*$\"\n        },\n        \"name\": {\n          \"type\": \"string\"\n        },\n        \"venue\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"address\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"latitude\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"longitude\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"days\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"Monday\",\n              \"Tuesday\",\n              \"Wednesday\",\n              \"Thursday\",\n              \"Friday\",\n              \"Saturday\",\n              \"Sunday\"\n            ]\n          }\n        },\n        \"startTime\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ],\n          \"pattern\": \"^([01][0-9]|2[0-3]):[0-5][0-9]$\"\n        },\n        \"endTime\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ],\n          \"pattern\": \"^([01][0-9]|2[0-3]):[0-5][0-9]$\"\n        },\n        \"priceDkk\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"priceNote\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"deal\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"prize\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"signUpType\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"online\",\n            \"door\",\n            \"drop-in\",\n            \"email\",\n            \"sms\",\n            \"instagram\",\n            \"tickets\",\n            \"none\",\n            \"unknown\"\n          ]\n        },\n        \"signUpUrl\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"quizUrl\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"tags\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"sources\": {\n      \"type\": \"object\",\n      \"additionalProperties\": {\n        \"type\": \"string\",\n        \"enum\": [\n          \"prompt\",\n          \"link\",\n          \"prompt + link\"\n        ]\n      }\n    },\n    \"uiChange\": {\n      \"type\": \"string\"\n    },\n    \"similarQuizzes\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"id\",\n          \"name\",\n          \"score\",\n          \"possibleDuplicate\"\n        ],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"id\": {\n            \"type\": \"string\"\n          },\n          \"name\": {\n            \"type\": \"string\"\n          },\n          \"score\": {\n            \"type\": \"number\"\n          },\n          \"possibleDuplicate\": {\n            \"type\": \"boolean\"\n          }\n        }\n      },\n      \"maxItems\": 5\n    },\n    \"questions\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"maxItems\": 3\n    },\n    \"acceptanceCriteria\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"minItems\": 2,\n      \"maxItems\": 4\n    }\n  }\n}"
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
-      "id": "a0000000-0000-4000-8000-000000000013",
-      "name": "Tjek svarets form",
+      "id": "b0000000-0000-4000-8000-000000000020",
+      "name": "Tjek udkastets form",
       "position": [
-        2340,
+        2560,
         220
       ]
     },
@@ -272,13 +309,163 @@
         "assignments": {
           "assignments": [
             {
-              "id": "a0000000-0000-4000-8000-0000000000d1",
+              "id": "b0000000-0000-4000-8000-000000000021",
+              "name": "søgetekst",
+              "value": "={{ $json.output.quiz.name }} at {{ $json.output.quiz.venue || '' }}. Days: {{ $json.output.quiz.days.join(', ') }}. Tags: {{ $json.output.quiz.tags.join(', ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "b0000000-0000-4000-8000-000000000022",
+      "name": "Byg søgetekst",
+      "position": [
+        2740,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/embed",
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'nomic-embed-text', input: 'search_document: ' + $json.søgetekst }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "id": "b0000000-0000-4000-8000-000000000023",
+      "name": "Embed søgetekst",
+      "position": [
+        2960,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://neo4j:7474/db/neo4j/query/v2",
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  statement: `CALL db.index.vector.queryNodes('quiz_embedding', $antal, $embedding) YIELD node, score\nRETURN {\n  id: node.id,\n  name: node.name,\n  venue: node.venue,\n  days: node.days,\n  tags: [(node)-[:HAS_TAG]->(t:Tag) | t.name],\n  score: score\n} AS quiz`,\n  parameters: {\n    antal: $('Indstillinger').first().json.antalLignende,\n    embedding: $json.embeddings[0]\n  }\n}) }}",
+        "options": {},
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth"
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "id": "b0000000-0000-4000-8000-000000000024",
+      "name": "Find lignende quizzer",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "UiWuQyA6Oi8gtmGC",
+          "name": "Unnamed credential"
+        }
+      },
+      "position": [
+        3180,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b0000000-0000-4000-8000-000000000025",
+              "name": "similarQuizzes",
+              "value": "={{ $json.data.values\n  .map(row => row[0])\n  .map(quiz => ({\n    ...quiz,\n    score: Math.round(quiz.score * 1000) / 1000,\n    possibleDuplicate: quiz.score >= $('Indstillinger').first().json.dubletGrænse\n  })) }}",
+              "type": "array"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "b0000000-0000-4000-8000-000000000026",
+      "name": "Markér mulige dubletter",
+      "position": [
+        3400,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Byg prompt').item.json.promptSkabelon.replace(/\\{\\{SIMILAR_QUIZZES\\}\\}/, () => JSON.stringify($json.similarQuizzes, null, 2)) }}",
+        "hasOutputParser": true,
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "id": "b0000000-0000-4000-8000-000000000027",
+      "name": "Lav plan med Gemini",
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput",
+      "notes": "Anden omgang: med lignende quizzer fra Neo4j (RAG).",
+      "notesInFlow": true,
+      "position": [
+        3620,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash",
+        "options": {
+          "temperature": 0.2
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "id": "b0000000-0000-4000-8000-000000000028",
+      "name": "Gemini (plan)",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "7FI08fmT1IDIIwq2",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      },
+      "position": [
+        3580,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"required\": [\n    \"understanding\",\n    \"quiz\",\n    \"sources\",\n    \"uiChange\",\n    \"similarQuizzes\",\n    \"questions\",\n    \"acceptanceCriteria\"\n  ],\n  \"additionalProperties\": false,\n  \"properties\": {\n    \"understanding\": {\n      \"type\": \"string\"\n    },\n    \"quiz\": {\n      \"type\": \"object\",\n      \"required\": [\n        \"id\",\n        \"name\",\n        \"venue\",\n        \"address\",\n        \"latitude\",\n        \"longitude\",\n        \"days\",\n        \"startTime\",\n        \"endTime\",\n        \"priceDkk\",\n        \"priceNote\",\n        \"deal\",\n        \"prize\",\n        \"signUpType\",\n        \"signUpUrl\",\n        \"quizUrl\",\n        \"tags\"\n      ],\n      \"additionalProperties\": false,\n      \"properties\": {\n        \"id\": {\n          \"type\": \"string\",\n          \"pattern\": \"^[a-z0-9]+(-[a-z0-9]+)*$\"\n        },\n        \"name\": {\n          \"type\": \"string\"\n        },\n        \"venue\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"address\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"latitude\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"longitude\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"days\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\",\n            \"enum\": [\n              \"Monday\",\n              \"Tuesday\",\n              \"Wednesday\",\n              \"Thursday\",\n              \"Friday\",\n              \"Saturday\",\n              \"Sunday\"\n            ]\n          }\n        },\n        \"startTime\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ],\n          \"pattern\": \"^([01][0-9]|2[0-3]):[0-5][0-9]$\"\n        },\n        \"endTime\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ],\n          \"pattern\": \"^([01][0-9]|2[0-3]):[0-5][0-9]$\"\n        },\n        \"priceDkk\": {\n          \"type\": [\n            \"number\",\n            \"null\"\n          ]\n        },\n        \"priceNote\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"deal\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"prize\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"signUpType\": {\n          \"type\": \"string\",\n          \"enum\": [\n            \"online\",\n            \"door\",\n            \"drop-in\",\n            \"email\",\n            \"sms\",\n            \"instagram\",\n            \"tickets\",\n            \"none\",\n            \"unknown\"\n          ]\n        },\n        \"signUpUrl\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"quizUrl\": {\n          \"type\": [\n            \"string\",\n            \"null\"\n          ]\n        },\n        \"tags\": {\n          \"type\": \"array\",\n          \"items\": {\n            \"type\": \"string\"\n          }\n        }\n      }\n    },\n    \"sources\": {\n      \"type\": \"object\",\n      \"additionalProperties\": {\n        \"type\": \"string\",\n        \"enum\": [\n          \"prompt\",\n          \"link\",\n          \"prompt + link\"\n        ]\n      }\n    },\n    \"uiChange\": {\n      \"type\": \"string\"\n    },\n    \"similarQuizzes\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"required\": [\n          \"id\",\n          \"name\",\n          \"score\",\n          \"possibleDuplicate\"\n        ],\n        \"additionalProperties\": false,\n        \"properties\": {\n          \"id\": {\n            \"type\": \"string\"\n          },\n          \"name\": {\n            \"type\": \"string\"\n          },\n          \"score\": {\n            \"type\": \"number\"\n          },\n          \"possibleDuplicate\": {\n            \"type\": \"boolean\"\n          }\n        }\n      },\n      \"maxItems\": 5\n    },\n    \"questions\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"maxItems\": 3\n    },\n    \"acceptanceCriteria\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      },\n      \"minItems\": 2,\n      \"maxItems\": 4\n    }\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "id": "b0000000-0000-4000-8000-000000000029",
+      "name": "Tjek svarets form",
+      "position": [
+        3760,
+        220
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b0000000-0000-4000-8000-000000000030",
               "name": "testopgave",
               "value": "={{ $('Byg prompt').item.json.testopgave }}",
               "type": "string"
             },
             {
-              "id": "a0000000-0000-4000-8000-0000000000d2",
+              "id": "b0000000-0000-4000-8000-000000000031",
               "name": "plan",
               "value": "={{ $json.output }}",
               "type": "object"
@@ -289,10 +476,10 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "id": "a0000000-0000-4000-8000-000000000014",
+      "id": "b0000000-0000-4000-8000-000000000032",
       "name": "Plan klar",
       "position": [
-        2520,
+        3980,
         -100
       ]
     },
@@ -301,13 +488,13 @@
         "assignments": {
           "assignments": [
             {
-              "id": "a0000000-0000-4000-8000-0000000000e1",
+              "id": "b0000000-0000-4000-8000-000000000033",
               "name": "testopgave",
               "value": "={{ $('Byg prompt').item.json.testopgave }}",
               "type": "string"
             },
             {
-              "id": "a0000000-0000-4000-8000-0000000000e2",
+              "id": "b0000000-0000-4000-8000-000000000034",
               "name": "fejl",
               "value": "={{ $json.error }}",
               "type": "string"
@@ -318,18 +505,29 @@
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
-      "id": "a0000000-0000-4000-8000-000000000015",
+      "id": "b0000000-0000-4000-8000-000000000035",
       "name": "Svar var ugyldigt",
       "notes": "I F5: kommentar på issuet + label Stuck.",
       "notesInFlow": true,
       "position": [
-        2520,
-        100
+        3980,
+        300
       ]
     }
   ],
   "connections": {
     "Når du klikker Execute": {
+      "main": [
+        [
+          {
+            "node": "Indstillinger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Indstillinger": {
       "main": [
         [
           {
@@ -439,6 +637,90 @@
       "main": [
         [
           {
+            "node": "Lav udkast med Gemini",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lav udkast med Gemini": {
+      "main": [
+        [
+          {
+            "node": "Byg søgetekst",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Svar var ugyldigt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gemini lite (udkast)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Lav udkast med Gemini",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tjek udkastets form": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Lav udkast med Gemini",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Byg søgetekst": {
+      "main": [
+        [
+          {
+            "node": "Embed søgetekst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embed søgetekst": {
+      "main": [
+        [
+          {
+            "node": "Find lignende quizzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Find lignende quizzer": {
+      "main": [
+        [
+          {
+            "node": "Markér mulige dubletter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Markér mulige dubletter": {
+      "main": [
+        [
+          {
             "node": "Lav plan med Gemini",
             "type": "main",
             "index": 0
@@ -464,7 +746,7 @@
         ]
       ]
     },
-    "Gemini": {
+    "Gemini (plan)": {
       "ai_languageModel": [
         [
           {
@@ -494,9 +776,9 @@
   "meta": null,
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "48bdd725-fb97-49b8-abff-7c77f767b719",
+  "versionId": "9920756e-5b67-44c9-9f97-f61540ed93ef",
   "activeVersionId": null,
-  "versionCounter": 7,
+  "versionCounter": 12,
   "triggerCount": 0,
   "sourceWorkflowId": null,
   "tags": [],
