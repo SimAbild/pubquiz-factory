@@ -12,7 +12,7 @@ permissions:
   contents: write       # pushe branchen issue-N
   issues: write         # labels og kommentarer
   pull-requests: write  # oprette PR'en
-  actions: write        # starte valideringen på PR'en (se sidste trin)
+  id-token: write       # hente Claude GitHub App'ens token, så agentens PR kommer fra claude[bot]
 
 # Samme issue må ikke bygges af to kørsler på én gang
 concurrency:
@@ -27,13 +27,14 @@ jobs:
     env:
       ISSUE: ${{ github.event.issue.number }}
       BRANCH: issue-${{ github.event.issue.number }}
-      GH_TOKEN: ${{ github.token }}
       RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - name: Hent koden
         uses: actions/checkout@v7
 
       - name: Sæt Building
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: gh issue edit "$ISSUE" --remove-label Approved --add-label Building
 
       - name: Opret branchen issue-N
@@ -55,10 +56,11 @@ jobs:
       - name: Kør coding-agenten
         # Tidsgrænse: en agent, der kører fast, må ikke bruge timer (og kvote). Kan sættes lavere til test.
         timeout-minutes: ${{ fromJSON(vars.AGENT_TIMEOUT_MINUTES || '30') }}
+        # Uden github_token bruger action'en Claude GitHub App'ens token. PR'er fra en app udløser
+        # valideringen; PR'er fra GITHUB_TOKEN gør ikke (GitHubs regel mod uendelige kæder).
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          github_token: ${{ github.token }}
           prompt: ${{ steps.opgave.outputs.tekst }}
           # Agenten læser hverken CLAUDE.md (Simons læringsnoter) eller hukommelse — kun sine regler
           settings: factory/agent/settings.json
@@ -67,11 +69,11 @@ jobs:
             --allowedTools "Read,Glob,Grep,Edit,Write,Bash(git:*),Bash(gh:*),Bash(node:*),Bash(npm:*)"
 
       - name: Resultat → label
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
           if [ -n "$PR" ]; then
-            # PR'er fra GITHUB_TOKEN starter ikke andre workflows, så valideringen startes her
-            gh workflow run validate.yml --ref "$BRANCH"
             gh issue edit "$ISSUE" --remove-label Building --add-label "Your QA"
             echo "PR #$PR er klar til admins test."
           elif gh issue view "$ISSUE" --json labels --jq '.labels[].name' | grep -qx "Waiting for you"; then
@@ -83,6 +85,8 @@ jobs:
 
       - name: Sæt Stuck ved fejl eller timeout
         if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           gh issue comment "$ISSUE" --body "⚠️ Coding-agenten fejlede eller brugte for lang tid. Se kørslen: $RUN_URL"
           gh issue edit "$ISSUE" --remove-label Building --add-label Stuck
