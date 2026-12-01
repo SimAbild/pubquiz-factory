@@ -24,7 +24,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 
 ## Status
 
-- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B8 færdige. Fabrik: F1–F4 færdige.
+- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B8 færdige. Fabrik: F1–F5 færdige.
 - B6 QuizCard (2026-11-30): `app/src/components/QuizCard.js` viser navn (fed), "tid · pris" og alle tags som mærker. `app/src/utils/format.js` har `formatPrice` (null → "Price unknown", 0 → "Free") og `formatTime` (null → "Start time unknown"). Simon skrev `formatTime` selv.
 - B7 Detaljeside (2026-11-30): QuizCard er en `Pressable` med `onPress`-prop; `index.js` navigerer med ``router.push(`/quiz/${item.id}`)``. `app/src/app/quiz/[id].js` henter id med `useLocalSearchParams`, finder quizzen med `getQuizById` (`find`, i `utils/quizzes.js`) og viser navn + sted; ukendt id → "Quiz not found". Simon forstår nu fil-baseret routing (`[id]` = pladsholder) og Stack som "bunke papirer".
 - B8 (2026-11-30): ESLint sat op (`app/eslint.config.js`, `npm run lint` i `app/`), 0 fejl/advarsler.
@@ -50,7 +50,13 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
   - Modellen skiftes i noden "Gemini (plan)" → Model. Simon vil ikke have en model-sammenligning nu.
   - Prompt (pushet): format for lignende quizzer i Input, `similarQuizzes` = kun dem med `possibleDuplicate: true`, tag-regel (brug samme tag som lignende quizzer, men aldrig uden belæg).
   - Build-scriptet `build-refine-f4.js` ligger kun i Claudes scratchpad (kan forsvinde) — workflow-JSON'en i repoet er sandheden.
-- **Næste: F5 — Refine koblet til GitHub** (guide linje 984). Kræver labels i GitHub-repoet og et test-issue (udadvendt — spørg først). Den fulde test kræver Gemini-kvote. Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
+- **F5 — Refine koblet til GitHub (færdig 2026-12-01, bygget af Claude; Simon: "gør det hele selv")**, samme workflow "Refine". Kæde: Hver 2. minut (+ manuel trigger) → Indstillinger (`githubOwner`, `githubRepo`, `tilladtForfatter` = SimAbild) → Hent prompt/tags → Hent Ideas-issues (GitHub-node) → Kun fra admin (Filter: forfatter + ikke PR) → **Sæt Refining** (lås) → Hent kommentarer (HTTP som tekst) → Byg admin-besked (titel + body + admins kommentarer) → F4-kæden → Formatér plan som kommentar (Code-node, note om hvorfor) → Skriv planen på issuet → Sæt Ready for approval. Fejl (Gemini, Ollama, Neo4j) → Refine fejlede → kommentar + **Stuck**.
+  - **Kontrakt med admin-siden (F8):** Intake opretter issuet med admins prompt (inkl. link) i body, labelen `Ideas`, med Simons GitHub-token (så forfatteren er SimAbild og filteret lukker det ind). Rettelser = kommentar fra admin + `Ideas` igen.
+  - Refines egne kommentarer har en skjult markør (`<!-- refine-plan -->` / `<!-- refine-fejl -->`) og tælles ikke som admin-rettelser.
+  - Testet på issue #1 (lukket bagefter): fremmed forfatter ignoreres; fejl → kommentar + Stuck; succes (lite som plan-model midlertidigt) → plankommentar + Ready for approval; admin-rettelse "kl. 20:00" kom med i planen. GitHubs label-liste kan være et par sekunder bagud efter et label-skift (næste poll tager det).
+  - **Gratis-kvote: 20 kald/dag pr. flash-model** (også 3.5-flash og 3.6-flash) → ~20 planer/dag. Nulstilles ca. kl. 09 dansk tid.
+  - **Workflowet er aktivt (published) på stationæren.** Kun én maskine må have det aktivt: `docker compose -f factory/docker-compose.yml exec n8n n8n unpublish:workflow --id=Rf3nQzPl4nWrk001` før maskineskift, `publish:workflow` på den nye. Ellers poller begge maskiner (Refining-låsen tager det meste, men ikke alt).
+- **Næste: F6 — CLAUDE.md til agenten og Basic A** (guide linje 995). Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
 - **Credential-problemet er udskudt** (Simon, 2026-12-01): på den bærbare skal Neo4j-credential vælges igen i noderne efter import. Forslaget (export/import:credentials) står i Overlevering punkt 3.
 - **Til sidst (Simons ønske):** layout på QuizCard og detaljesiden skal matche `design/Pub Quiz CPH – app screens.html`. Detaljesiden mangler også `deal`, `prize`, `endTime`, `signUpType`.
 
@@ -71,7 +77,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 ## Lokal opsætning (ens på alle maskiner)
 
 - Ny maskine: installer Docker Desktop, Node.js LTS, Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials i n8n inde fra hver node ("Create new credential", så noden kobles): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163) → `npm ci` i `app/` → `npx expo start`.
-- Før maskineskift: `scripts\export-workflows.ps1` → commit → push. Efter: `git pull` → `scripts\import-workflows.ps1`.
+- Før maskineskift: `scripts\export-workflows.ps1` → commit → push → `unpublish:workflow --id=Rf3nQzPl4nWrk001` (Refine). Efter: `git pull` → `scripts\import-workflows.ps1` → vælg credentials i noderne igen (udskudt credential-problem) → `publish:workflow --id=Rf3nQzPl4nWrk001`.
 - Porte (kun 127.0.0.1): **n8n 15678**, **Neo4j 17474 (HTTP) / 17687 (Bolt)**. Kan overskrives i `.env`. Guiden nævner 5678/7474 — brug portene her. Neo4j Browser logger ind med Connection URL `localhost:17687` (foreslås selv via `NEO4J_server_bolt_advertised__address` i compose).
 - Compose-projektnavn `pubquiz-factory`; volumes hedder `factory_*` (bevarer den bærbares data). Image-versioner er låst i `factory/docker-compose.yml`.
 - Inde i Docker taler n8n med `http://ollama:11434` og `http://neo4j:7474` (ikke localhost). Ollama-model: `nomic-embed-text`.

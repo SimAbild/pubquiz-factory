@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-12-01T10:36:02.775Z",
+  "updatedAt": "2026-12-01T10:44:29.683Z",
   "createdAt": "2026-12-01T09:41:48.829Z",
   "id": "Rf3nQzPl4nWrk001",
   "name": "Refine",
   "description": null,
-  "active": false,
+  "active": true,
   "isArchived": false,
   "nodes": [
     {
@@ -15,7 +15,7 @@
       "name": "Når du klikker Execute",
       "position": [
         0,
-        0
+        -100
       ]
     },
     {
@@ -33,6 +33,24 @@
               "name": "antalLignende",
               "value": "={{ 5 }}",
               "type": "number"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000001",
+              "name": "githubOwner",
+              "value": "SimAbild",
+              "type": "string"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000002",
+              "name": "githubRepo",
+              "value": "pubquiz-factory",
+              "type": "string"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000003",
+              "name": "tilladtForfatter",
+              "value": "SimAbild",
+              "type": "string"
             }
           ]
         },
@@ -91,37 +109,6 @@
     },
     {
       "parameters": {
-        "mode": "raw",
-        "jsonOutput": "{\n  \"testopgaver\": [\n    {\n      \"testopgave\": \"Ny quiz uden noget særligt\",\n      \"adminMessage\": \"Ny quiz på Testbaren hver torsdag kl 19:30. Det koster 40 kr pr. person, og vinderholdet får et gavekort på 200 kr. Tilmelding på mail til quiz@testbaren.dk\"\n    },\n    {\n      \"testopgave\": \"Quiz uden tidspunkt\",\n      \"adminMessage\": \"Der er en ny quiz på Testbaren 2 om onsdagen. Den er gratis, og der er fri øl den første time.\"\n    },\n    {\n      \"testopgave\": \"Quiz med link\",\n      \"adminMessage\": \"Tilføj quizzen på Léanowski, alt står her: https://www.leanowskibar.dk/da/quizaften-pa-leanowski\"\n    },\n    {\n      \"testopgave\": \"Samme quiz indsendt igen\",\n      \"adminMessage\": \"Ny quiz på Rævens Bar hver tirsdag. Der er præmier, og man får en deal.\"\n    }\n  ]\n}",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "id": "b0000000-0000-4000-8000-000000000007",
-      "name": "Testopgaver",
-      "notes": "Midlertidig testdata. I F5 kommer admin-beskeden fra et GitHub-issue i stedet.",
-      "notesInFlow": true,
-      "position": [
-        880,
-        0
-      ]
-    },
-    {
-      "parameters": {
-        "fieldToSplitOut": "testopgaver",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.splitOut",
-      "typeVersion": 1,
-      "id": "b0000000-0000-4000-8000-000000000008",
-      "name": "Én testopgave pr. item",
-      "position": [
-        1100,
-        0
-      ]
-    },
-    {
-      "parameters": {
         "assignments": {
           "assignments": [
             {
@@ -140,7 +127,7 @@
       "id": "b0000000-0000-4000-8000-000000000010",
       "name": "Find link",
       "position": [
-        1320,
+        1980,
         0
       ]
     },
@@ -174,7 +161,7 @@
       "id": "b0000000-0000-4000-8000-000000000012",
       "name": "Har link?",
       "position": [
-        1540,
+        2200,
         0
       ]
     },
@@ -197,7 +184,7 @@
       "notes": "Gemini kan ikke selv åbne links, så n8n henter siden.",
       "notesInFlow": true,
       "position": [
-        1760,
+        2420,
         200
       ]
     },
@@ -213,7 +200,7 @@
       "id": "b0000000-0000-4000-8000-000000000014",
       "name": "Lav siden om til tekst",
       "position": [
-        1980,
+        2640,
         200
       ]
     },
@@ -223,9 +210,9 @@
           "assignments": [
             {
               "id": "b0000000-0000-4000-8000-000000000015",
-              "name": "testopgave",
-              "value": "={{ $('Find link').item.json.testopgave }}",
-              "type": "string"
+              "name": "issueNumber",
+              "value": "={{ $('Find link').item.json.issueNumber }}",
+              "type": "number"
             },
             {
               "id": "b0000000-0000-4000-8000-000000000016",
@@ -242,7 +229,7 @@
       "id": "b0000000-0000-4000-8000-000000000017",
       "name": "Byg prompt",
       "position": [
-        2200,
+        2860,
         0
       ]
     },
@@ -264,7 +251,7 @@
       "notes": "Første omgang: uden lignende quizzer. Bruges kun til at vide, hvad vi skal søge efter.",
       "notesInFlow": true,
       "position": [
-        2420,
+        3080,
         0
       ]
     },
@@ -286,7 +273,7 @@
         }
       },
       "position": [
-        2380,
+        3040,
         220
       ]
     },
@@ -300,7 +287,7 @@
       "id": "b0000000-0000-4000-8000-000000000020",
       "name": "Tjek udkastets form",
       "position": [
-        2560,
+        3220,
         220
       ]
     },
@@ -323,7 +310,7 @@
       "id": "b0000000-0000-4000-8000-000000000022",
       "name": "Byg søgetekst",
       "position": [
-        2740,
+        3400,
         0
       ]
     },
@@ -342,9 +329,10 @@
       "id": "b0000000-0000-4000-8000-000000000023",
       "name": "Embed søgetekst",
       "position": [
-        2960,
+        3620,
         0
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -369,9 +357,10 @@
         }
       },
       "position": [
-        3180,
+        3840,
         0
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -392,7 +381,7 @@
       "id": "b0000000-0000-4000-8000-000000000026",
       "name": "Markér mulige dubletter",
       "position": [
-        3400,
+        4060,
         0
       ]
     },
@@ -414,7 +403,7 @@
       "notes": "Anden omgang: med lignende quizzer fra Neo4j (RAG).",
       "notesInFlow": true,
       "position": [
-        3620,
+        4280,
         0
       ]
     },
@@ -436,7 +425,7 @@
         }
       },
       "position": [
-        3580,
+        4240,
         220
       ]
     },
@@ -450,7 +439,7 @@
       "id": "b0000000-0000-4000-8000-000000000029",
       "name": "Tjek svarets form",
       "position": [
-        3760,
+        4420,
         220
       ]
     },
@@ -460,9 +449,9 @@
           "assignments": [
             {
               "id": "b0000000-0000-4000-8000-000000000030",
-              "name": "testopgave",
-              "value": "={{ $('Byg prompt').item.json.testopgave }}",
-              "type": "string"
+              "name": "issueNumber",
+              "value": "={{ $('Byg prompt').item.json.issueNumber }}",
+              "type": "number"
             },
             {
               "id": "b0000000-0000-4000-8000-000000000031",
@@ -479,7 +468,7 @@
       "id": "b0000000-0000-4000-8000-000000000032",
       "name": "Plan klar",
       "position": [
-        3980,
+        4640,
         -100
       ]
     },
@@ -489,14 +478,14 @@
           "assignments": [
             {
               "id": "b0000000-0000-4000-8000-000000000033",
-              "name": "testopgave",
-              "value": "={{ $('Byg prompt').item.json.testopgave }}",
-              "type": "string"
+              "name": "issueNumber",
+              "value": "={{ $('Byg prompt').item.json.issueNumber }}",
+              "type": "number"
             },
             {
               "id": "b0000000-0000-4000-8000-000000000034",
               "name": "fejl",
-              "value": "={{ $json.error }}",
+              "value": "={{ $json.error?.message ?? $json.error }}",
               "type": "string"
             }
           ]
@@ -506,17 +495,389 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "id": "b0000000-0000-4000-8000-000000000035",
-      "name": "Svar var ugyldigt",
-      "notes": "I F5: kommentar på issuet + label Stuck.",
+      "name": "Refine fejlede",
+      "notes": "Fejlen skrives på issuet, og issuet får Stuck.",
       "notesInFlow": true,
       "position": [
-        3980,
-        300
+        4640,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 2
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "id": "c0000000-0000-4000-8000-000000000004",
+      "name": "Hver 2. minut",
+      "notes": "Polling: n8n kører på localhost, så GitHub kan ikke sende webhooks hertil.",
+      "notesInFlow": true,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "repository",
+        "operation": "getIssues",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
+          "mode": "name"
+        },
+        "returnAll": true,
+        "getRepositoryIssuesFilters": {
+          "labels": "Ideas",
+          "state": "open"
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "c0000000-0000-4000-8000-000000000005",
+      "name": "Hent Ideas-issues",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000006",
+              "leftValue": "={{ $json.user.login }}",
+              "rightValue": "={{ $('Indstillinger').first().json.tilladtForfatter }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000007",
+              "leftValue": "={{ !$json.pull_request }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "id": "c0000000-0000-4000-8000-000000000008",
+      "name": "Kun fra admin",
+      "notes": "Kun issues skrevet af admin (også dem, admin-siden opretter med samme token).",
+      "notesInFlow": true,
+      "position": [
+        1100,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
+          "mode": "name"
+        },
+        "issueNumber": "={{ $json.number }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Refining"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "c0000000-0000-4000-8000-000000000009",
+      "name": "Sæt Refining",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "notes": "Sættes først, så samme issue ikke behandles to gange.",
+      "notesInFlow": true,
+      "position": [
+        1320,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/{{ $('Indstillinger').first().json.githubOwner }}/{{ $('Indstillinger').first().json.githubRepo }}/issues/{{ $json.number }}/comments",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "id": "c0000000-0000-4000-8000-000000000010",
+      "name": "Hent kommentarer",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "notes": "Som tekst, så et issue uden kommentarer stadig giver ét item.",
+      "notesInFlow": true,
+      "position": [
+        1540,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c0000000-0000-4000-8000-000000000011",
+              "name": "issueNumber",
+              "value": "={{ $('Kun fra admin').item.json.number }}",
+              "type": "number"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000012",
+              "name": "titel",
+              "value": "={{ $('Kun fra admin').item.json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "c0000000-0000-4000-8000-000000000013",
+              "name": "adminMessage",
+              "value": "={{ [\n  $('Kun fra admin').item.json.title,\n  $('Kun fra admin').item.json.body || '',\n  ...JSON.parse($json.data)\n    .filter(comment => !comment.body.includes('<!-- refine-'))\n    .map(comment => 'Rettelse fra admin: ' + comment.body)\n].join('\\n\\n') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "c0000000-0000-4000-8000-000000000014",
+      "name": "Byg admin-besked",
+      "position": [
+        1760,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Code-node: en læsbar kommentar med tabel og lister er for lang til et n8n-udtryk\nconst plan = $json.plan;\nconst quiz = plan.quiz;\nconst vis = (værdi) => (Array.isArray(værdi) ? værdi.join(', ') : String(værdi)).replace(/\\|/g, '\\\\|');\nconst erTom = (værdi) => værdi === null || (Array.isArray(værdi) && værdi.length === 0);\n\nconst udfyldt = Object.entries(quiz).filter(([, værdi]) => !erTom(værdi));\nconst mangler = Object.entries(quiz).filter(([, værdi]) => erTom(værdi)).map(([felt]) => '`' + felt + '`');\n\nconst linjer = [\n  '<!-- refine-plan -->',\n  '## 🤖 Plan fra Refine',\n  '',\n  '**Sådan har jeg forstået det:** ' + plan.understanding,\n  '',\n  '### Quiz-data',\n  '| Felt | Værdi | Kilde |',\n  '|---|---|---|',\n  ...udfyldt.map(([felt, værdi]) => '| `' + felt + '` | ' + vis(værdi) + ' | ' + (plan.sources[felt] || '') + ' |'),\n  '',\n  '**Ikke oplyst:** ' + (mangler.join(', ') || 'intet'),\n  '',\n  '### UI-ændring',\n  plan.uiChange === 'no' ? 'Nej, appen kan vise quizzen, som den er.' : plan.uiChange,\n];\n\nif (plan.similarQuizzes.length > 0) {\n  linjer.push('', '### ⚠️ Mulig dublet', ...plan.similarQuizzes.map((q) => '- **' + q.name + '** (`' + q.id + '`), lighed ' + q.score));\n}\nif (plan.questions.length > 0) {\n  linjer.push('', '### ❓ Spørgsmål til admin', ...plan.questions.map((spørgsmål, i) => (i + 1) + '. ' + spørgsmål));\n}\n\nlinjer.push(\n  '',\n  '### Acceptkriterier',\n  ...plan.acceptanceCriteria.map((kriterie) => '- [ ] ' + kriterie),\n  '',\n  '---',\n  '**Godkend:** sæt labelen `Approved`. **Ret:** skriv rettelsen som kommentar og sæt `Ideas` igen.',\n  '',\n  '<details><summary>Planen som JSON (til agenten)</summary>',\n  '',\n  '```json',\n  JSON.stringify(plan, null, 2),\n  '```',\n  '</details>',\n);\n\nreturn { json: { issueNumber: $json.issueNumber, kommentar: linjer.join('\\n') } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "c0000000-0000-4000-8000-000000000015",
+      "name": "Formatér plan som kommentar",
+      "position": [
+        4860,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
+          "mode": "name"
+        },
+        "issueNumber": "={{ $json.issueNumber }}",
+        "body": "={{ $json.kommentar }}"
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "c0000000-0000-4000-8000-000000000016",
+      "name": "Skriv planen på issuet",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "position": [
+        5080,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
+          "mode": "name"
+        },
+        "issueNumber": "={{ $('Formatér plan som kommentar').item.json.issueNumber }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Ready for approval"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "c0000000-0000-4000-8000-000000000017",
+      "name": "Sæt Ready for approval",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "position": [
+        5300,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
+          "mode": "name"
+        },
+        "issueNumber": "={{ $json.issueNumber }}",
+        "body": "={{ '<!-- refine-fejl -->\\n## ⚠️ Refine kunne ikke lave en plan\\n\\n**Fejl:** ' + $json.fejl + '\\n\\nSæt labelen `Ideas` igen for at prøve igen.' }}"
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "c0000000-0000-4000-8000-000000000018",
+      "name": "Skriv fejlen på issuet",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "position": [
+        4860,
+        400
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
+          "mode": "name"
+        },
+        "issueNumber": "={{ $('Refine fejlede').item.json.issueNumber }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Stuck"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "c0000000-0000-4000-8000-000000000019",
+      "name": "Sæt Stuck",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "position": [
+        5080,
+        400
       ]
     }
   ],
   "connections": {
     "Når du klikker Execute": {
+      "main": [
+        [
+          {
+            "node": "Indstillinger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hver 2. minut": {
       "main": [
         [
           {
@@ -553,25 +914,58 @@
       "main": [
         [
           {
-            "node": "Testopgaver",
+            "node": "Hent Ideas-issues",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Testopgaver": {
+    "Hent Ideas-issues": {
       "main": [
         [
           {
-            "node": "Én testopgave pr. item",
+            "node": "Kun fra admin",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Én testopgave pr. item": {
+    "Kun fra admin": {
+      "main": [
+        [
+          {
+            "node": "Sæt Refining",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sæt Refining": {
+      "main": [
+        [
+          {
+            "node": "Hent kommentarer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent kommentarer": {
+      "main": [
+        [
+          {
+            "node": "Byg admin-besked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Byg admin-besked": {
       "main": [
         [
           {
@@ -655,7 +1049,7 @@
         ],
         [
           {
-            "node": "Svar var ugyldigt",
+            "node": "Refine fejlede",
             "type": "main",
             "index": 0
           }
@@ -703,6 +1097,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Refine fejlede",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -711,6 +1112,13 @@
         [
           {
             "node": "Markér mulige dubletter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Refine fejlede",
             "type": "main",
             "index": 0
           }
@@ -739,7 +1147,7 @@
         ],
         [
           {
-            "node": "Svar var ugyldigt",
+            "node": "Refine fejlede",
             "type": "main",
             "index": 0
           }
@@ -767,19 +1175,83 @@
           }
         ]
       ]
+    },
+    "Plan klar": {
+      "main": [
+        [
+          {
+            "node": "Formatér plan som kommentar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatér plan som kommentar": {
+      "main": [
+        [
+          {
+            "node": "Skriv planen på issuet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skriv planen på issuet": {
+      "main": [
+        [
+          {
+            "node": "Sæt Ready for approval",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Refine fejlede": {
+      "main": [
+        [
+          {
+            "node": "Skriv fejlen på issuet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skriv fejlen på issuet": {
+      "main": [
+        [
+          {
+            "node": "Sæt Stuck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
     "executionOrder": "v1"
   },
-  "staticData": null,
+  "staticData": {
+    "node:Hver 2. minut": {
+      "recurrenceRules": [
+        null
+      ],
+      "recurrenceRuleSignatures": [
+        null
+      ]
+    }
+  },
   "meta": null,
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "9920756e-5b67-44c9-9f97-f61540ed93ef",
-  "activeVersionId": null,
-  "versionCounter": 12,
-  "triggerCount": 0,
+  "versionId": "b2aaeed0-c50f-4bc9-b6f1-a98e6cce1dda",
+  "activeVersionId": "b2aaeed0-c50f-4bc9-b6f1-a98e6cce1dda",
+  "versionCounter": 17,
+  "triggerCount": 1,
   "sourceWorkflowId": null,
   "tags": [],
   "shared": [
