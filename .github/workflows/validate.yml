@@ -6,6 +6,9 @@ on:
   # Alle PR'er — tjekket er påkrævet i rulesettet på main. Med et paths-filter ville en PR
   # uden dataændringer vente for evigt på et tjek, der aldrig starter. Det tager ca. 16 sekunder.
   pull_request:
+  # Runneren (F9) starter valideringen herigennem: PR'er lavet med GITHUB_TOKEN udløser
+  # ikke andre workflows, men workflow_dispatch er undtaget fra den regel.
+  workflow_dispatch:
   # Sikkerhedsnet: også når nogen pusher direkte til main (admin-undtagelsen)
   push:
     branches: [main]

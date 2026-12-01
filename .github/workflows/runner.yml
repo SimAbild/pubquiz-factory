@@ -1,0 +1,88 @@
+# Runner (F9, Basic B): når admin sætter labelen Approved på et issue, bygger coding-agenten
+# planen i skyen. Samme regler som Basic A (scripts/start-agent.ps1): factory/agent/.
+# Faste trin: Building → agenten arbejder → Your QA (PR) / Waiting for you (spørgsmål) / Stuck (fejl eller timeout)
+name: Runner (coding-agent)
+
+on:
+  issues:
+    types: [labeled]
+
+# Kun det nødvendige
+permissions:
+  contents: write       # pushe branchen issue-N
+  issues: write         # labels og kommentarer
+  pull-requests: write  # oprette PR'en
+  actions: write        # starte valideringen på PR'en (se sidste trin)
+
+# Samme issue må ikke bygges af to kørsler på én gang
+concurrency:
+  group: runner-issue-${{ github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  agent:
+    if: github.event.label.name == 'Approved'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    env:
+      ISSUE: ${{ github.event.issue.number }}
+      BRANCH: issue-${{ github.event.issue.number }}
+      GH_TOKEN: ${{ github.token }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - name: Hent koden
+        uses: actions/checkout@v7
+
+      - name: Sæt Building
+        run: gh issue edit "$ISSUE" --remove-label Approved --add-label Building
+
+      - name: Opret branchen issue-N
+        run: |
+          git config user.name "pubquiz-agent"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+
+      - name: Byg opgaveprompten
+        id: opgave
+        run: |
+          # Alt under stregen i opgave.md, med issue-nummeret udfyldt
+          {
+            echo 'tekst<<SLUT_PAA_OPGAVE'
+            awk 'fundet { print } /^---$/ { fundet = 1 }' factory/agent/opgave.md | sed "s/{{ISSUE_NUMBER}}/$ISSUE/g"
+            echo 'SLUT_PAA_OPGAVE'
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Kør coding-agenten
+        # Tidsgrænse: en agent, der kører fast, må ikke bruge timer (og kvote). Kan sættes lavere til test.
+        timeout-minutes: ${{ fromJSON(vars.AGENT_TIMEOUT_MINUTES || '30') }}
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          github_token: ${{ github.token }}
+          prompt: ${{ steps.opgave.outputs.tekst }}
+          # Agenten læser hverken CLAUDE.md (Simons læringsnoter) eller hukommelse — kun sine regler
+          settings: factory/agent/settings.json
+          claude_args: >-
+            --append-system-prompt-file factory/agent/regler.md
+            --allowedTools "Read,Glob,Grep,Edit,Write,Bash(git:*),Bash(gh:*),Bash(node:*),Bash(npm:*)"
+
+      - name: Resultat → label
+        run: |
+          PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+          if [ -n "$PR" ]; then
+            # PR'er fra GITHUB_TOKEN starter ikke andre workflows, så valideringen startes her
+            gh workflow run validate.yml --ref "$BRANCH"
+            gh issue edit "$ISSUE" --remove-label Building --add-label "Your QA"
+            echo "PR #$PR er klar til admins test."
+          elif gh issue view "$ISSUE" --json labels --jq '.labels[].name' | grep -qx "Waiting for you"; then
+            echo "Agenten har stillet et spørgsmål på issuet."
+          else
+            echo "Agenten stoppede uden PR eller spørgsmål."
+            exit 1
+          fi
+
+      - name: Sæt Stuck ved fejl eller timeout
+        if: failure()
+        run: |
+          gh issue comment "$ISSUE" --body "⚠️ Coding-agenten fejlede eller brugte for lang tid. Se kørslen: $RUN_URL"
+          gh issue edit "$ISSUE" --remove-label Building --add-label Stuck
