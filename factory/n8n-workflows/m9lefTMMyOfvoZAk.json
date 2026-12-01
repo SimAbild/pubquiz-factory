@@ -1,0 +1,337 @@
+{
+  "updatedAt": "2026-12-01T09:04:35.489Z",
+  "createdAt": "2026-12-01T09:02:50.874Z",
+  "id": "m9lefTMMyOfvoZAk",
+  "name": "Neo4j – synk quizzer",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -368,
+        0
+      ],
+      "id": "4fd5aa19-af5b-40f8-bf7f-390fba896b18",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://neo4j:7474/db/neo4j/query/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "jsonBody": "{\"statement\":\"CREATE CONSTRAINT quiz_id IF NOT EXISTS FOR (q:Quiz) REQUIRE q.id IS UNIQUE\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "id": "e1a2b3c4-0001-4d5e-8f90-1a2b3c4d5e01",
+      "name": "Regel: unikt quiz-id",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "UiWuQyA6Oi8gtmGC",
+          "name": "Unnamed credential"
+        }
+      },
+      "position": [
+        -144,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://neo4j:7474/db/neo4j/query/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "jsonBody": "{\"statement\":\"CREATE CONSTRAINT tag_name IF NOT EXISTS FOR (t:Tag) REQUIRE t.name IS UNIQUE\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "id": "e1a2b3c4-0002-4d5e-8f90-1a2b3c4d5e02",
+      "name": "Regel: unikt tag-navn",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "UiWuQyA6Oi8gtmGC",
+          "name": "Unnamed credential"
+        }
+      },
+      "position": [
+        80,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://neo4j:7474/db/neo4j/query/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "jsonBody": "{\"statement\":\"CREATE VECTOR INDEX quiz_embedding IF NOT EXISTS FOR (q:Quiz) ON q.embedding OPTIONS {indexConfig: {`vector.dimensions`: 768, `vector.similarity_function`: 'cosine'}}\"}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "id": "d7e2b4a6-8c1f-4a3d-9e5b-0f6a2c8d4e03",
+      "name": "Opret vektorindeks",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "UiWuQyA6Oi8gtmGC",
+          "name": "Unnamed credential"
+        }
+      },
+      "position": [
+        304,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/SimAbild/pubquiz-factory/main/app/data/quizzes.json",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "json"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        528,
+        0
+      ],
+      "id": "614ff0af-a43b-4185-88e3-2aa8c9a76b5d",
+      "name": "Hent quizzer"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "b1f6a7c2-1d0e-4c55-9a3e-6f2b8d4e7a01",
+              "name": "embedText",
+              "value": "={{ $json.name }} at {{ $json.venue }}. Days: {{ $json.days.join(', ') }}. Tags: {{ $json.tags.join(', ') }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "c3a9e1f4-5b2d-4e8a-b6c7-2d9f0a1e3b02",
+      "name": "Byg embed-tekst",
+      "position": [
+        752,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "quizzes",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "id": "f4b8c2d6-3e1a-4f7b-9c0d-5a6e7f8a9b04",
+      "name": "Saml quizzer",
+      "position": [
+        976,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://ollama:11434/api/embed",
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'nomic-embed-text', input: $json.quizzes.map(quiz => 'search_document: ' + quiz.embedText) }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1200,
+        0
+      ],
+      "id": "a94be055-9c40-4af6-a4b1-64dfce2305b1",
+      "name": "Ollama embed"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://neo4j:7474/db/neo4j/query/v2",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBasicAuth",
+        "sendBody": true,
+        "contentType": "=json",
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  statement: `UNWIND $quizzes AS quiz\nMERGE (q:Quiz {id: quiz.id})\nSET q.name = quiz.name,\n    q.venue = quiz.venue,\n    q.days = quiz.days,\n    q.embedText = quiz.embedText,\n    q.embedding = quiz.embedding\nWITH q, quiz\nOPTIONAL MATCH (q)-[old:HAS_TAG]->(:Tag)\nDELETE old\nWITH DISTINCT q, quiz\nUNWIND quiz.tags AS tagName\nMERGE (t:Tag {name: tagName})\nMERGE (q)-[:HAS_TAG]->(t)`,\n  parameters: {\n    quizzes: $('Saml quizzer').first().json.quizzes.map((quiz, i) => ({ ...quiz, embedding: $json.embeddings[i] }))\n  }\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1424,
+        0
+      ],
+      "id": "ecee1f65-fad2-41fd-ae4f-bfc9efa070c4",
+      "name": "Neo4j gem",
+      "credentials": {
+        "httpBasicAuth": {
+          "id": "UiWuQyA6Oi8gtmGC",
+          "name": "Unnamed credential"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Regel: unikt quiz-id",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regel: unikt quiz-id": {
+      "main": [
+        [
+          {
+            "node": "Regel: unikt tag-navn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Regel: unikt tag-navn": {
+      "main": [
+        [
+          {
+            "node": "Opret vektorindeks",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Opret vektorindeks": {
+      "main": [
+        [
+          {
+            "node": "Hent quizzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent quizzer": {
+      "main": [
+        [
+          {
+            "node": "Byg embed-tekst",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Byg embed-tekst": {
+      "main": [
+        [
+          {
+            "node": "Saml quizzer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Saml quizzer": {
+      "main": [
+        [
+          {
+            "node": "Ollama embed",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama embed": {
+      "main": [
+        [
+          {
+            "node": "Neo4j gem",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": true
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "9973ccff-da8d-4bf2-8d98-869053631d64",
+  "activeVersionId": null,
+  "versionCounter": 11,
+  "triggerCount": 0,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-01T09:02:50.874Z",
+      "createdAt": "2026-12-01T09:02:50.874Z",
+      "role": "workflow:owner",
+      "workflowId": "m9lefTMMyOfvoZAk",
+      "projectId": "RQqvtjiZxShhCPIB",
+      "project": {
+        "updatedAt": "2026-11-30T10:51:14.969Z",
+        "createdAt": "2026-11-30T10:49:44.622Z",
+        "id": "RQqvtjiZxShhCPIB",
+        "name": "Simon Abildtrup <abildtrup123@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "3c3e8951-2b57-443f-bf96-9f400372a114"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

@@ -24,14 +24,21 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 
 ## Status
 
-- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B8 færdige. Fabrik: F1 færdig.
+- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B8 færdige. Fabrik: F1–F2 færdige.
 - B6 QuizCard (2026-11-30): `app/src/components/QuizCard.js` viser navn (fed), "tid · pris" og alle tags som mærker. `app/src/utils/format.js` har `formatPrice` (null → "Price unknown", 0 → "Free") og `formatTime` (null → "Start time unknown"). Simon skrev `formatTime` selv.
 - B7 Detaljeside (2026-11-30): QuizCard er en `Pressable` med `onPress`-prop; `index.js` navigerer med ``router.push(`/quiz/${item.id}`)``. `app/src/app/quiz/[id].js` henter id med `useLocalSearchParams`, finder quizzen med `getQuizById` (`find`, i `utils/quizzes.js`) og viser navn + sted; ukendt id → "Quiz not found". Simon forstår nu fil-baseret routing (`[id]` = pladsholder) og Stack som "bunke papirer".
 - B8 (2026-11-30): ESLint sat op (`app/eslint.config.js`, `npm run lint` i `app/`), 0 fejl/advarsler.
 - F1 (2026-11-30): `factory/prompts/spec-template.md` (Steel House-eksempel: admin-besked → AI-svar som JSON) og `factory/prompts/refine-prompt.md` (rolle, input med `{{ADMIN_MESSAGE}}`/`{{PAGE_TEXT}}`/`{{TAGS}}`/`{{SIMILAR_QUIZZES}}`, regler, output, eksempel). Testet i Google AI Studio: "tidspunkt mangler" og "deal med pris" giver begge rigtigt svar. Claude skrev prompten på Simons ønske — reglerne er hans egne beslutninger fra B6.
   - **Vedligehold:** blokken "Det viser appen i dag" i `refine-prompt.md` skal opdateres, når kortet eller detaljesiden ændres — ellers skriver AI'en forkerte acceptkriterier.
   - Gemini kan ikke selv åbne links: Refine-workflowet (F3) skal hente sidens tekst med en HTTP Request-node og sende den som `{{PAGE_TEXT}}`.
-- **Næste: F2 — Quizzer ind i Neo4j** (guide afsnit 7.6). Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
+- F2 (2026-12-01, bygget af Claude): workflow "Neo4j – synk quizzer" (`factory/n8n-workflows/m9lefTMMyOfvoZAk.json`): 3 skema-noder (constraints `quiz_id`, `tag_name` + vektorindeks `quiz_embedding`, 768/cosine, alle `IF NOT EXISTS`) → Hent quizzer (raw GitHub, Response Format JSON) → Byg embed-tekst (`"<name> at <venue>. Days: … Tags: …"`) → Saml quizzer (Aggregate → ét item `quizzes`) → Ollama embed (ét kald, liste af tekster) → Neo4j gem (ét kald, `UNWIND $quizzes`, sletter gamle HAS_TAG og genopretter). Resultat: 17 Quiz, 12 Tag, 47 HAS_TAG — identisk efter 3 kørsler.
+  - **Lærdom (til eksamen):** første version sendte 17 parallelle kald → 33 Tag-dubletter (MERGE er ikke sikker parallelt uden constraint), og bagefter deadlock på populære tags. Løst med constraints + én transaktion.
+  - **F4 skal bruge præfikset `search_query: `** på admins tekst (quizzerne er embeddet med `search_document: ` — nomic-embed-text er trænet sådan). Similarity-scores ligger tæt (ca. 0,81–0,84), så dublet-grænsen skal testes, ikke gættes.
+  - Kendt begrænsning: en quiz, der slettes fra quizzes.json, bliver liggende i Neo4j.
+  - Claude kan køre et workflow fra CLI: `docker compose -f factory/docker-compose.yml exec -T -e N8N_RUNNERS_BROKER_PORT=5690 n8n n8n execute --id=<id>` (anden port, ellers kolliderer den med den kørende n8n). Ændringer laves ved export → redigér JSON → `import:workflow` (Simon skal genindlæse editoren bagefter).
+  - Kun det nye workflow er eksporteret (ikke `export-workflows.ps1`), så test-workflowsene i Git beholder den bærbares credential-id'er.
+- **Næste: F3 — Refine-workflow med Gemini** (guide linje 963). Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
+- **Credential-problemet er udskudt** (Simon, 2026-12-01): på den bærbare skal Neo4j-credential vælges igen i noderne efter import. Forslaget (export/import:credentials) står i Overlevering punkt 3.
 - **Til sidst (Simons ønske):** layout på QuizCard og detaljesiden skal matche `design/Pub Quiz CPH – app screens.html`. Detaljesiden mangler også `deal`, `prize`, `endTime`, `signUpType`.
 
 **Beslutninger (Simon, 2026-11-30) — afviger fra guiden:**
@@ -42,6 +49,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 ## Sådan hjælper du Simon
 
 - Han er datamatikerstuderende (3. semester) og skal kunne forklare alt til eksamen. **Han skriver selv al app-kode.**
+- **Fabrikken (n8n, Neo4j, scripts) bygger Claude** (Simons ønske, 2026-12-01) — det vigtige er, at det virker, og at Simon forstår det. Byg det, test det, og forklar bagefter kort og visuelt, hvad hver del gør.
 - Byggetrin laves i små skridt, hvor hvert skridt kan ses (på telefonen / i n8n / i Neo4j Browser): ren FØR-blok → ren EFTER-blok → kort nummereret "Det skal du gøre"-liste → hvad han skal se. Når han har set mønstret, får han selv en lille opgave med "input → output"-eksempler (virkede for `formatTime` og `getQuizById`). `____`-udfyldning og lange tabeller forvirrede ham.
 - Guide-afsnit: tabeller "Ændring / Hvorfor (til eksamen)", markering ⚙️ Opsætning vs 🔨 Du bygger selv.
 - Typiske fejl: forkert placeret `}` i JSX-props, `=` i stedet for `=>`, glemt placeholder-tekst. Giv præcise linjehints.
@@ -51,7 +59,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 
 - Ny maskine: installer Docker Desktop, Node.js LTS, Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials i n8n inde fra hver node ("Create new credential", så noden kobles): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163) → `npm ci` i `app/` → `npx expo start`.
 - Før maskineskift: `scripts\export-workflows.ps1` → commit → push. Efter: `git pull` → `scripts\import-workflows.ps1`.
-- Porte (kun 127.0.0.1): **n8n 15678**, **Neo4j 17474 (HTTP) / 17687 (Bolt)**. Kan overskrives i `.env`. Guiden nævner 5678/7474 — brug portene her.
+- Porte (kun 127.0.0.1): **n8n 15678**, **Neo4j 17474 (HTTP) / 17687 (Bolt)**. Kan overskrives i `.env`. Guiden nævner 5678/7474 — brug portene her. Neo4j Browser logger ind med Connection URL `localhost:17687` (foreslås selv via `NEO4J_server_bolt_advertised__address` i compose).
 - Compose-projektnavn `pubquiz-factory`; volumes hedder `factory_*` (bevarer den bærbares data). Image-versioner er låst i `factory/docker-compose.yml`.
 - Inde i Docker taler n8n med `http://ollama:11434` og `http://neo4j:7474` (ikke localhost). Ollama-model: `nomic-embed-text`.
 
