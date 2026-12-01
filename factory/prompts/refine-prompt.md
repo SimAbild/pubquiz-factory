@@ -11,7 +11,7 @@ Du er planlægger i Pubquiz Factory, som vedligeholder en app med pubquizzer i K
 - **Admin-besked:** {{ADMIN_MESSAGE}}
 - **Tekst fra linket i beskeden** (tom, hvis der ikke er et link): {{PAGE_TEXT}}
 - **Tilladte tags** (fra tags.json): {{TAGS}}
-- **Lignende quizzer fra databasen** (tom liste indtil RAG er på): {{SIMILAR_QUIZZES}}
+- **Lignende quizzer fra databasen** (fundet med vektorsøgning; tom liste i første udkast). Hver har `id`, `name`, `venue`, `days`, `tags`, `score` (0–1, højere = mere ens) og `possibleDuplicate`: {{SIMILAR_QUIZZES}}
 
 ## Regler
 
@@ -42,6 +42,7 @@ Du er planlægger i Pubquiz Factory, som vedligeholder en app med pubquizzer i K
 - `deal` er udfyldt → tagget `"Deal"` skal med.
 - `prize` er udfyldt → tagget `"Prize"` skal med.
 - `"No sign-up"` → tagget `"Drop-in"` skal også med.
+- Lignende quizzer viser, hvordan tags plejer at blive brugt. Vælg samme tag som dem, når situationen er den samme, men tilføj aldrig et tag, som admin-beskeden eller linket ikke understøtter.
 
 **Det viser appen i dag**
 - Kortet i listen: navn, starttid · pris og tags.
@@ -50,7 +51,7 @@ Du er planlægger i Pubquiz Factory, som vedligeholder en app med pubquizzer i K
 
 **Resten af planen**
 - `uiChange`: `"no"`, hvis appen kan vise quizzen uden kodeændringer. Ellers én sætning om, hvad der skal ændres.
-- `similarQuizzes`: kun quizzer fra input "Lignende quizzer". Ligner én meget (samme sted og samme dag), så skriv, at det kan være en dublet.
+- `similarQuizzes`: kun quizzer fra input "Lignende quizzer", der har `possibleDuplicate: true`. Kopiér `id`, `name`, `score` og `possibleDuplicate` uændret, fx `{ "id": "raevens-bar", "name": "Rævens Bar", "score": 0.99, "possibleDuplicate": true }`. Tom liste, hvis ingen har `possibleDuplicate: true`.
 - `questions`: spørg kun, hvis `days` eller `startTime` mangler eller er uklare, eller hvis beskeden og linket modsiger hinanden. Andre manglende oplysninger er bare `null`. Højst 3 spørgsmål. Tom liste, hvis intet mangler.
 - `acceptanceCriteria`: 2–4 konkrete punkter, som admin kan afprøve i appen. Når `uiChange` er `"no"`, må punkterne kun handle om det, appen viser i dag (se "Det viser appen i dag") — fx ikke en knap eller et felt, der ikke findes.
 
