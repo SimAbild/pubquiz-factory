@@ -23,6 +23,8 @@ services:
     restart: unless-stopped
     environment:
       NEO4J_AUTH: neo4j/${NEO4J_PASSWORD}
+      # Fortæller Neo4j Browser, at Bolt nås på den ydre port (ellers foreslår den 7687)
+      NEO4J_server_bolt_advertised__address: localhost:${NEO4J_BOLT_PORT:-17687}
     ports:
       - "127.0.0.1:${NEO4J_HTTP_PORT:-17474}:7474"
       - "127.0.0.1:${NEO4J_BOLT_PORT:-17687}:7687"
