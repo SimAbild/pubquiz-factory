@@ -56,7 +56,10 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
   - Testet på issue #1 (lukket bagefter): fremmed forfatter ignoreres; fejl → kommentar + Stuck; succes (lite som plan-model midlertidigt) → plankommentar + Ready for approval; admin-rettelse "kl. 20:00" kom med i planen. GitHubs label-liste kan være et par sekunder bagud efter et label-skift (næste poll tager det).
   - **Gratis-kvote: 20 kald/dag pr. flash-model** (også 3.5-flash og 3.6-flash) → ~20 planer/dag. Nulstilles ca. kl. 09 dansk tid.
   - **Workflowet er aktivt (published) på stationæren.** Kun én maskine må have det aktivt: `docker compose -f factory/docker-compose.yml exec n8n n8n unpublish:workflow --id=Rf3nQzPl4nWrk001` før maskineskift, `publish:workflow` på den nye. Ellers poller begge maskiner (Refining-låsen tager det meste, men ikke alt).
-- **Næste: F6 — CLAUDE.md til agenten og Basic A** (guide linje 995). Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
+- **F6 — regler for coding-agenten og Basic A (i gang 2026-12-01, bygget af Claude).** Afviger fra guiden: agentens regler ligger **ikke** i rodens CLAUDE.md, fordi den fil er Simons læringsnoter (Simon: de skal blive, appen er ikke færdig). I stedet `factory/agent/`: `regler.md` (systemprompt via `--append-system-prompt-file`), `opgave.md` (opgaveprompt med `{{ISSUE_NUMBER}}`) og `settings.json` (`claudeMdExcludes: ["**/CLAUDE.md"]`, `autoMemoryEnabled: false`). Testet: med settings ser agenten ingen CLAUDE.md og ingen hukommelse, kun reglerne. Samme filer skal bruges af runner-Actionen i F9 (`claude_args`).
+  - `scripts/start-agent.ps1 -Issue N` (Basic A): kræver Approved og ren arbejdsmappe → branch `issue-N` → Building → `claude -p` (højst 30 min, procestræet dræbes ved timeout) → Your QA (PR findes) / Waiting for you (agenten spurgte) / Stuck + kommentar. Log i `%TEMP%\pubquiz-agent-issue-N.log`.
+  - `scripts/validate-quizzes.js` (første halvdel af F7) er lavet nu, fordi agenten skal køre den før PR. Én funktion pr. regel, samler alle fejl, exit 1. Rigtige data består; 8/8 plantede fejl fanges.
+  - Mangler: prøvekørsel af agenten (test-issue → PR, lukkes uden merge) og en rigtig gennemkørsel med merge (rigtig quiz, kræver Gemini-kvote). Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
 - **Credential-problemet er udskudt** (Simon, 2026-12-01): på den bærbare skal Neo4j-credential vælges igen i noderne efter import. Forslaget (export/import:credentials) står i Overlevering punkt 3.
 - **Til sidst (Simons ønske):** layout på QuizCard og detaljesiden skal matche `design/Pub Quiz CPH – app screens.html`. Detaljesiden mangler også `deal`, `prize`, `endTime`, `signUpType`.
 
@@ -86,5 +89,6 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 
 - Gemini (gratis) til planlægningstrinnet i n8n. Ingen Anthropic API-nøgle i n8n.
 - Claude Code kun i GitHub Actions via `CLAUDE_CODE_OAUTH_TOKEN`.
+- Coding-agenten læser ikke denne fil: den køres med `factory/agent/settings.json` og får sine regler fra `factory/agent/regler.md` (se F6). Skriv aldrig agent-regler her.
 - Ingen n8n-MCP forbundet — guid via screenshots.
 - Kendt: "Element type is invalid" skyldes tomme `_layout`-filer. Login kun på Logbook. UI-skitse: `design/Pub Quiz CPH – app screens.html`.
