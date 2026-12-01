@@ -24,7 +24,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 
 ## Status
 
-- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B8 færdige. Fabrik: F1–F2 færdige.
+- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B8 færdige. Fabrik: F1–F3 færdige.
 - B6 QuizCard (2026-11-30): `app/src/components/QuizCard.js` viser navn (fed), "tid · pris" og alle tags som mærker. `app/src/utils/format.js` har `formatPrice` (null → "Price unknown", 0 → "Free") og `formatTime` (null → "Start time unknown"). Simon skrev `formatTime` selv.
 - B7 Detaljeside (2026-11-30): QuizCard er en `Pressable` med `onPress`-prop; `index.js` navigerer med ``router.push(`/quiz/${item.id}`)``. `app/src/app/quiz/[id].js` henter id med `useLocalSearchParams`, finder quizzen med `getQuizById` (`find`, i `utils/quizzes.js`) og viser navn + sted; ukendt id → "Quiz not found". Simon forstår nu fil-baseret routing (`[id]` = pladsholder) og Stack som "bunke papirer".
 - B8 (2026-11-30): ESLint sat op (`app/eslint.config.js`, `npm run lint` i `app/`), 0 fejl/advarsler.
@@ -37,7 +37,12 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
   - Kendt begrænsning: en quiz, der slettes fra quizzes.json, bliver liggende i Neo4j.
   - Claude kan køre et workflow fra CLI: `docker compose -f factory/docker-compose.yml exec -T -e N8N_RUNNERS_BROKER_PORT=5690 n8n n8n execute --id=<id>` (anden port, ellers kolliderer den med den kørende n8n). Ændringer laves ved export → redigér JSON → `import:workflow` (Simon skal genindlæse editoren bagefter).
   - Kun det nye workflow er eksporteret (ikke `export-workflows.ps1`), så test-workflowsene i Git beholder den bærbares credential-id'er.
-- **Næste: F3 — Refine-workflow med Gemini** (guide linje 963). Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
+- F3 (2026-12-01, bygget af Claude): workflow "Refine" (`factory/n8n-workflows/Rf3nQzPl4nWrk001.json`): Hent prompt + Hent tags (raw GitHub main, Response Format Text) → Testopgaver (3 stk., midlertidigt indtil F5) → Split Out → Find link (regex) → Har link? → [Hent linkets side → Lav siden om til tekst (HTML→Markdown, maks 12.000 tegn)] → Byg prompt (alt fra "## Rolle" i refine-prompt.md, felter udfyldt med regex-replace, `{{SIMILAR_QUIZZES}}` = `[]` indtil F4) → Lav plan med Gemini (Basic LLM Chain, gemini-3-flash-preview, temperature 0.2) + Tjek svarets form (Structured Output Parser, JSON Schema) → Plan klar / Svar var ugyldigt (fejlgren).
+  - Testet: "Ny quiz uden noget særligt" og "Quiz med link" giver gyldige planer; "Quiz uden tidspunkt" giver `startTime: null` + spørgsmål. Fejlgrenen testet med en umulig skemaregel.
+  - Parseren håndhæver: required (kun felter, der står i `properties`), enum, pattern, min/maxItems, `additionalProperties: false`. Gemini ser skemaet og udfylder alle felter, det kræver — også med gæt (fx `teamSize: 0`), så skemaet må kun kræve felter, vi vil have.
+  - Prompten hentes fra main: ændringer i `refine-prompt.md` virker først i n8n efter push.
+  - Fund i "Quiz med link" (Léanowski) → to nye regler i `refine-prompt.md` (Simon, 2026-12-01): `deal` = tilbud til **alle** deltagere, `prize` = det de bedste hold vinder til sidst; små konkurrencer undervejs (fx "shot question") skrives **ingen steder**. Acceptkriterier må kun nævne det, appen viser i dag, når `uiChange` er "no".
+- **Næste: F4 — RAG i Refine** (guide linje 973). Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
 - **Credential-problemet er udskudt** (Simon, 2026-12-01): på den bærbare skal Neo4j-credential vælges igen i noderne efter import. Forslaget (export/import:credentials) står i Overlevering punkt 3.
 - **Til sidst (Simons ønske):** layout på QuizCard og detaljesiden skal matche `design/Pub Quiz CPH – app screens.html`. Detaljesiden mangler også `deal`, `prize`, `endTime`, `signUpType`.
 
