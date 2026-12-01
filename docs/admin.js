@@ -75,7 +75,12 @@ form.addEventListener('submit', async (event) => {
       showStatus('error', message);
     }
   } catch {
-    showStatus('error', 'Kunne ikke nå fabrikken. Kører Docker og n8n på denne computer?');
+    // Netværksfejl: n8n kører ikke, eller browseren har ikke givet siden lov til at kalde localhost
+    showStatus(
+      'error',
+      'Kunne ikke nå fabrikken. Kører Docker og n8n på denne computer? ' +
+        'Har browseren spurgt om adgang til apps på denne enhed, så vælg Tillad (ikonet i adresselinjen).',
+    );
   } finally {
     setSending(false);
   }
