@@ -4,7 +4,14 @@ Simon arbejder på projektet fra både bærbar og stationær. Denne fil er den f
 
 Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-guidelines.md
 
-## Overlevering (seneste session, 2026-11-30, stationær → i morgen 2026-12-01)
+## Overlevering (seneste session, 2026-12-01, stationær)
+
+**Gjort 2026-12-01 (stationær, alt committet og pushet):** F2–F5 færdige, F6 næsten (se Status). Simon besluttede: fabrikken bygges af Claude; credential-problemet udskudt; ingen model-sammenligning nu; læringsnoterne bliver i denne fil.
+
+**Start næste gang — tjek af i denne rækkefølge:**
+1. **Bærbar?** `git pull` → `setup.ps1` (Neo4j-indstilling ændret i compose) → `scripts\import-workflows.ps1` → vælg credentials igen i noderne (Neo4j i "Neo4j – synk quizzer" og "Refine"; Gemini og GitHub i "Refine") → **kør "Neo4j – synk quizzer" én gang** (den bærbares Neo4j er tom, så RAG finder intet) → vil du køre Refine på den bærbare: `unpublish:workflow` på stationæren og `publish:workflow` på den bærbare (kommandoer under "Lokal opsætning"). **Stationær?** Bare `git pull`; Refine er aktiv her.
+2. **F6 færdig:** én rigtig gennemkørsel med merge, efter kl. 09 (Gemini-kvoten nulstilles): issue med en **rigtig** quiz + link og labelen `Ideas` → plan (≤ 2 min) → læs planen → `Approved` → `powershell -ExecutionPolicy Bypass -File scripts\start-agent.ps1 -Issue N` → test PR'en i Expo → merge.
+3. **F7:** resten er `.github/workflows/validate.yml` (scriptet findes) + en PR med en bevidst fejl, der skal blive rød.
 
 **Gjort 2026-11-30 (stationær, alt committet og pushet):**
 - Stationæren sat op (Docker-stak, workflows importeret, credentials Gemini/Neo4j/GitHub oprettet, Expo virker). `react-dom` låst til 19.3.0, så `npm ci` virker fra bunden.
@@ -59,7 +66,8 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 - **F6 — regler for coding-agenten og Basic A (i gang 2026-12-01, bygget af Claude).** Afviger fra guiden: agentens regler ligger **ikke** i rodens CLAUDE.md, fordi den fil er Simons læringsnoter (Simon: de skal blive, appen er ikke færdig). I stedet `factory/agent/`: `regler.md` (systemprompt via `--append-system-prompt-file`), `opgave.md` (opgaveprompt med `{{ISSUE_NUMBER}}`) og `settings.json` (`claudeMdExcludes: ["**/CLAUDE.md"]`, `autoMemoryEnabled: false`). Testet: med settings ser agenten ingen CLAUDE.md og ingen hukommelse, kun reglerne. Samme filer skal bruges af runner-Actionen i F9 (`claude_args`).
   - `scripts/start-agent.ps1 -Issue N` (Basic A): kræver Approved og ren arbejdsmappe → branch `issue-N` → Building → `claude -p` (højst 30 min, procestræet dræbes ved timeout) → Your QA (PR findes) / Waiting for you (agenten spurgte) / Stuck + kommentar. Log i `%TEMP%\pubquiz-agent-issue-N.log`.
   - `scripts/validate-quizzes.js` (første halvdel af F7) er lavet nu, fordi agenten skal køre den før PR. Én funktion pr. regel, samler alle fejl, exit 1. Rigtige data består; 8/8 plantede fejl fanges.
-  - Mangler: prøvekørsel af agenten (test-issue → PR, lukkes uden merge) og en rigtig gennemkørsel med merge (rigtig quiz, kræver Gemini-kvote). Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
+  - **Prøvekørsel OK (2026-12-01):** test-issue #1 → Approved → `start-agent.ps1 -Issue 1` → Building → agenten lavede PR #2 (kun `quizzes.json`, formatering bevaret, validering bestod, `Closes #1`, acceptkriterier som tjekliste, dansk commit) → Your QA. Agenten advarede selv om, at Testbaren er opdigtet. PR #2 lukket uden merge, branch slettet, issue lukket.
+  - Mangler for "Færdig når": én rigtig gennemkørsel **med merge** (rigtig quiz, kræver Gemini-kvote → efter kl. 09). Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
 - **Credential-problemet er udskudt** (Simon, 2026-12-01): på den bærbare skal Neo4j-credential vælges igen i noderne efter import. Forslaget (export/import:credentials) står i Overlevering punkt 3.
 - **Til sidst (Simons ønske):** layout på QuizCard og detaljesiden skal matche `design/Pub Quiz CPH – app screens.html`. Detaljesiden mangler også `deal`, `prize`, `endTime`, `signUpType`.
 
