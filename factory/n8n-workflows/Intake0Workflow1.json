@@ -1,0 +1,330 @@
+{
+  "updatedAt": "2026-12-01T11:45:50.929Z",
+  "createdAt": "2026-12-01T11:42:11.348Z",
+  "id": "Intake0Workflow1",
+  "name": "Intake",
+  "description": null,
+  "active": true,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "intake",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://simabild.github.io"
+        }
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "id": "d0000000-0000-4000-8000-000000000001",
+      "name": "Modtag admin-prompt",
+      "webhookId": "b7c1e2f0-4a5d-4c3b-9e8f-1a2b3c4d5e6f",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "IntakeKey0000001",
+          "name": "Intake-nøgle"
+        }
+      },
+      "notes": "Kræver headeren X-Admin-Key. Kun admin-siden på GitHub Pages må kalde (CORS).",
+      "notesInFlow": true,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d0000000-0000-4000-8000-000000000002",
+              "name": "prompt",
+              "value": "={{ String($json.body?.prompt ?? '').trim() }}",
+              "type": "string"
+            },
+            {
+              "id": "d0000000-0000-4000-8000-000000000003",
+              "name": "link",
+              "value": "={{ String($json.body?.link ?? '').trim() }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "d0000000-0000-4000-8000-000000000004",
+      "name": "Rens input",
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d0000000-0000-4000-8000-000000000005",
+              "name": "fejl",
+              "value": "={{ $json.prompt === '' ? 'Prompten er tom.'\n  : $json.prompt.length > 4000 ? 'Prompten er for lang (højst 4000 tegn).'\n  : ($json.link !== '' && !/^https?:\\/\\/\\S+$/.test($json.link)) ? 'Linket skal starte med http:// eller https://.'\n  : '' }}",
+              "type": "string"
+            },
+            {
+              "id": "d0000000-0000-4000-8000-000000000006",
+              "name": "titel",
+              "value": "={{ 'Ny idé: ' + ($json.prompt.split('\\n')[0].length > 60 ? $json.prompt.split('\\n')[0].slice(0, 57) + '…' : $json.prompt.split('\\n')[0]) }}",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "d0000000-0000-4000-8000-000000000007",
+      "name": "Tjek input",
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "loose",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d0000000-0000-4000-8000-000000000008",
+              "leftValue": "={{ $json.fejl }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "id": "d0000000-0000-4000-8000-000000000009",
+      "name": "Er input gyldigt?",
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "create",
+        "owner": {
+          "__rl": true,
+          "value": "SimAbild",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "pubquiz-factory",
+          "mode": "name"
+        },
+        "title": "={{ $json.titel }}",
+        "body": "={{ $json.prompt + ($json.link ? '\\n\\nLink: ' + $json.link : '') }}",
+        "labels": [
+          {
+            "label": "Ideas"
+          }
+        ],
+        "assignees": []
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "d0000000-0000-4000-8000-000000000010",
+      "name": "Opret issue med Ideas",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "onError": "continueErrorOutput",
+      "position": [
+        880,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: true, issueNumber: $json.number, url: $json.html_url } }}",
+        "options": {
+          "responseCode": 201
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "id": "d0000000-0000-4000-8000-000000000011",
+      "name": "Svar: oprettet (201)",
+      "position": [
+        1100,
+        -200
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, fejl: $json.fejl } }}",
+        "options": {
+          "responseCode": 400
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "id": "d0000000-0000-4000-8000-000000000012",
+      "name": "Svar: ugyldigt input (400)",
+      "position": [
+        880,
+        150
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { ok: false, fejl: 'Issuet kunne ikke oprettes på GitHub. Prøv igen om lidt.' } }}",
+        "options": {
+          "responseCode": 502
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "id": "d0000000-0000-4000-8000-000000000013",
+      "name": "Svar: GitHub fejlede (502)",
+      "position": [
+        1100,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Modtag admin-prompt": {
+      "main": [
+        [
+          {
+            "node": "Rens input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rens input": {
+      "main": [
+        [
+          {
+            "node": "Tjek input",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Tjek input": {
+      "main": [
+        [
+          {
+            "node": "Er input gyldigt?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Er input gyldigt?": {
+      "main": [
+        [
+          {
+            "node": "Opret issue med Ideas",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Svar: ugyldigt input (400)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Opret issue med Ideas": {
+      "main": [
+        [
+          {
+            "node": "Svar: oprettet (201)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Svar: GitHub fejlede (502)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "nodeGroups": [],
+  "pinData": {},
+  "versionId": "0acae2b7-30cc-4dfd-af5c-7177c0e176f6",
+  "activeVersionId": "0acae2b7-30cc-4dfd-af5c-7177c0e176f6",
+  "versionCounter": 2,
+  "triggerCount": 1,
+  "sourceWorkflowId": null,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-12-01T11:42:11.348Z",
+      "createdAt": "2026-12-01T11:42:11.348Z",
+      "role": "workflow:owner",
+      "workflowId": "Intake0Workflow1",
+      "projectId": "RQqvtjiZxShhCPIB",
+      "project": {
+        "updatedAt": "2026-11-30T10:51:14.969Z",
+        "createdAt": "2026-11-30T10:49:44.622Z",
+        "id": "RQqvtjiZxShhCPIB",
+        "name": "Simon Abildtrup <abildtrup123@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "customTelemetryTags": [],
+        "creatorId": "3c3e8951-2b57-443f-bf96-9f400372a114"
+      }
+    }
+  ],
+  "versionMetadata": {
+    "name": null,
+    "description": null
+  }
+}

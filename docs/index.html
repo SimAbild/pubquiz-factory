@@ -1,10 +1,43 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="da">
 <head>
-    <meta charset="UTF-8">
-    <title>Pubquiz - kommer snart</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Pubquiz Factory – admin</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <main class="page">
+    <header>
+      <p class="brand">Pubquiz CPH · Factory</p>
+      <h1>Send en opgave til fabrikken</h1>
+      <p class="intro">Skriv, hvad der skal ændres i appen. Fabrikken laver en plan, som du godkender på GitHub, før noget bliver bygget.</p>
+    </header>
 
+    <form id="intake-form" class="card" novalidate>
+      <!-- Skjult brugernavn, så browserens adgangskodehåndtering kan huske nøglen -->
+      <input type="text" name="username" value="pubquiz-admin" autocomplete="username" class="visually-hidden" tabindex="-1" aria-hidden="true">
+
+      <label for="prompt">Opgave</label>
+      <textarea id="prompt" name="prompt" rows="6" maxlength="4000" required
+        placeholder="Fx: Ny quiz på Steel House hver tirsdag kl. 20:00. Gratis, vinderen får 1 øl."></textarea>
+
+      <label for="link">Link <span class="optional">(valgfrit)</span></label>
+      <input id="link" name="link" type="url" inputmode="url" placeholder="https://…">
+      <p class="hint">Stedets side om quizzen. Fabrikken læser den selv.</p>
+
+      <label for="key">Admin-nøgle</label>
+      <input id="key" name="key" type="password" autocomplete="current-password" required>
+      <p class="hint">Siden gemmer ikke nøglen, men din browser kan huske den.</p>
+
+      <button type="submit" id="send">Send til fabrikken</button>
+      <p id="status" class="status" role="status" aria-live="polite" hidden></p>
+    </form>
+
+    <p class="footnote">Siden virker kun på den computer, hvor fabrikken (n8n) kører.</p>
+  </main>
+  <script src="admin.js"></script>
 </body>
 </html>
