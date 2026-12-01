@@ -247,6 +247,25 @@
     "tags": ["Free", "Drop-in", "First come first served"]
   },
   {
+    "id": "testbaren",
+    "name": "Testbaren Quiz",
+    "venue": "Testbaren",
+    "address": null,
+    "latitude": null,
+    "longitude": null,
+    "days": ["Thursday"],
+    "startTime": "20:00",
+    "endTime": null,
+    "priceDkk": 40,
+    "priceNote": null,
+    "deal": null,
+    "prize": "Gift card of 200 kr.",
+    "signUpType": "email",
+    "signUpUrl": null,
+    "quizUrl": null,
+    "tags": ["Prize", "Email sign-up"]
+  },
+  {
     "id": "the-fluffy-duck",
     "name": "The Fluffy Duck",
     "venue": "The Fluffy Duck",
