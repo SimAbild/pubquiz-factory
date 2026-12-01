@@ -1,0 +1,39 @@
+# Validerer quizdata (F7). En fejl gør PR'en rød, så forkerte data ikke bliver merget —
+# heller ikke når de kommer fra coding-agenten.
+name: Valider quizdata
+
+on:
+  # Hver PR, der ændrer data eller selve valideringen
+  pull_request:
+    paths:
+      - 'app/data/**'
+      - 'scripts/validate-quizzes.js'
+      - '.github/workflows/validate.yml'
+  # Sikkerhedsnet: også når nogen pusher direkte til main
+  push:
+    branches: [main]
+    paths:
+      - 'app/data/**'
+      - 'scripts/validate-quizzes.js'
+      - '.github/workflows/validate.yml'
+
+# Mindst mulige rettigheder: jobbet skal kun læse koden
+permissions:
+  contents: read
+
+jobs:
+  valider:
+    name: Valider quizzes.json
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Hent koden
+        uses: actions/checkout@v7
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Kør valideringen
+        run: node scripts/validate-quizzes.js

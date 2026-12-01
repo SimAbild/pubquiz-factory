@@ -120,10 +120,14 @@ function validate() {
   return errors;
 }
 
+const IN_GITHUB_ACTIONS = process.env.GITHUB_ACTIONS === 'true';
+
 const errors = validate();
 if (errors.length > 0) {
   console.error(`Valideringen fejlede (${errors.length} fejl):`);
   errors.forEach((error) => console.error(`  - ${error}`));
+  // I GitHub Actions bliver hver fejl også en annotation, der vises direkte på PR'en
+  if (IN_GITHUB_ACTIONS) errors.forEach((error) => console.log(`::error file=app/data/quizzes.json::${error}`));
   process.exit(1);
 }
 console.log('Valideringen bestod: quizzes.json og tags.json er gyldige.');
