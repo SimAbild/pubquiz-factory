@@ -45,6 +45,8 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
    - Kør "Neo4j – synk quizzer" én gang.
    - Vil du køre fabrikken dér: kør `unpublish:workflow --id=SamtaleWorkflow1` på stationæren. Kør derefter på den bærbare `publish:workflow` for Refine **først** og så for Samtale.
 
+7. **ML-eksamen (separat fag):** decision tree-delen ligger i `ml/` (ikke pushet endnu). Se afsnittet "Machine Learning-eksamen" længere nede for beslutninger, resultater og næste skridt.
+
 **Åbne spørgsmål og idéer:**
 - **Ollama som reserve for Gemini** (Simon spurgte 2026-12-02; ikke besluttet):
   - n8n's "Basic LLM Chain" har indbygget *Fallback Model*.
@@ -236,6 +238,51 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
   - Projektet kræver *"a prompt you have written yourself"*. Ordlyden i `refine-prompt.md` er Claudes, mens reglerne er Simons. Spørg underviseren, eller gennemskriv prompten.
   - Runneren er `runner.yml` + claude-code-action og ikke "a small program you build yourself". Begrund valget.
   - Beskriv, hvordan Claude Code er brugt til at bygge fabrikken.
+
+## Machine Learning-eksamen: decision tree (startet 2026-12-02)
+
+ML er et separat valgfag med egen eksamen (mundtlig 5.–8. januar 2027). Det bygger på samme app, men lever i `ml/` og rører hverken appen eller fabrikken.
+
+**Eksamenskrav (fra underviseren):** 1) beskriv problemet, 2) find et datasæt, 3) forbered data, 4) træn en model, 5) evaluer kvaliteten. Ekstra: publicer modellen på en webserver. Aflevering i Wiseflow med skærmbilleder og forklaringer af de vigtigste dele, gerne med GitHub-link. Frist annonceres.
+
+**Beslutninger (Simon, 2026-12-02):**
+- Metode: **decision tree + XGBoost** (emne 9, lektion 9). Står ikke under "Mulige metoder", men er **godkendt af underviseren**.
+- Opbygningen følger lærerens Colab `XGBoost_Bank.ipynb` (lektion 9): load CSV → `dropna` → features + `get_dummies` → `train_test_split` → `DecisionTreeClassifier(max_depth=4, min_samples_split=10)` → `classification_report` + feature importance → `XGBClassifier` → confusion matrix → forudsigelse for en ny række.
+- **Clean code, ingen kommentarer i koden.** Underviseren vil ikke have kodekommentarer i det afleverede. Navne på funktioner og variabler skal forklare koden. Forklaringer hører til i notebookens markdown-celler.
+- Koden er skrevet af Claude på Simons ønske. Simon skal kunne forklare hver del til eksamen.
+- Python, ikke JavaScript: det er det, kurset og Colab bruger.
+
+**Problemet:** vil en registreret bruger tage til en bestemt quiz i næste måned, ud fra logbogen indtil nu? Så kan appen anbefale de quizzer, brugeren mest sandsynligt tager til, i stedet for samme liste til alle.
+
+**Filer i `ml/`:**
+- `simulate_data.py`: læser de 17 rigtige quizzer fra `app/data/quizzes.json` og simulerer 100 brugere (ca. 60 % registrerede, seed 42), hver med en skjult type: `competitive` (League, Prize), `casual` (Drop-in, Free, No sign-up) og `budget` (Free, Deal, pris ≤ 20 kr). Først en logbog for den forløbne periode (deltagelse + rating 1–5), derefter om brugeren kommer i næste måned. Kør: `python ml/simulate_data.py` (giver altid samme data).
+- `pubquiz_interactions.csv`: 918 rækker = 54 registrerede brugere × 17 quizzer, 27 % ja. Kolonner: `user_id`, `user_type`, `quiz_id`, `day`, `price_dkk`, `tag_match`, `tag_rating`, `quiz_rating`, `user_logs`, `been_before`, `attends_next_month` (target).
+- `pubquiz_decision_tree.ipynb`: notebooken til Colab. Afsnit: 1 Problem → 2 Datasæt → 3 Forberedelse → Baseline → 4 Decision tree (+ tegnet træ og dybde-sammenligning) → XGBoost → 5 Evaluering (confusion matrices + tabel) → "Fandt modellen brugertyperne?" → Ekstra: top 3-anbefalinger til én bruger. Den henter CSV'en fra `https://raw.githubusercontent.com/SimAbild/pubquiz-factory/main/ml/pubquiz_interactions.csv`, så `ml/` skal være pushet først.
+
+**Til eksamen — data leakage (vigtig lærdom):** første version regnede features ud fra "brugerens *andre* quizzer". Det afslørede svaret (`user_logs` var præcis 1 mindre på ja-rækkerne, og `quiz_rating` skiftede tilsvarende), og XGBoost fik 97 %. Løsning: features bygges kun ud fra logbogen **indtil nu**, og target er **næste måned**. `user_type` fjernes fra features (kendes ikke i en rigtig app) og bruges kun til at tjekke, om modellen fandt typerne. `user_id` og `quiz_id` fjernes også.
+
+**Resultater (testdata, 184 rækker, `random_state=42`):**
+
+| Model | Accuracy | Precision ja | Recall ja | F1 ja |
+|---|---|---|---|---|
+| Baseline: always no | 0.728 | 0.00 | 0.00 | 0.00 |
+| Baseline: highest rated | 0.663 | 0.39 | 0.44 | 0.42 |
+| Decision tree (dybde 4) | 0.750 | 0.54 | 0.50 | 0.52 |
+| XGBoost | 0.701 | 0.44 | 0.38 | 0.41 |
+
+- Decision tree slår begge baselines. Vigtigste features: `tag_match`, `tag_rating`, `quiz_rating`.
+- **Overfitting:** træningsscoren stiger med dybden (0.76 ved dybde 4, 0.85 uden grænse), mens testscoren falder (0.75 → 0.65). Dybde 4 er bedst.
+- XGBoost er dårligere end ét træ: med under 1.000 rækker overfitter boosting. Godt diskussionspunkt.
+- Modellen har lært typerne uden at se `user_type`: den siger oftest ja til `budget` og næsten aldrig til `competitive`, ligesom de rigtige tal.
+- *Always no* har høj accuracy uden at anbefale noget, derfor vurderes modellerne også på precision, recall og F1 for ja.
+
+**Næste skridt:**
+1. Commit og push `ml/` (Simon), og kør notebooken i Colab (Fil → Upload notesbog).
+2. **Spørg underviseren, om simuleret data er i orden** (krav 2 siger "find et datasæt, fx fra Kaggle"). Notebookens afsnit 2 begrunder valget.
+3. Skærmbilleder med forklaringer til Wiseflow: det tegnede træ, dybde-tabellen, confusion matrices, sammenligningstabellen og anbefalingerne.
+4. Valgfrit: øg `NUMBER_OF_USERS` og se, om XGBoost så overhaler træet. Kør notebooken igen bagefter, fordi tallene ovenfor ændrer sig.
+5. Valgfrit ekstra: publicér modellen (Flask-endpoint, eller ONNX som i emne 11), så appen kan hente anbefalinger.
+6. Senere i appen: når Logbook og ratings ligger i Firebase, kan samme features regnes ud fra rigtige data i stedet for simulerede.
 
 ## Sådan hjælper du Simon
 
