@@ -17,7 +17,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - **ML-koden: Claude hjælper og forklarer, men skriver den ikke for Simon, medmindre han specifikt beder om det.** Simon skal kunne forklare hver del.
 - **Rækkefølge:** fabrikken færdig → appen færdig → Machine Learning.
 - **Push og merge kun på Simons ord** ("merge", "push noterne"). Noter pushes direkte på main (Simons admin-bypass). Kode går via PR. Merge aldrig en rød PR.
-- Boardet: indtil Claude har `read:project` (se Overlevering, punkt 0), bed om et skærmbillede.
+- Boardet: et korts kolonne kan Claude læse uden ekstra rettigheder: `gh api repos/SimAbild/pubquiz-factory/issues/<N>/issue-field-values --jq '.[] | select(.issue_field_id == 50743612) | .single_select_option.name'`. Hele boardet kræver `read:project` (se Overlevering, punkt 0). Indtil da: bed om et skærmbillede.
 - Coding-agenten læser ikke denne fil (`factory/agent/settings.json` har `claudeMdExcludes`). Agentens regler står i `factory/agent/regler.md`. Skriv aldrig agent-regler her.
 - **Arkitekturvalg, som ikke skal foreslås ændret:** Gemini (gratis) i n8n og ingen Anthropic-nøgle dér. Claude Code kun i GitHub Actions via `CLAUDE_CODE_OAUTH_TOKEN`. Ingen n8n-MCP.
 
@@ -64,7 +64,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 - **Beslutninger, der afviger fra guiden** (så der ikke bygges forkert):
   - Kortet viser alle tags og kun starttid.
   - `priceDkk` er prisen for at deltage (0 = gratis). Pris for et tilbud står i `deal`-teksten.
-  - Tagget `Drop-in` dækker også "ingen tilmelding" (PR #35 fjerner `No sign-up`).
+  - Tagget `Drop-in` dækker også "ingen tilmelding" (tagget `No sign-up` er fjernet, PR #35).
   - Kapiche er fjernet med vilje. Basement mandag starter faktisk 00:00.
 - "Element type is invalid" skyldes tomme `_layout`-filer. Design: `design/Pub Quiz CPH – app screens.html`.
 
@@ -92,26 +92,22 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-02, stationær.
+Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er synket (17 Quiz, 46 HAS_TAG). #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
-**0. Giv Claude adgang til boardet (først i næste session)**
-- Simon kører `! gh auth refresh -h github.com -s read:project` og logger ind i browseren. Et tidligere forsøg gik ikke igennem.
-- Tjek: `gh project list --owner SimAbild` viser "Pubquiz Factory", og `gh project item-list <nr> --owner SimAbild` viser kortene.
-- Virker det, fjernes "bed om et skærmbillede" under "Sådan arbejder vi".
+**0. Start af sessionen**
+- Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
+- **Giv Claude adgang til hele boardet:** Simon kører `! gh auth refresh -h github.com -s read:project` og logger ind i browseren. Et tidligere forsøg gik ikke igennem. Tjek: `gh project list --owner SimAbild` viser "Pubquiz Factory", og `gh project item-list <nr> --owner SimAbild` viser kortene. Virker det, fjernes "bed om et skærmbillede" under "Sådan arbejder vi".
 
 **Fase 1: gør fabrikken færdig**
 1. **Opgave 5 og 6:**
-   1. "merge" PR #35 (Drop-in erstatter tagget `No sign-up`) → kør "Neo4j – synk quizzer".
-   2. Tjek boardet: #21 i Done og #33 i Ready for approval. Ellers: `gh workflow run factory-board.yml -f issue=21` / `-f issue=33`.
-   3. **Opgave 5:** Simon trækker #33 til Approved → automatisk merge → Done → kør "Neo4j – synk quizzer".
-   4. "merge" PR #37 (Refine kan rette en quiz) → importér Refine → `publish:workflow --id=Rf3nQzPl4nWrk001` → `docker compose -f factory/docker-compose.yml restart n8n` → tjek under Executions i n8n, at Samtale har kørt inden for det seneste minut.
-   5. **Opgave 6:** Simon opretter kortet "Ret navnet på Golles Quiz til Cucaracha Bar – Golle's Quiz". Forventet: "✏️ Rettelse" med kun `name` ændret og samme id (`golles-quiz-cucaracha`) → træk til Approved → automatisk merge.
-   6. Merge aldrig PR #35, mens #33 står i Building: så matcher #33's branch ikke planen.
-2. **Plan-modellen tilbage til flash** efter kl. 09, når Gemini-kvoten er nulstillet. n8n kører nu `gemini-3.5-flash-lite` i noden "Gemini (plan)", mens repoet har `gemini-3.5-flash`. Importen i 1.4 tager repoets version. Før kl. 09 sættes noden til lite efter importen.
+   1. **Opgave 5:** Simon trækker #33 Café Halvvejen fra Ready for approval til Approved → Building inden for ca. 1 min → automatisk merge → Done → kør "Neo4j – synk quizzer".
+   2. "merge" PR #37 (Refine kan rette en quiz) → importér Refine → `publish:workflow --id=Rf3nQzPl4nWrk001` → `docker compose -f factory/docker-compose.yml restart n8n` → tjek under Executions i n8n, at Samtale har kørt inden for det seneste minut.
+   3. **Opgave 6:** Simon opretter kortet "Ret navnet på Golles Quiz til Cucaracha Bar – Golle's Quiz". Forventet: "✏️ Rettelse" med kun `name` ændret og samme id (`golles-quiz-cucaracha`) → træk til Approved → automatisk merge.
+2. **Plan-modellen tilbage til flash** efter kl. 09, når Gemini-kvoten er nulstillet. n8n kører nu `gemini-3.5-flash-lite` i noden "Gemini (plan)", mens repoet har `gemini-3.5-flash`. Importen i 1.2 tager repoets version. Før kl. 09 sættes noden til lite efter importen.
 3. **Opdatér spec-templaten** med `newTags` og et eksempel på en rettelse.
 4. **Vis resultatet af tjekket på PR'en** (validering + sammenligning med planen), ikke kun på issuet.
 5. **Safe agent:** Simon beslutter, om den bygges eller begrundes i rapporten.
-6. **F11:** "Neo4j – synk quizzer" automatisk efter merge. I dag køres den i hånden.
+6. **F11:** "Neo4j – synk quizzer" automatisk efter merge. I dag køres den i hånden. Synken sletter ikke tags uden quizzer: tagget "No sign-up" ligger tilbage uden forbindelser (harmløst, Refine bruger `tags.json`), så slet dem samtidig.
 7. **AI-afleveringen** (PR #38): diagrammet → Claude hjælper med at skrive rapporten → Simon omskriver prompten → Claude kører testopgaverne igen.
 
 **Fase 2: gør appen færdig** (Simon koder, Claude guider)
@@ -127,7 +123,7 @@ Seneste session: 2026-12-02, stationær.
 1. Kør notebooken i Colab (Fil → Upload notesbog).
 2. Afvent underviserens svar om det simulerede datasæt. Spørg også, om metoden er godkendt.
 3. Skærmbilleder med forklaringer til Wiseflow: det tegnede træ, dybde-sammenligningen, confusion matrices, sammenligningstabellen og anbefalingerne.
-4. Valgfrit: flere brugere (`NUMBER_OF_USERS`). Før `simulate_data.py` køres igen: fjern `No sign-up` fra `casual` (PR #35), og husk, at #33 giver 18 quizzer. Tallene ændrer sig.
+4. Valgfrit: flere brugere (`NUMBER_OF_USERS`). Før `simulate_data.py` køres igen: PR #35 har fjernet tagget `No sign-up`, så fjern det fra `casual`. Husk også, at #33 giver 18 quizzer. Tallene ændrer sig.
 5. Valgfrit: publicér modellen, så appen kan hente anbefalinger.
 
 **Åbne beslutninger (Simon)**
