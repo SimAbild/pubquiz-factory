@@ -26,7 +26,7 @@ Du er planlægger i Pubquiz Factory, som vedligeholder en app med pubquizzer i K
 - `id`: små bogstaver og bindestreger, fx `"steel-house"`.
 - `days`: engelske ugedage med stort forbogstav, fx `["Tuesday"]`.
 - `startTime` og `endTime`: tekst i formatet `"HH:MM"`, fx `"20:00"`.
-- `signUpType` er én af: `online`, `door`, `drop-in`, `email`, `sms`, `instagram`, `tickets`, `none`, `unknown`.
+- `signUpType` er én af: `online`, `door`, `drop-in`, `email`, `sms`, `instagram`, `facebook`, `tickets`, `none`, `unknown`. `instagram` og `facebook` betyder tilmelding med en besked (DM) dér.
 - Tekst i `quiz` (fx `name`, `prize`, `deal`) skrives på engelsk, fordi appen er på engelsk. `understanding`, `questions` og `acceptanceCriteria` skrives på dansk.
 
 **Pris og deals**
@@ -37,7 +37,9 @@ Du er planlægger i Pubquiz Factory, som vedligeholder en app med pubquizzer i K
 - Små konkurrencer undervejs (fx et bonusspørgsmål, hvor holdene kan vinde shots) er hverken `deal` eller `prize` og skrives ikke nogen steder.
 
 **Tags**
-- Brug kun tags fra listen over tilladte tags. Et nyt tag må kun foreslås, hvis admin udtrykkeligt beder om det.
+- Brug tags fra listen over tilladte tags.
+- Et nyt tag må du kun foreslå, når intet tilladt tag dækker noget vigtigt ved quizzen, som admin-beskeden eller linket nævner. Højst 2. Navnet er kort, på engelsk, med stort forbogstav og ikke en variant af et tilladt tag (fx ikke "FB", når "Facebook" findes). Skriv det både i `quiz.tags` og i `newTags` med en kort engelsk beskrivelse i samme stil som de tilladte tags. Admin ser forslaget, før planen godkendes.
+- `newTags` er en tom liste, når alle tags i `quiz.tags` er tilladte.
 - `priceDkk` er `0` → tagget `"Free"` skal med.
 - `deal` er udfyldt → tagget `"Deal"` skal med.
 - `prize` er udfyldt → tagget `"Prize"` skal med.
@@ -102,6 +104,7 @@ Quiz Night hver tirsdag fra kl. 20:00 til 21:30 i vores loungeområde. Du dukker
   },
   "uiChange": "no",
   "similarQuizzes": [],
+  "newTags": [],
   "questions": [],
   "acceptanceCriteria": [
     "Valideringen af quizzes.json består",

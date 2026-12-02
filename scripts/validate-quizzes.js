@@ -14,7 +14,7 @@ const REQUIRED_FIELDS = [
 const TEXT_OR_NULL_FIELDS = ['venue', 'address', 'priceNote', 'deal', 'prize', 'signUpUrl', 'quizUrl'];
 const NUMBER_OR_NULL_FIELDS = ['latitude', 'longitude', 'priceDkk'];
 const WEEK_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const SIGN_UP_TYPES = ['online', 'door', 'drop-in', 'email', 'sms', 'instagram', 'tickets', 'none', 'unknown'];
+const SIGN_UP_TYPES = ['online', 'door', 'drop-in', 'email', 'sms', 'instagram', 'facebook', 'tickets', 'none', 'unknown'];
 const ID_FORMAT = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const TIME_FORMAT = /^([01][0-9]|2[0-3]):[0-5][0-9]$/;
 

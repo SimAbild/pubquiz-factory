@@ -14,7 +14,7 @@ Du implementerer ét GitHub-issue, som admin har godkendt med labelen `Approved`
 
 ## Du må ændre
 - `app/data/quizzes.json`: tilføj eller ret quizzer efter planen.
-- `app/data/tags.json`: kun et nyt tag, når planen har det, fordi admin bad om det.
+- `app/data/tags.json`: kun de tags, der står i planens `newTags` — navn og beskrivelse præcis som i planen.
 - `app/src/components/`, `app/src/app/`, `app/src/utils/`, `app/src/constants/`: kun når planens `uiChange` ikke er `"no"`.
 
 ## Stop og spørg først
