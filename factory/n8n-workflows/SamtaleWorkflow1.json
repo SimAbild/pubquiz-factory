@@ -1,0 +1,405 @@
+{
+  "id": "SamtaleWorkflow1",
+  "name": "Samtale",
+  "description": "Fabrikkens hjerne (F12): finder hvad admin har gjort på boardet og sender det videre.",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "id": "e0000000-0000-4000-8000-000000000001",
+      "name": "Hvert minut",
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "id": "e0000000-0000-4000-8000-000000000002",
+      "name": "Når du klikker Execute",
+      "position": [
+        0,
+        -180
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e0000000-0000-4000-8000-000000000003",
+              "name": "githubOwner",
+              "value": "SimAbild",
+              "type": "string"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000004",
+              "name": "githubRepo",
+              "value": "pubquiz-factory",
+              "type": "string"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000005",
+              "name": "admin",
+              "value": "SimAbild",
+              "type": "string"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000006",
+              "name": "factoryFelt",
+              "value": "Factory",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "e0000000-0000-4000-8000-000000000007",
+      "name": "Indstillinger",
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.github.com/graphql",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({\n  query: `query($owner: String!, $repo: String!) {\n  repository(owner: $owner, name: $repo) {\n    issues(states: OPEN, first: 50, orderBy: {field: UPDATED_AT, direction: DESC}) {\n      nodes {\n        number\n        title\n        author { login }\n        labels(first: 20) { nodes { name } }\n        issueFieldValues(first: 20) {\n          nodes { ... on IssueFieldSingleSelectValue { name field { ... on IssueFieldSingleSelect { name } } } }\n        }\n        comments(last: 1) { nodes { author { login } body } }\n      }\n    }\n  }\n}`,\n  variables: { owner: $json.githubOwner, repo: $json.githubRepo }\n}) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "id": "e0000000-0000-4000-8000-000000000008",
+      "name": "Hent åbne issues",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "notes": "GraphQL: labels, Factory-feltet og seneste kommentar i ét kald.",
+      "notesInFlow": true,
+      "position": [
+        440,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Code-node: Samtale — hvad har admin gjort siden sidst?\n// Én funktion pr. regel. Kun admins egne handlinger tæller: kort, admin har oprettet, og kommentarer\n// fra admin. Fremmede, bots og Refines egne kommentarer (markøren \"<!-- refine-\") ignoreres.\nconst { admin, factoryFelt } = $('Indstillinger').first().json;\nconst FABRIK_LABELS = ['Ideas', 'Refining', 'Questions for you', 'Ready for approval', 'Approved',\n  'Building', 'Waiting for you', 'Stuck', 'Your QA', 'Done'];\n// Kort, der venter på et svar eller en rettelse fra admin, før Refine skal planlægge igen\nconst VENTER_PAA_ADMIN = ['Questions for you', 'Ready for approval', 'Stuck'];\n\nconst fabrikLabels = (issue) => issue.labels.nodes.map((l) => l.name).filter((navn) => FABRIK_LABELS.includes(navn));\nconst factoryVaerdi = (issue) => issue.issueFieldValues.nodes.find((v) => v.field?.name === factoryFelt)?.name ?? null;\nconst oprettetAfAdmin = (issue) => issue.author?.login === admin;\n\n// Nyt kort: admin har lagt det i Ideas på boardet, og det har ingen label endnu\nconst erNytKort = (issue) => oprettetAfAdmin(issue) && fabrikLabels(issue).length === 0 && factoryVaerdi(issue) === 'Ideas';\n// Labelen Ideas sat med hånden\nconst harIdeasLabel = (issue) => oprettetAfAdmin(issue) && fabrikLabels(issue).includes('Ideas');\n// Seneste kommentar er admins svar — ikke Refines egen kommentar (Refine skriver også som admin)\nconst adminHarSvaret = (issue) => {\n  const kommentar = issue.comments.nodes[0];\n  return Boolean(kommentar) && kommentar.author?.login === admin && !kommentar.body.includes('<!-- refine-');\n};\nconst venterPaaAdmin = (issue) => fabrikLabels(issue).some((navn) => VENTER_PAA_ADMIN.includes(navn));\nconst venterPaaAgentSvar = (issue) => fabrikLabels(issue).includes('Waiting for you');\n\nconst handlinger = [];\nconst svar = $input.first().json;\nif (svar.errors) throw new Error('GitHub GraphQL: ' + svar.errors.map((e) => e.message).join('; '));\nfor (const issue of svar.data.repository.issues.nodes) {\n  let handling = null;\n  let grund = '';\n  if (erNytKort(issue)) { handling = 'planlæg'; grund = 'nyt kort i Ideas'; }\n  else if (harIdeasLabel(issue)) { handling = 'planlæg'; grund = 'labelen Ideas'; }\n  else if (venterPaaAdmin(issue) && adminHarSvaret(issue)) { handling = 'planlæg'; grund = 'svar/rettelse fra admin'; }\n  else if (venterPaaAgentSvar(issue) && adminHarSvaret(issue)) { handling = 'agent'; grund = 'svar til agenten'; }\n  if (handling) handlinger.push({ json: { issueNumber: issue.number, titel: issue.title, handling, grund } });\n}\nreturn handlinger;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "e0000000-0000-4000-8000-000000000009",
+      "name": "Hvad har admin gjort?",
+      "position": [
+        660,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e0000000-0000-4000-8000-000000000010",
+                    "leftValue": "={{ $json.handling }}",
+                    "rightValue": "planlæg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Planlæg"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e0000000-0000-4000-8000-000000000011",
+                    "leftValue": "={{ $json.handling }}",
+                    "rightValue": "agent",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Svar til agenten"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "id": "e0000000-0000-4000-8000-000000000012",
+      "name": "Hvad skal der ske?",
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
+          "mode": "name"
+        },
+        "issueNumber": "={{ $json.issueNumber }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Refining"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "e0000000-0000-4000-8000-000000000013",
+      "name": "Sæt Refining",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "notes": "Lås: næste kørsel springer kortet over.",
+      "notesInFlow": true,
+      "position": [
+        1100,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "source": "database",
+        "workflowId": {
+          "__rl": true,
+          "value": "Rf3nQzPl4nWrk001",
+          "mode": "id",
+          "cachedResultName": "Refine"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "issueNumber": "={{ $json.number }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "issueNumber",
+              "displayName": "issueNumber",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "canBeUsedToMatch": true,
+              "type": "number",
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": true
+        },
+        "mode": "each",
+        "options": {
+          "waitForSubWorkflow": true
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflow",
+      "typeVersion": 1.2,
+      "id": "e0000000-0000-4000-8000-000000000014",
+      "name": "Planlæg med Refine",
+      "position": [
+        1320,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
+          "mode": "name"
+        },
+        "issueNumber": "={{ $json.issueNumber }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Approved"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "e0000000-0000-4000-8000-000000000015",
+      "name": "Sæt Approved",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "notes": "Sat med Simons token, så runneren i GitHub starter selv.",
+      "notesInFlow": true,
+      "position": [
+        1100,
+        100
+      ]
+    }
+  ],
+  "connections": {
+    "Hvert minut": {
+      "main": [
+        [
+          {
+            "node": "Indstillinger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Når du klikker Execute": {
+      "main": [
+        [
+          {
+            "node": "Indstillinger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Indstillinger": {
+      "main": [
+        [
+          {
+            "node": "Hent åbne issues",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent åbne issues": {
+      "main": [
+        [
+          {
+            "node": "Hvad har admin gjort?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hvad har admin gjort?": {
+      "main": [
+        [
+          {
+            "node": "Hvad skal der ske?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hvad skal der ske?": {
+      "main": [
+        [
+          {
+            "node": "Sæt Refining",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sæt Approved",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sæt Refining": {
+      "main": [
+        [
+          {
+            "node": "Planlæg med Refine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "72d248e1-94f2-430c-ad98-4c773b661c7e",
+  "tags": []
+}

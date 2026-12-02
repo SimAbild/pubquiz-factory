@@ -1,4 +1,0 @@
-# GitHub Pages (Jekyll): kun admin-siden og senere boardet (F12) skal udgives.
-# Simons læringsnoter til Claude hører til repoet, ikke til websitet.
-exclude:
-  - claude

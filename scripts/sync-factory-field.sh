@@ -11,7 +11,7 @@ ISSUE="${1:?Brug: sync-factory-field.sh <issue-nummer>}"
 : "${FACTORY_FIELD_ID:?FACTORY_FIELD_ID mangler (repo-variabel)}"
 
 # Fabrikkens labels i flow-rækkefølge — præcis samme navne som valgmulighederne i feltet
-FACTORY_LABELS=("Ideas" "Refining" "Ready for approval" "Approved" "Building" "Waiting for you" "Stuck" "Your QA" "Done")
+FACTORY_LABELS=("Ideas" "Refining" "Questions for you" "Ready for approval" "Approved" "Building" "Waiting for you" "Stuck" "Your QA" "Done")
 
 VALUES_URL="repos/$GH_REPO/issues/$ISSUE/issue-field-values"
 
@@ -39,6 +39,13 @@ CURRENT=$(gh api "$VALUES_URL" --jq ".[] | select(.issue_field_id == $FACTORY_FI
 
 if [ "$WANTED" = "$CURRENT" ]; then
   echo "Issue #$ISSUE: Factory er allerede '${CURRENT:-tom}'."
+  exit 0
+fi
+
+if [ -z "$WANTED" ] && [ "$CURRENT" = "Ideas" ]; then
+  # Et nyt kort, admin har oprettet i Ideas på boardet. Samtale-workflowet i n8n tager det
+  # inden for et minut og giver det en label — indtil da skal kortet blive stående.
+  echo "Issue #$ISSUE: nyt kort i Ideas — venter på Samtale i n8n."
   exit 0
 fi
 

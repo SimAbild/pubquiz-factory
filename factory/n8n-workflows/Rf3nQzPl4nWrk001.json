@@ -14,7 +14,7 @@
       "id": "b0000000-0000-4000-8000-000000000002",
       "name": "Når du klikker Execute",
       "position": [
-        0,
+        -220,
         -100
       ]
     },
@@ -54,7 +54,8 @@
             }
           ]
         },
-        "options": {}
+        "options": {},
+        "includeOtherFields": true
       },
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
@@ -505,149 +506,7 @@
     },
     {
       "parameters": {
-        "rule": {
-          "interval": [
-            {
-              "field": "minutes",
-              "minutesInterval": 2
-            }
-          ]
-        }
-      },
-      "type": "n8n-nodes-base.scheduleTrigger",
-      "typeVersion": 1.2,
-      "id": "c0000000-0000-4000-8000-000000000004",
-      "name": "Hver 2. minut",
-      "notes": "Polling: n8n kører på localhost, så GitHub kan ikke sende webhooks hertil.",
-      "notesInFlow": true,
-      "position": [
-        0,
-        100
-      ]
-    },
-    {
-      "parameters": {
-        "resource": "repository",
-        "operation": "getIssues",
-        "owner": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
-          "mode": "name"
-        },
-        "repository": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
-          "mode": "name"
-        },
-        "returnAll": true,
-        "getRepositoryIssuesFilters": {
-          "labels": "Ideas",
-          "state": "open"
-        }
-      },
-      "type": "n8n-nodes-base.github",
-      "typeVersion": 1.1,
-      "id": "c0000000-0000-4000-8000-000000000005",
-      "name": "Hent Ideas-issues",
-      "credentials": {
-        "githubApi": {
-          "id": "1CXrYpnSgh1cQYkm",
-          "name": "GitHub account"
-        }
-      },
-      "position": [
-        880,
-        0
-      ]
-    },
-    {
-      "parameters": {
-        "conditions": {
-          "options": {
-            "caseSensitive": true,
-            "leftValue": "",
-            "typeValidation": "strict",
-            "version": 2
-          },
-          "conditions": [
-            {
-              "id": "c0000000-0000-4000-8000-000000000006",
-              "leftValue": "={{ $json.user.login }}",
-              "rightValue": "={{ $('Indstillinger').first().json.tilladtForfatter }}",
-              "operator": {
-                "type": "string",
-                "operation": "equals"
-              }
-            },
-            {
-              "id": "c0000000-0000-4000-8000-000000000007",
-              "leftValue": "={{ !$json.pull_request }}",
-              "rightValue": "",
-              "operator": {
-                "type": "boolean",
-                "operation": "true",
-                "singleValue": true
-              }
-            }
-          ],
-          "combinator": "and"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.filter",
-      "typeVersion": 2.2,
-      "id": "c0000000-0000-4000-8000-000000000008",
-      "name": "Kun fra admin",
-      "notes": "Kun issues skrevet af admin (også dem, admin-siden opretter med samme token).",
-      "notesInFlow": true,
-      "position": [
-        1100,
-        0
-      ]
-    },
-    {
-      "parameters": {
-        "resource": "issue",
-        "operation": "edit",
-        "owner": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
-          "mode": "name"
-        },
-        "repository": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
-          "mode": "name"
-        },
-        "issueNumber": "={{ $json.number }}",
-        "editFields": {
-          "labels": [
-            {
-              "label": "Refining"
-            }
-          ]
-        }
-      },
-      "type": "n8n-nodes-base.github",
-      "typeVersion": 1.1,
-      "id": "c0000000-0000-4000-8000-000000000009",
-      "name": "Sæt Refining",
-      "credentials": {
-        "githubApi": {
-          "id": "1CXrYpnSgh1cQYkm",
-          "name": "GitHub account"
-        }
-      },
-      "notes": "Sættes først, så samme issue ikke behandles to gange.",
-      "notesInFlow": true,
-      "position": [
-        1320,
-        0
-      ]
-    },
-    {
-      "parameters": {
-        "url": "=https://api.github.com/repos/{{ $('Indstillinger').first().json.githubOwner }}/{{ $('Indstillinger').first().json.githubRepo }}/issues/{{ $json.number }}/comments",
+        "url": "=https://api.github.com/repos/{{ $('Indstillinger').first().json.githubOwner }}/{{ $('Indstillinger').first().json.githubRepo }}/issues/{{ $('Indstillinger').first().json.issueNumber }}/comments",
         "authentication": "predefinedCredentialType",
         "nodeCredentialType": "githubApi",
         "options": {
@@ -682,19 +541,19 @@
             {
               "id": "c0000000-0000-4000-8000-000000000011",
               "name": "issueNumber",
-              "value": "={{ $('Kun fra admin').item.json.number }}",
+              "value": "={{ $('Hent issuet').item.json.number }}",
               "type": "number"
             },
             {
               "id": "c0000000-0000-4000-8000-000000000012",
               "name": "titel",
-              "value": "={{ $('Kun fra admin').item.json.title }}",
+              "value": "={{ $('Hent issuet').item.json.title }}",
               "type": "string"
             },
             {
               "id": "c0000000-0000-4000-8000-000000000013",
               "name": "adminMessage",
-              "value": "={{ [\n  $('Kun fra admin').item.json.title,\n  $('Kun fra admin').item.json.body || '',\n  ...JSON.parse($json.data)\n    .filter(comment => !comment.body.includes('<!-- refine-'))\n    .map(comment => 'Rettelse fra admin: ' + comment.body)\n].join('\\n\\n') }}",
+              "value": "={{ [\n  $('Hent issuet').item.json.title,\n  $('Hent issuet').item.json.body || '',\n  ...JSON.parse($json.data)\n    .filter(comment => comment.body.includes('<!-- refine-spoergsmaal -->')\n      || (comment.user.login === $('Indstillinger').first().json.tilladtForfatter && !comment.body.includes('<!-- refine-')))\n    .map(comment => comment.body.includes('<!-- refine-spoergsmaal -->')\n      ? 'Refine spurgte: ' + comment.body.split('\\n').filter(linje => /^\\d+\\. /.test(linje)).join(' ')\n      : 'Svar/rettelse fra admin: ' + comment.body)\n].join('\\n\\n') }}",
               "type": "string"
             }
           ]
@@ -713,14 +572,14 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Code-node: en læsbar kommentar med tabel og lister er for lang til et n8n-udtryk\nconst plan = $json.plan;\nconst quiz = plan.quiz;\nconst vis = (værdi) => (Array.isArray(værdi) ? værdi.join(', ') : String(værdi)).replace(/\\|/g, '\\\\|');\nconst erTom = (værdi) => værdi === null || (Array.isArray(værdi) && værdi.length === 0);\n\nconst udfyldt = Object.entries(quiz).filter(([, værdi]) => !erTom(værdi));\nconst mangler = Object.entries(quiz).filter(([, værdi]) => erTom(værdi)).map(([felt]) => '`' + felt + '`');\n\nconst linjer = [\n  '<!-- refine-plan -->',\n  '## 🤖 Plan fra Refine',\n  '',\n  '**Sådan har jeg forstået det:** ' + plan.understanding,\n  '',\n  '### Quiz-data',\n  '| Felt | Værdi | Kilde |',\n  '|---|---|---|',\n  ...udfyldt.map(([felt, værdi]) => '| `' + felt + '` | ' + vis(værdi) + ' | ' + (plan.sources[felt] || '') + ' |'),\n  '',\n  '**Ikke oplyst:** ' + (mangler.join(', ') || 'intet'),\n  '',\n  '### UI-ændring',\n  plan.uiChange === 'no' ? 'Nej, appen kan vise quizzen, som den er.' : plan.uiChange,\n];\n\nif (plan.similarQuizzes.length > 0) {\n  linjer.push('', '### ⚠️ Mulig dublet', ...plan.similarQuizzes.map((q) => '- **' + q.name + '** (`' + q.id + '`), lighed ' + q.score));\n}\nif (plan.questions.length > 0) {\n  linjer.push('', '### ❓ Spørgsmål til admin', ...plan.questions.map((spørgsmål, i) => (i + 1) + '. ' + spørgsmål));\n}\n\nlinjer.push(\n  '',\n  '### Acceptkriterier',\n  ...plan.acceptanceCriteria.map((kriterie) => '- [ ] ' + kriterie),\n  '',\n  '---',\n  '**Godkend:** træk kortet til **Approved** på [boardet](https://github.com/users/SimAbild/projects) (eller sæt labelen `Approved`). **Ret:** skriv rettelsen som kommentar og sæt `Ideas` igen.',\n  '',\n  '<details><summary>Planen som JSON (til agenten)</summary>',\n  '',\n  '```json',\n  JSON.stringify(plan, null, 2),\n  '```',\n  '</details>',\n);\n\nreturn { json: { issueNumber: $json.issueNumber, kommentar: linjer.join('\\n') } };"
+        "jsCode": "// Code-node: en læsbar kommentar med tabel og lister er for lang til et n8n-udtryk\nconst plan = $json.plan;\nconst quiz = plan.quiz;\nconst vis = (værdi) => (Array.isArray(værdi) ? værdi.join(', ') : String(værdi)).replace(/\\|/g, '\\\\|');\nconst erTom = (værdi) => værdi === null || (Array.isArray(værdi) && værdi.length === 0);\n\nconst udfyldt = Object.entries(quiz).filter(([, værdi]) => !erTom(værdi));\nconst mangler = Object.entries(quiz).filter(([, værdi]) => erTom(værdi)).map(([felt]) => '`' + felt + '`');\n\nconst linjer = [\n  '<!-- refine-plan -->',\n  '## 🤖 Plan fra Refine',\n  '',\n  '**Sådan har jeg forstået det:** ' + plan.understanding,\n  '',\n  '### Quiz-data',\n  '| Felt | Værdi | Kilde |',\n  '|---|---|---|',\n  ...udfyldt.map(([felt, værdi]) => '| `' + felt + '` | ' + vis(værdi) + ' | ' + (plan.sources[felt] || '') + ' |'),\n  '',\n  '**Ikke oplyst:** ' + (mangler.join(', ') || 'intet'),\n  '',\n  '### UI-ændring',\n  plan.uiChange === 'no' ? 'Nej, appen kan vise quizzen, som den er.' : plan.uiChange,\n];\n\nif (plan.similarQuizzes.length > 0) {\n  linjer.push('', '### ⚠️ Mulig dublet', ...plan.similarQuizzes.map((q) => '- **' + q.name + '** (`' + q.id + '`), lighed ' + q.score));\n}\nif (plan.questions.length > 0) {\n  linjer.push('', '### ❓ Spørgsmål til admin', ...plan.questions.map((spørgsmål, i) => (i + 1) + '. ' + spørgsmål));\n}\n\nlinjer.push(\n  '',\n  '### Acceptkriterier',\n  ...plan.acceptanceCriteria.map((kriterie) => '- [ ] ' + kriterie),\n  '',\n  '---',\n  '**Godkend:** træk kortet til **Approved** på boardet. **Ret:** skriv en kommentar her, så laver jeg en ny plan.',\n  '',\n  '<details><summary>Planen som JSON (til agenten)</summary>',\n  '',\n  '```json',\n  JSON.stringify(plan, null, 2),\n  '```',\n  '</details>',\n);\n\nreturn { json: { issueNumber: $json.issueNumber, kommentar: linjer.join('\\n') } };"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "id": "c0000000-0000-4000-8000-000000000015",
       "name": "Formatér plan som kommentar",
       "position": [
-        4860,
+        5080,
         -100
       ]
     },
@@ -752,7 +611,7 @@
         }
       },
       "position": [
-        5080,
+        5300,
         -100
       ]
     },
@@ -790,7 +649,7 @@
         }
       },
       "position": [
-        5300,
+        5520,
         -100
       ]
     },
@@ -809,7 +668,7 @@
           "mode": "name"
         },
         "issueNumber": "={{ $json.issueNumber }}",
-        "body": "={{ '<!-- refine-fejl -->\\n## ⚠️ Refine kunne ikke lave en plan\\n\\n**Fejl:** ' + $json.fejl + '\\n\\nSæt labelen `Ideas` igen for at prøve igen.' }}"
+        "body": "={{ '<!-- refine-fejl -->\\n## ⚠️ Refine kunne ikke lave en plan\\n\\n**Fejl:** ' + $json.fejl + '\\n\\nSkriv en kommentar her for at prøve igen.' }}"
       },
       "type": "n8n-nodes-base.github",
       "typeVersion": 1.1,
@@ -863,6 +722,193 @@
         5080,
         400
       ]
+    },
+    {
+      "parameters": {
+        "inputSource": "workflowInputs",
+        "workflowInputs": {
+          "values": [
+            {
+              "name": "issueNumber",
+              "type": "number"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "id": "d0000000-0000-4000-8000-000000000001",
+      "name": "Når Samtale kalder",
+      "notes": "Samtale-workflowet kalder Refine med ét issue-nummer.",
+      "notesInFlow": true,
+      "position": [
+        0,
+        100
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "d0000000-0000-4000-8000-000000000002",
+              "name": "issueNumber",
+              "value": "={{ 19 }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "id": "d0000000-0000-4000-8000-000000000003",
+      "name": "Testissue (manuel)",
+      "notes": "Kun til manuel test: skift nummeret.",
+      "notesInFlow": true,
+      "position": [
+        0,
+        -280
+      ]
+    },
+    {
+      "parameters": {
+        "url": "=https://api.github.com/repos/{{ $('Indstillinger').first().json.githubOwner }}/{{ $('Indstillinger').first().json.githubRepo }}/issues/{{ $('Indstillinger').first().json.issueNumber }}",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "id": "d0000000-0000-4000-8000-000000000004",
+      "name": "Hent issuet",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "position": [
+        880,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d0000000-0000-4000-8000-000000000005",
+              "leftValue": "={{ $json.plan.questions.length }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "id": "d0000000-0000-4000-8000-000000000006",
+      "name": "Har spørgsmål?",
+      "position": [
+        4860,
+        -100
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Code-node: Refine mangler et svar fra admin, før planen kan blive færdig.\n// Viser også det, Refine har forstået indtil nu, så admin kan fange en misforståelse.\nconst plan = $json.plan;\nconst vis = (værdi) => (Array.isArray(værdi) ? værdi.join(', ') : String(værdi)).replace(/\\|/g, '\\\\|');\nconst erTom = (værdi) => værdi === null || (Array.isArray(værdi) && værdi.length === 0);\nconst udfyldt = Object.entries(plan.quiz).filter(([, værdi]) => !erTom(værdi));\n\nconst linjer = [\n  '<!-- refine-spoergsmaal -->',\n  '## ❓ Refine har brug for et svar',\n  '',\n  '**Sådan har jeg forstået det indtil nu:** ' + plan.understanding,\n  '',\n  '| Felt | Værdi |',\n  '|---|---|',\n  ...udfyldt.map(([felt, værdi]) => '| `' + felt + '` | ' + vis(værdi) + ' |'),\n];\n\nif (plan.similarQuizzes.length > 0) {\n  linjer.push('', '**⚠️ Mulig dublet:** ' + plan.similarQuizzes.map((q) => q.name + ' (' + q.score + ')').join(', '));\n}\n\nlinjer.push(\n  '',\n  '### Spørgsmål',\n  ...plan.questions.map((spørgsmål, i) => (i + 1) + '. ' + spørgsmål),\n  '',\n  '---',\n  '**Svar her i en kommentar**, så laver jeg en ny plan med dit svar. Er noget ukendt, så skriv det.',\n);\n\nreturn { json: { issueNumber: $json.issueNumber, kommentar: linjer.join('\\n') } };"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "id": "d0000000-0000-4000-8000-000000000007",
+      "name": "Formatér spørgsmål som kommentar",
+      "position": [
+        5080,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "createComment",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
+          "mode": "name"
+        },
+        "issueNumber": "={{ $json.issueNumber }}",
+        "body": "={{ $json.kommentar }}"
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "d0000000-0000-4000-8000-000000000008",
+      "name": "Skriv spørgsmålene på issuet",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "position": [
+        5300,
+        -320
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
+          "mode": "name"
+        },
+        "issueNumber": "={{ $('Formatér spørgsmål som kommentar').item.json.issueNumber }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Questions for you"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "d0000000-0000-4000-8000-000000000009",
+      "name": "Sæt Questions for you",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "position": [
+        5520,
+        -320
+      ]
     }
   ],
   "connections": {
@@ -870,18 +916,7 @@
       "main": [
         [
           {
-            "node": "Indstillinger",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Hver 2. minut": {
-      "main": [
-        [
-          {
-            "node": "Indstillinger",
+            "node": "Testissue (manuel)",
             "type": "main",
             "index": 0
           }
@@ -914,40 +949,7 @@
       "main": [
         [
           {
-            "node": "Hent Ideas-issues",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Hent Ideas-issues": {
-      "main": [
-        [
-          {
-            "node": "Kun fra admin",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Kun fra admin": {
-      "main": [
-        [
-          {
-            "node": "Sæt Refining",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Sæt Refining": {
-      "main": [
-        [
-          {
-            "node": "Hent kommentarer",
+            "node": "Hent issuet",
             "type": "main",
             "index": 0
           }
@@ -1180,7 +1182,7 @@
       "main": [
         [
           {
-            "node": "Formatér plan som kommentar",
+            "node": "Har spørgsmål?",
             "type": "main",
             "index": 0
           }
@@ -1225,6 +1227,79 @@
         [
           {
             "node": "Sæt Stuck",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Testissue (manuel)": {
+      "main": [
+        [
+          {
+            "node": "Indstillinger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Når Samtale kalder": {
+      "main": [
+        [
+          {
+            "node": "Indstillinger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent issuet": {
+      "main": [
+        [
+          {
+            "node": "Hent kommentarer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Har spørgsmål?": {
+      "main": [
+        [
+          {
+            "node": "Formatér spørgsmål som kommentar",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Formatér plan som kommentar",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Formatér spørgsmål som kommentar": {
+      "main": [
+        [
+          {
+            "node": "Skriv spørgsmålene på issuet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skriv spørgsmålene på issuet": {
+      "main": [
+        [
+          {
+            "node": "Sæt Questions for you",
             "type": "main",
             "index": 0
           }

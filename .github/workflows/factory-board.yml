@@ -2,6 +2,8 @@
 # - En label skifter → issue fieldet "Factory" spejler labelen, så kortet flytter kolonne.
 # - Admin trækker kortet fra Ready for approval til Approved → labelen Approved + runneren starter.
 # - Alle andre træk hopper tilbage, fordi labels er sandheden og boardet kun er et spejl.
+# - Undtagelse: et nyt kort i Ideas (uden label) bliver stående, til Samtale i n8n tager det.
+# Kommentarer fra admin (svar og rettelser) håndteres af Samtale i n8n, ikke her.
 name: Factory board
 
 on:
@@ -53,7 +55,8 @@ jobs:
             echo "Issue #$ISSUE er godkendt fra boardet."
           fi
 
-      # Altid: feltet skal vise labelen. Ved et forkert træk sætter det kortet tilbage.
+      # Altid: feltet skal vise labelen. Ved et forkert træk sætter det kortet tilbage
+      # (scriptet lader et nyt kort i Ideas være).
       - name: Spejl label → Factory
         run: bash scripts/sync-factory-field.sh "$ISSUE"
 
