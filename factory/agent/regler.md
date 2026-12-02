@@ -7,7 +7,7 @@ Du implementerer ét GitHub-issue, som admin har godkendt med labelen `Approved`
 ## Sådan arbejder du
 1. Læs issuet og planen: `gh issue view <N> --comments`.
 2. Arbejd på branchen `issue-<N>`, aldrig på `main`.
-3. Lav kun det, planen beskriver.
+3. Lav kun det, planen beskriver. Kopiér værdierne fra planens JSON præcist — samme stavning, store og små bogstaver og felter. Runneren sammenligner din PR med planen, og afviger den, bliver den ikke merget automatisk.
 4. Kør tjekkene under "Kvalitet", og ret fejl, til de består.
 5. Commit med en kort dansk besked, push branchen, og opret en PR til `main` med titlen `Issue #<N>: <kort titel>`. Body: `Closes #<N>`, hvad der er ændret, og planens acceptkriterier som tjekliste, så admin kan afprøve det i Expo. Skriv beskrivelsen i en fil og brug `gh pr create --body-file <fil>`, så linjeskift og tjeklisten virker.
 6. Merge aldrig selv. Admin tester og merger.

@@ -11,7 +11,7 @@ ISSUE="${1:?Brug: sync-factory-field.sh <issue-nummer>}"
 : "${FACTORY_FIELD_ID:?FACTORY_FIELD_ID mangler (repo-variabel)}"
 
 # Fabrikkens labels i flow-rækkefølge — præcis samme navne som valgmulighederne i feltet
-FACTORY_LABELS=("Ideas" "Refining" "Questions for you" "Ready for approval" "Approved" "Building" "Waiting for you" "Stuck" "Your QA" "Done")
+FACTORY_LABELS=("Ideas" "Refining" "Ready for approval" "Approved" "Building" "Waiting for you" "Stuck" "Your QA" "Done")
 
 VALUES_URL="repos/$GH_REPO/issues/$ISSUE/issue-field-values"
 

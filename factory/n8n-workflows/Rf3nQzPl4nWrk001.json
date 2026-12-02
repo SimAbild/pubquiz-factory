@@ -890,7 +890,7 @@
         "editFields": {
           "labels": [
             {
-              "label": "Questions for you"
+              "label": "Waiting for you"
             }
           ]
         }
@@ -898,7 +898,7 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1.1,
       "id": "d0000000-0000-4000-8000-000000000009",
-      "name": "Sæt Questions for you",
+      "name": "Sæt Waiting for you",
       "credentials": {
         "githubApi": {
           "id": "1CXrYpnSgh1cQYkm",
@@ -1299,7 +1299,7 @@
       "main": [
         [
           {
-            "node": "Sæt Questions for you",
+            "node": "Sæt Waiting for you",
             "type": "main",
             "index": 0
           }
