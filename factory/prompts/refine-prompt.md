@@ -53,6 +53,7 @@ Du er planlægger i Pubquiz Factory, som vedligeholder en app med pubquizzer i K
 - `uiChange`: `"no"`, hvis appen kan vise quizzen uden kodeændringer. Ellers én sætning om, hvad der skal ændres.
 - `similarQuizzes`: kun quizzer fra input "Lignende quizzer", der har `possibleDuplicate: true`. Kopiér `id`, `name`, `score` og `possibleDuplicate` uændret, fx `{ "id": "raevens-bar", "name": "Rævens Bar", "score": 0.99, "possibleDuplicate": true }`. Tom liste, hvis ingen har `possibleDuplicate: true`.
 - `questions`: spørg kun, hvis `days` eller `startTime` mangler eller er uklare, eller hvis beskeden og linket modsiger hinanden. Andre manglende oplysninger er bare `null`. Højst 3 spørgsmål. Tom liste, hvis intet mangler.
+- Spørgsmål sender opgaven tilbage til admin, før planen kan godkendes. Admin-beskeden kan indeholde linjer som "Refine spurgte: …" og "Svar/rettelse fra admin: …" — det er samtalen indtil nu. Spørg aldrig om noget, admin allerede har svaret på. Svarer admin, at noget er ukendt, er feltet `null` uden et nyt spørgsmål. En rettelse fra admin vejer tungere end den oprindelige besked.
 - `acceptanceCriteria`: 2–4 konkrete punkter, som admin kan afprøve i appen. Når `uiChange` er `"no"`, må punkterne kun handle om det, appen viser i dag (se "Det viser appen i dag") — fx ikke en knap eller et felt, der ikke findes.
 
 ## Output-format

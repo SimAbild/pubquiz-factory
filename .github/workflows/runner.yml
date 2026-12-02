@@ -1,11 +1,16 @@
-# Runner (F9, Basic B): når admin sætter labelen Approved på et issue, bygger coding-agenten
-# planen i skyen. Samme regler som Basic A (scripts/start-agent.ps1): factory/agent/.
+# Runner (F9, Basic B): bygger et godkendt issue med coding-agenten i skyen.
+# Samme regler som Basic A (scripts/start-agent.ps1): factory/agent/.
 # Faste trin: Building → agenten arbejder → Your QA (PR) / Waiting for you (spørgsmål) / Stuck (fejl eller timeout)
 name: Runner (coding-agent)
 
 on:
-  issues:
-    types: [labeled]
+  # Kun Samtale i n8n starter runneren (F12): den tager det ældste Approved-issue, når intet er
+  # i Building — så bygger fabrikken én opgave ad gangen. Kan også startes i hånden fra Actions-fanen.
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue-nummer (godkendt af admin)
+        required: true
 
 # Kun det nødvendige
 permissions:
@@ -14,25 +19,29 @@ permissions:
   pull-requests: write  # oprette PR'en
   id-token: write       # hente Claude GitHub App'ens token, så agentens PR kommer fra claude[bot]
 
-# Samme issue må ikke bygges af to kørsler på én gang
+# Ekstra sikkerhed: samme issue må ikke bygges af to kørsler på én gang
 concurrency:
-  group: runner-issue-${{ github.event.issue.number }}
+  group: runner-issue-${{ inputs.issue }}
   cancel-in-progress: false
 
 # Fælles for begge jobs
 env:
-  ISSUE: ${{ github.event.issue.number }}
-  BRANCH: issue-${{ github.event.issue.number }}
+  ISSUE: ${{ inputs.issue }}
+  BRANCH: issue-${{ inputs.issue }}
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  # Til scripts/sync-factory-field.sh: runnerens label-skift sker med GITHUB_TOKEN og udløser
+  # ikke factory-board.yml, så runneren spejler selv labelen over på boardet
+  GH_REPO: ${{ github.repository }}
+  FACTORY_FIELD_ID: ${{ vars.FACTORY_FIELD_ID }}
 
 jobs:
   agent:
-    if: github.event.label.name == 'Approved'
     runs-on: ubuntu-latest
     # Tidsgrænsen sidder på hele jobbet, fordi GitHub altid håndhæver den her.
     # En grænse på selve agent-trinnet blev ignoreret (test 2, 2026-12-01).
-    # Tæller også ca. 1 min opsætning med. Til test: repo-variablen AGENT_TIMEOUT_MINUTES (hele minutter).
-    timeout-minutes: ${{ fromJSON(vars.AGENT_TIMEOUT_MINUTES || '35') }}
+    # Projektkravet: Stuck, hvis agenten kører mere end 30 min. Grænsen tæller ca. 1 min opsætning med,
+    # så agenten aldrig når over 30. Til test: repo-variablen AGENT_TIMEOUT_MINUTES (hele minutter).
+    timeout-minutes: ${{ fromJSON(vars.AGENT_TIMEOUT_MINUTES || '30') }}
     steps:
       - name: Hent koden
         uses: actions/checkout@v7
@@ -40,7 +49,10 @@ jobs:
       - name: Sæt Building
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue edit "$ISSUE" --remove-label Approved --add-label Building
+        run: |
+          # Samtale har normalt allerede sat Building; her sikres det også ved start i hånden
+          gh issue edit "$ISSUE" --remove-label Approved --remove-label "Ready for approval" --add-label Building
+          bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
 
       - name: Opret branchen issue-N
         run: |
@@ -82,16 +94,21 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - name: Hent koden
+        uses: actions/checkout@v7
+
       - name: Resultat → label
         run: |
           if [ "$AGENT_RESULTAT" = "success" ]; then
             PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
             if [ -n "$PR" ]; then
               gh issue edit "$ISSUE" --remove-label Building --add-label "Your QA"
+              bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
               echo "PR #$PR er klar til admins test."
               exit 0
             fi
             if gh issue view "$ISSUE" --json labels --jq '.labels[].name' | grep -qx "Waiting for you"; then
+              # Agenten satte labelen med app-tokenet, så factory-board.yml har allerede spejlet den
               echo "Agenten har stillet et spørgsmål på issuet."
               exit 0
             fi
@@ -101,5 +118,6 @@ jobs:
           fi
           gh issue comment "$ISSUE" --body "⚠️ $GRUND Se kørslen: $RUN_URL"
           gh issue edit "$ISSUE" --remove-label Building --add-label Stuck
+          bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
           echo "$GRUND"
           exit 1

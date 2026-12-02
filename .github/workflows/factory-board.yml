@@ -1,0 +1,59 @@
+# Factory board (F12): holder boardet i GitHub Projects i takt med fabrikkens labels.
+# - En label skifter → issue fieldet "Factory" spejler labelen, så kortet flytter kolonne.
+# - Admin trækker kortet fra Ready for approval til Approved → labelen Approved. Samtale i n8n
+#   starter runneren, når intet andet kort er i Building (én opgave ad gangen).
+# - Alle andre træk hopper tilbage, fordi labels er sandheden og boardet kun er et spejl.
+# - Undtagelse: et nyt kort i Ideas (uden label) bliver stående, til Samtale i n8n tager det.
+# Kommentarer fra admin (svar og rettelser) håndteres af Samtale i n8n, ikke her.
+name: Factory board
+
+on:
+  issues:
+    # field_added/field_removed = nogen har ændret feltet, fx ved at trække kortet på boardet
+    types: [labeled, unlabeled, closed, reopened, field_added, field_removed]
+  # Til at spejle gamle issues med hånden
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue-nummer
+        required: true
+
+# Kun det nødvendige
+permissions:
+  contents: read   # hente scriptet
+  issues: write    # labels og feltet
+
+# Ét issue ad gangen. Hver kørsel læser issuets nuværende labels, så den sidste kørsel vinder.
+concurrency:
+  group: factory-board-issue-${{ github.event.issue.number || inputs.issue }}
+  cancel-in-progress: false
+
+env:
+  ISSUE: ${{ github.event.issue.number || inputs.issue }}
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  FACTORY_FIELD_ID: ${{ vars.FACTORY_FIELD_ID }}
+
+jobs:
+  board:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Hent koden
+        uses: actions/checkout@v7
+
+      # Læser feltets nuværende værdi i stedet for eventets payload, hvis form ikke er dokumenteret
+      - name: Godkendt med træk?
+        if: github.event.action == 'field_added'
+        run: |
+          FELT=$(gh api "repos/$GH_REPO/issues/$ISSUE/issue-field-values" \
+            --jq ".[] | select(.issue_field_id == $FACTORY_FIELD_ID) | .single_select_option.name")
+          if [ "$FELT" = "Approved" ] && gh issue view "$ISSUE" --json labels --jq '.labels[].name' | grep -qx "Ready for approval"; then
+            gh issue edit "$ISSUE" --remove-label "Ready for approval" --add-label Approved
+            echo "Issue #$ISSUE er godkendt fra boardet — Samtale i n8n starter runneren."
+          fi
+
+      # Altid: feltet skal vise labelen. Ved et forkert træk sætter det kortet tilbage
+      # (scriptet lader et nyt kort i Ideas være).
+      - name: Spejl label → Factory
+        run: bash scripts/sync-factory-field.sh "$ISSUE"
