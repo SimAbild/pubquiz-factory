@@ -1,17 +1,15 @@
-# Runner (F9, Basic B): når admin sætter labelen Approved på et issue, bygger coding-agenten
-# planen i skyen. Samme regler som Basic A (scripts/start-agent.ps1): factory/agent/.
+# Runner (F9, Basic B): bygger et godkendt issue med coding-agenten i skyen.
+# Samme regler som Basic A (scripts/start-agent.ps1): factory/agent/.
 # Faste trin: Building → agenten arbejder → Your QA (PR) / Waiting for you (spørgsmål) / Stuck (fejl eller timeout)
 name: Runner (coding-agent)
 
 on:
-  issues:
-    types: [labeled]
-  # Boardet (F12, factory-board.yml) starter runneren, når admin trækker kortet til Approved.
-  # Labelen sættes dér med GITHUB_TOKEN og udløser derfor ikke "labeled" — workflow_dispatch er undtaget.
+  # Kun Samtale i n8n starter runneren (F12): den tager det ældste Approved-issue, når intet er
+  # i Building — så bygger fabrikken én opgave ad gangen. Kan også startes i hånden fra Actions-fanen.
   workflow_dispatch:
     inputs:
       issue:
-        description: Issue-nummer (skal have labelen Approved)
+        description: Issue-nummer (godkendt af admin)
         required: true
 
 # Kun det nødvendige
@@ -21,15 +19,15 @@ permissions:
   pull-requests: write  # oprette PR'en
   id-token: write       # hente Claude GitHub App'ens token, så agentens PR kommer fra claude[bot]
 
-# Samme issue må ikke bygges af to kørsler på én gang
+# Ekstra sikkerhed: samme issue må ikke bygges af to kørsler på én gang
 concurrency:
-  group: runner-issue-${{ github.event.issue.number || inputs.issue }}
+  group: runner-issue-${{ inputs.issue }}
   cancel-in-progress: false
 
 # Fælles for begge jobs
 env:
-  ISSUE: ${{ github.event.issue.number || inputs.issue }}
-  BRANCH: issue-${{ github.event.issue.number || inputs.issue }}
+  ISSUE: ${{ inputs.issue }}
+  BRANCH: issue-${{ inputs.issue }}
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
   # Til scripts/sync-factory-field.sh: runnerens label-skift sker med GITHUB_TOKEN og udløser
   # ikke factory-board.yml, så runneren spejler selv labelen over på boardet
@@ -38,12 +36,12 @@ env:
 
 jobs:
   agent:
-    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'Approved'
     runs-on: ubuntu-latest
     # Tidsgrænsen sidder på hele jobbet, fordi GitHub altid håndhæver den her.
     # En grænse på selve agent-trinnet blev ignoreret (test 2, 2026-12-01).
-    # Tæller også ca. 1 min opsætning med. Til test: repo-variablen AGENT_TIMEOUT_MINUTES (hele minutter).
-    timeout-minutes: ${{ fromJSON(vars.AGENT_TIMEOUT_MINUTES || '35') }}
+    # Projektkravet: Stuck, hvis agenten kører mere end 30 min. Grænsen tæller ca. 1 min opsætning med,
+    # så agenten aldrig når over 30. Til test: repo-variablen AGENT_TIMEOUT_MINUTES (hele minutter).
+    timeout-minutes: ${{ fromJSON(vars.AGENT_TIMEOUT_MINUTES || '30') }}
     steps:
       - name: Hent koden
         uses: actions/checkout@v7
@@ -52,7 +50,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Ready for approval fjernes også, hvis admin kun har tilføjet Approved
+          # Samtale har normalt allerede sat Building; her sikres det også ved start i hånden
           gh issue edit "$ISSUE" --remove-label Approved --remove-label "Ready for approval" --add-label Building
           bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
 

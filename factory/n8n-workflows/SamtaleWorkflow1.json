@@ -1,7 +1,7 @@
 {
   "id": "SamtaleWorkflow1",
   "name": "Samtale",
-  "description": "Fabrikkens hjerne (F12): finder hvad admin har gjort på boardet og sender det videre.",
+  "description": "Fabrikkens hjerne (F12): finder hvad admin har gjort på boardet, sender det videre og starter ét build ad gangen.",
   "active": false,
   "isArchived": false,
   "nodes": [
@@ -63,6 +63,18 @@
               "name": "factoryFelt",
               "value": "Factory",
               "type": "string"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000016",
+              "name": "runnerWorkflow",
+              "value": "runner.yml",
+              "type": "string"
+            },
+            {
+              "id": "e0000000-0000-4000-8000-000000000017",
+              "name": "runnerBranch",
+              "value": "main",
+              "type": "string"
             }
           ]
         },
@@ -107,7 +119,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Code-node: Samtale — hvad har admin gjort siden sidst?\n// Én funktion pr. regel. Kun admins egne handlinger tæller: kort, admin har oprettet, og kommentarer\n// fra admin. Fremmede, bots og Refines egne kommentarer (markøren \"<!-- refine-\") ignoreres.\nconst { admin, factoryFelt } = $('Indstillinger').first().json;\nconst FABRIK_LABELS = ['Ideas', 'Refining', 'Questions for you', 'Ready for approval', 'Approved',\n  'Building', 'Waiting for you', 'Stuck', 'Your QA', 'Done'];\n// Kort, der venter på et svar eller en rettelse fra admin, før Refine skal planlægge igen\nconst VENTER_PAA_ADMIN = ['Questions for you', 'Ready for approval', 'Stuck'];\n\nconst fabrikLabels = (issue) => issue.labels.nodes.map((l) => l.name).filter((navn) => FABRIK_LABELS.includes(navn));\nconst factoryVaerdi = (issue) => issue.issueFieldValues.nodes.find((v) => v.field?.name === factoryFelt)?.name ?? null;\nconst oprettetAfAdmin = (issue) => issue.author?.login === admin;\n\n// Nyt kort: admin har lagt det i Ideas på boardet, og det har ingen label endnu\nconst erNytKort = (issue) => oprettetAfAdmin(issue) && fabrikLabels(issue).length === 0 && factoryVaerdi(issue) === 'Ideas';\n// Labelen Ideas sat med hånden\nconst harIdeasLabel = (issue) => oprettetAfAdmin(issue) && fabrikLabels(issue).includes('Ideas');\n// Seneste kommentar er admins svar — ikke Refines egen kommentar (Refine skriver også som admin)\nconst adminHarSvaret = (issue) => {\n  const kommentar = issue.comments.nodes[0];\n  return Boolean(kommentar) && kommentar.author?.login === admin && !kommentar.body.includes('<!-- refine-');\n};\nconst venterPaaAdmin = (issue) => fabrikLabels(issue).some((navn) => VENTER_PAA_ADMIN.includes(navn));\nconst venterPaaAgentSvar = (issue) => fabrikLabels(issue).includes('Waiting for you');\n\nconst handlinger = [];\nconst svar = $input.first().json;\nif (svar.errors) throw new Error('GitHub GraphQL: ' + svar.errors.map((e) => e.message).join('; '));\nfor (const issue of svar.data.repository.issues.nodes) {\n  let handling = null;\n  let grund = '';\n  if (erNytKort(issue)) { handling = 'planlæg'; grund = 'nyt kort i Ideas'; }\n  else if (harIdeasLabel(issue)) { handling = 'planlæg'; grund = 'labelen Ideas'; }\n  else if (venterPaaAdmin(issue) && adminHarSvaret(issue)) { handling = 'planlæg'; grund = 'svar/rettelse fra admin'; }\n  else if (venterPaaAgentSvar(issue) && adminHarSvaret(issue)) { handling = 'agent'; grund = 'svar til agenten'; }\n  if (handling) handlinger.push({ json: { issueNumber: issue.number, titel: issue.title, handling, grund } });\n}\nreturn handlinger;"
+        "jsCode": "// Code-node: Samtale — hvad har admin gjort siden sidst?\n// Én funktion pr. regel. Kun admins egne handlinger tæller: kort, admin har oprettet, og kommentarer\n// fra admin. Fremmede, bots og Refines egne kommentarer (markøren \"<!-- refine-\") ignoreres.\nconst { admin, factoryFelt } = $('Indstillinger').first().json;\nconst FABRIK_LABELS = ['Ideas', 'Refining', 'Questions for you', 'Ready for approval', 'Approved',\n  'Building', 'Waiting for you', 'Stuck', 'Your QA', 'Done'];\n// Kort, der venter på et svar eller en rettelse fra admin, før Refine skal planlægge igen\nconst VENTER_PAA_ADMIN = ['Questions for you', 'Ready for approval', 'Stuck'];\n\nconst fabrikLabels = (issue) => issue.labels.nodes.map((l) => l.name).filter((navn) => FABRIK_LABELS.includes(navn));\nconst factoryVaerdi = (issue) => issue.issueFieldValues.nodes.find((v) => v.field?.name === factoryFelt)?.name ?? null;\nconst oprettetAfAdmin = (issue) => issue.author?.login === admin;\n\n// Nyt kort: admin har lagt det i Ideas på boardet, og det har ingen label endnu\nconst erNytKort = (issue) => oprettetAfAdmin(issue) && fabrikLabels(issue).length === 0 && factoryVaerdi(issue) === 'Ideas';\n// Labelen Ideas sat med hånden\nconst harIdeasLabel = (issue) => oprettetAfAdmin(issue) && fabrikLabels(issue).includes('Ideas');\n// Seneste kommentar er admins svar — ikke Refines egen kommentar (Refine skriver også som admin)\nconst adminHarSvaret = (issue) => {\n  const kommentar = issue.comments.nodes[0];\n  return Boolean(kommentar) && kommentar.author?.login === admin && !kommentar.body.includes('<!-- refine-');\n};\nconst venterPaaAdmin = (issue) => fabrikLabels(issue).some((navn) => VENTER_PAA_ADMIN.includes(navn));\nconst venterPaaAgentSvar = (issue) => fabrikLabels(issue).includes('Waiting for you');\n\n// Godkendt af admin (træk til Approved, eller Samtale efter et svar til agenten)\nconst erGodkendt = (issue) => oprettetAfAdmin(issue) && fabrikLabels(issue).includes('Approved');\nconst bygges = (issue) => fabrikLabels(issue).includes('Building');\n\nconst handlinger = [];\nconst svar = $input.first().json;\nif (svar.errors) throw new Error('GitHub GraphQL: ' + svar.errors.map((e) => e.message).join('; '));\nconst issues = svar.data.repository.issues.nodes;\nfor (const issue of issues) {\n  let handling = null;\n  let grund = '';\n  if (erNytKort(issue)) { handling = 'planlæg'; grund = 'nyt kort i Ideas'; }\n  else if (harIdeasLabel(issue)) { handling = 'planlæg'; grund = 'labelen Ideas'; }\n  else if (venterPaaAdmin(issue) && adminHarSvaret(issue)) { handling = 'planlæg'; grund = 'svar/rettelse fra admin'; }\n  else if (venterPaaAgentSvar(issue) && adminHarSvaret(issue)) { handling = 'agent'; grund = 'svar til agenten'; }\n  if (handling) handlinger.push({ json: { issueNumber: issue.number, titel: issue.title, handling, grund } });\n}\n\n// Én opgave ad gangen: runneren startes kun, når intet kort er i Building — og så med det ældste\nconst naesteBuild = issues.filter(erGodkendt).sort((a, b) => a.number - b.number)[0];\nif (naesteBuild && !issues.some(bygges)) {\n  handlinger.push({ json: { issueNumber: naesteBuild.number, titel: naesteBuild.title, handling: 'byg', grund: 'ældste godkendte, intet i Building' } });\n}\nreturn handlinger;"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -169,6 +181,30 @@
               },
               "renameOutput": true,
               "outputKey": "Svar til agenten"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "e0000000-0000-4000-8000-000000000018",
+                    "leftValue": "={{ $json.handling }}",
+                    "rightValue": "byg",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              },
+              "renameOutput": true,
+              "outputKey": "Byg"
             }
           ]
         },
@@ -255,7 +291,7 @@
         },
         "mode": "each",
         "options": {
-          "waitForSubWorkflow": true
+          "waitForSubWorkflow": false
         }
       },
       "type": "n8n-nodes-base.executeWorkflow",
@@ -305,6 +341,80 @@
       "position": [
         1100,
         100
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.github.com/repos/{{ $('Indstillinger').first().json.githubOwner }}/{{ $('Indstillinger').first().json.githubRepo }}/actions/workflows/{{ $('Indstillinger').first().json.runnerWorkflow }}/dispatches",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "githubApi",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ ref: $('Indstillinger').first().json.runnerBranch, inputs: { issue: String($json.issueNumber) } }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "fullResponse": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "id": "e0000000-0000-4000-8000-000000000019",
+      "name": "Start runneren",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "notes": "workflow_dispatch: GitHub svarer 204 uden indhold.",
+      "notesInFlow": true,
+      "position": [
+        1100,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "issue",
+        "operation": "edit",
+        "owner": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
+          "mode": "name"
+        },
+        "repository": {
+          "__rl": true,
+          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
+          "mode": "name"
+        },
+        "issueNumber": "={{ $('Hvad skal der ske?').item.json.issueNumber }}",
+        "editFields": {
+          "labels": [
+            {
+              "label": "Building"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.github",
+      "typeVersion": 1.1,
+      "id": "e0000000-0000-4000-8000-000000000020",
+      "name": "Sæt Building",
+      "credentials": {
+        "githubApi": {
+          "id": "1CXrYpnSgh1cQYkm",
+          "name": "GitHub account"
+        }
+      },
+      "notes": "Lås: næste kørsel starter ikke et nyt build.",
+      "notesInFlow": true,
+      "position": [
+        1320,
+        300
       ]
     }
   ],
@@ -379,6 +489,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Start runneren",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -387,6 +504,17 @@
         [
           {
             "node": "Planlæg med Refine",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Start runneren": {
+      "main": [
+        [
+          {
+            "node": "Sæt Building",
             "type": "main",
             "index": 0
           }
