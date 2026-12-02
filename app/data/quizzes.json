@@ -321,5 +321,24 @@
     "signUpUrl": null,
     "quizUrl": null,
     "tags": ["Free", "Deal", "Email sign-up"]
+  },
+  {
+    "id": "nordvest-olbar",
+    "name": "Nordvest ølbar",
+    "venue": "Nordvest ølbar",
+    "address": null,
+    "latitude": null,
+    "longitude": null,
+    "days": ["Tuesday"],
+    "startTime": "19:00",
+    "endTime": null,
+    "priceDkk": 15,
+    "priceNote": "per person",
+    "deal": null,
+    "prize": null,
+    "signUpType": "facebook",
+    "signUpUrl": null,
+    "quizUrl": null,
+    "tags": ["FB DM sign-up"]
   }
 ]
