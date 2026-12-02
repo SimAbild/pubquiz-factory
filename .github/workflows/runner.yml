@@ -19,15 +19,20 @@ concurrency:
   group: runner-issue-${{ github.event.issue.number }}
   cancel-in-progress: false
 
+# Fælles for begge jobs
+env:
+  ISSUE: ${{ github.event.issue.number }}
+  BRANCH: issue-${{ github.event.issue.number }}
+  RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+
 jobs:
   agent:
     if: github.event.label.name == 'Approved'
     runs-on: ubuntu-latest
-    timeout-minutes: 35
-    env:
-      ISSUE: ${{ github.event.issue.number }}
-      BRANCH: issue-${{ github.event.issue.number }}
-      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    # Tidsgrænsen sidder på hele jobbet, fordi GitHub altid håndhæver den her.
+    # En grænse på selve agent-trinnet blev ignoreret (test 2, 2026-12-01).
+    # Tæller også ca. 1 min opsætning med. Til test: repo-variablen AGENT_TIMEOUT_MINUTES (hele minutter).
+    timeout-minutes: ${{ fromJSON(vars.AGENT_TIMEOUT_MINUTES || '35') }}
     steps:
       - name: Hent koden
         uses: actions/checkout@v7
@@ -54,8 +59,6 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Kør coding-agenten
-        # Tidsgrænse: en agent, der kører fast, må ikke bruge timer (og kvote). Kan sættes lavere til test.
-        timeout-minutes: ${{ fromJSON(vars.AGENT_TIMEOUT_MINUTES || '30') }}
         # Uden github_token bruger action'en Claude GitHub App'ens token. PR'er fra en app udløser
         # valideringen; PR'er fra GITHUB_TOKEN gør ikke (GitHubs regel mod uendelige kæder).
         uses: anthropics/claude-code-action@v1
@@ -68,25 +71,35 @@ jobs:
             --append-system-prompt-file factory/agent/regler.md
             --allowedTools "Read,Glob,Grep,Edit,Write,Bash(git:*),Bash(gh:*),Bash(node:*),Bash(npm:*)"
 
+  # Kører altid efter agent-jobbet — også når det fejlede eller blev stoppet af tidsgrænsen
+  resultat:
+    needs: agent
+    if: always() && needs.agent.result != 'skipped'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      AGENT_RESULTAT: ${{ needs.agent.result }}
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
       - name: Resultat → label
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
-          PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
-          if [ -n "$PR" ]; then
-            gh issue edit "$ISSUE" --remove-label Building --add-label "Your QA"
-            echo "PR #$PR er klar til admins test."
-          elif gh issue view "$ISSUE" --json labels --jq '.labels[].name' | grep -qx "Waiting for you"; then
-            echo "Agenten har stillet et spørgsmål på issuet."
+          if [ "$AGENT_RESULTAT" = "success" ]; then
+            PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
+            if [ -n "$PR" ]; then
+              gh issue edit "$ISSUE" --remove-label Building --add-label "Your QA"
+              echo "PR #$PR er klar til admins test."
+              exit 0
+            fi
+            if gh issue view "$ISSUE" --json labels --jq '.labels[].name' | grep -qx "Waiting for you"; then
+              echo "Agenten har stillet et spørgsmål på issuet."
+              exit 0
+            fi
+            GRUND="Coding-agenten stoppede uden PR eller spørgsmål."
           else
-            echo "Agenten stoppede uden PR eller spørgsmål."
-            exit 1
+            GRUND="Coding-agenten fejlede eller brugte for lang tid (agent-jobbet: $AGENT_RESULTAT)."
           fi
-
-      - name: Sæt Stuck ved fejl eller timeout
-        if: failure()
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh issue comment "$ISSUE" --body "⚠️ Coding-agenten fejlede eller brugte for lang tid. Se kørslen: $RUN_URL"
+          gh issue comment "$ISSUE" --body "⚠️ $GRUND Se kørslen: $RUN_URL"
           gh issue edit "$ISSUE" --remove-label Building --add-label Stuck
+          echo "$GRUND"
+          exit 1
