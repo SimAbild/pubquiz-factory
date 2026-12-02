@@ -367,26 +367,19 @@
     },
     {
       "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "b0000000-0000-4000-8000-000000000025",
-              "name": "similarQuizzes",
-              "value": "={{ $json.data.values\n  .map(row => row[0])\n  .map(quiz => ({\n    ...quiz,\n    score: Math.round(quiz.score * 1000) / 1000,\n    possibleDuplicate: quiz.score >= $('Indstillinger').first().json.dubletGrænse\n  })) }}",
-              "type": "array"
-            }
-          ]
-        },
-        "options": {}
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Code-node: hvilke quizzer i appen kan beskeden handle om?\n// 1. Vektorsøgningen i Neo4j: quizzer, der ligner (score ≥ dubletGrænse = mulig dublet).\n// 2. Navne-match: quizzer, admin nævner ved navn, fx \"Ret navnet på Golles Quiz\". En kort rettelse\n//    mangler dag og tags, så vektorsøgningen finder den ikke altid.\n// En mulig dublet får quizzens nuværende data med (currentData), så Refine kan rette den i stedet\n// for at lave en ny quiz.\nconst { dubletGrænse } = $('Indstillinger').first().json;\nconst quizzerIAppen = JSON.parse($('Hent quizzer').first().json.data);\nconst adminBesked = $('Find link').first().json.adminMessage;\n\n// Små bogstaver uden accenter, så \"Cafe\" matcher \"Café\"\nconst normaliser = (tekst) => tekst.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();\nconst nævntVedNavn = (quiz) => normaliser(adminBesked).includes(normaliser(quiz.name));\nconst nuværendeData = (id) => quizzerIAppen.find((quiz) => quiz.id === id);\n\nconst fraNeo4j = $json.data.values.map((række) => række[0]).map((quiz) => ({\n  ...quiz,\n  score: Math.round(quiz.score * 1000) / 1000,\n  possibleDuplicate: quiz.score >= dubletGrænse || nævntVedNavn(quiz),\n}));\n// Nævnt ved navn, men ikke fundet af vektorsøgningen: score 1, fordi admin selv peger på den\nconst kunNævnt = quizzerIAppen\n  .filter((quiz) => nævntVedNavn(quiz) && !fraNeo4j.some((fundet) => fundet.id === quiz.id))\n  .map((quiz) => ({ id: quiz.id, name: quiz.name, venue: quiz.venue, days: quiz.days, tags: quiz.tags, score: 1, possibleDuplicate: true }));\n\nconst similarQuizzes = [...fraNeo4j, ...kunNævnt].map((quiz) => {\n  const currentData = quiz.possibleDuplicate ? nuværendeData(quiz.id) : undefined;\n  return currentData ? { ...quiz, currentData } : quiz;\n});\n\nreturn { json: { similarQuizzes } };\n"
       },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
       "id": "b0000000-0000-4000-8000-000000000026",
       "name": "Markér mulige dubletter",
       "position": [
         4060,
         0
-      ]
+      ],
+      "notes": "Mulig dublet = score ≥ dubletGrænse eller nævnt ved navn. Får currentData med.",
+      "notesInFlow": true
     },
     {
       "parameters": {
@@ -574,7 +567,7 @@
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Code-node: en læsbar kommentar med tabel og lister er for lang til et n8n-udtryk\nconst plan = $json.plan;\nconst quiz = plan.quiz;\nconst vis = (værdi) => (Array.isArray(værdi) ? værdi.join(', ') : String(værdi)).replace(/\\|/g, '\\\\|');\nconst erTom = (værdi) => værdi === null || (Array.isArray(værdi) && værdi.length === 0);\n\nconst udfyldt = Object.entries(quiz).filter(([, værdi]) => !erTom(værdi));\nconst mangler = Object.entries(quiz).filter(([, værdi]) => erTom(værdi)).map(([felt]) => '`' + felt + '`');\n\nconst linjer = [\n  '<!-- refine-plan -->',\n  '## 🤖 Plan fra Refine',\n  '',\n  '**Sådan har jeg forstået det:** ' + plan.understanding,\n  '',\n  '### Quiz-data',\n  '| Felt | Værdi | Kilde |',\n  '|---|---|---|',\n  ...udfyldt.map(([felt, værdi]) => '| `' + felt + '` | ' + vis(værdi) + ' | ' + (plan.sources[felt] || '') + ' |'),\n  '',\n  '**Ikke oplyst:** ' + (mangler.join(', ') || 'intet'),\n  '',\n  '### UI-ændring',\n  plan.uiChange === 'no' ? 'Nej, appen kan vise quizzen, som den er.' : plan.uiChange,\n];\n\nif (plan.newTags.length > 0) {\n  linjer.push('', '### 🆕 Nye tags (tilføjes i tags.json, når du godkender)', ...plan.newTags.map((tag) => '- **' + tag.name + '**: ' + tag.description));\n}\nif (plan.similarQuizzes.length > 0) {\n  linjer.push('', '### ⚠️ Mulig dublet', ...plan.similarQuizzes.map((q) => '- **' + q.name + '** (`' + q.id + '`), lighed ' + q.score));\n}\nif (plan.questions.length > 0) {\n  linjer.push('', '### ❓ Spørgsmål til admin', ...plan.questions.map((spørgsmål, i) => (i + 1) + '. ' + spørgsmål));\n}\n\nlinjer.push(\n  '',\n  '### Acceptkriterier',\n  ...plan.acceptanceCriteria.map((kriterie) => '- [ ] ' + kriterie),\n  '',\n  '---',\n  '**Godkend:** træk kortet til **Approved** på boardet. **Ret:** skriv en kommentar her, så laver jeg en ny plan.',\n  '',\n  '<details><summary>Planen som JSON (til agenten)</summary>',\n  '',\n  '```json',\n  JSON.stringify(plan, null, 2),\n  '```',\n  '</details>',\n);\n\nreturn { json: { issueNumber: $json.issueNumber, kommentar: linjer.join('\\n') } };"
+        "jsCode": "// Code-node: en læsbar kommentar med tabel og lister er for lang til et n8n-udtryk\nconst plan = $json.plan;\nconst quiz = plan.quiz;\nconst vis = (værdi) => (Array.isArray(værdi) ? værdi.join(', ') : String(værdi)).replace(/\\|/g, '\\\\|');\nconst visFelt = (værdi) => (værdi === null || værdi === undefined ? '*(tom)*' : vis(værdi));\nconst erTom = (værdi) => værdi === null || (Array.isArray(værdi) && værdi.length === 0);\n\n// Findes planens id allerede i appen, er planen en rettelse af den quiz\nconst quizzerIAppen = JSON.parse($('Hent quizzer').first().json.data);\nconst nuværende = quizzerIAppen.find((eksisterende) => eksisterende.id === quiz.id);\nconst ændredeFelter = nuværende\n  ? Object.keys(quiz).filter((felt) => JSON.stringify(quiz[felt]) !== JSON.stringify(nuværende[felt]))\n  : [];\n// Mulige dubletter ud over den quiz, der rettes\nconst andreDubletter = plan.similarQuizzes.filter((lignende) => lignende.id !== quiz.id);\n\nconst udfyldt = Object.entries(quiz).filter(([, værdi]) => !erTom(værdi));\nconst mangler = Object.entries(quiz).filter(([, værdi]) => erTom(værdi)).map(([felt]) => '`' + felt + '`');\n\nconst linjer = [\n  '<!-- refine-plan -->',\n  '## 🤖 Plan fra Refine',\n  '',\n  '**Sådan har jeg forstået det:** ' + plan.understanding,\n];\n\nif (nuværende) {\n  linjer.push('', '### ✏️ Rettelse af `' + quiz.id + '`, som findes i appen');\n  if (ændredeFelter.length === 0) {\n    linjer.push('Planen ændrer ingenting: quizzen står allerede sådan i appen.');\n  } else {\n    linjer.push(\n      '| Felt | Nu | Efter |',\n      '|---|---|---|',\n      ...ændredeFelter.map((felt) => '| `' + felt + '` | ' + visFelt(nuværende[felt]) + ' | ' + visFelt(quiz[felt]) + ' |'),\n      '',\n      'Alle andre felter er uændrede.',\n    );\n  }\n}\n\nlinjer.push(\n  '',\n  '### Quiz-data',\n  '| Felt | Værdi | Kilde |',\n  '|---|---|---|',\n  ...udfyldt.map(([felt, værdi]) => '| `' + felt + '` | ' + vis(værdi) + ' | ' + (plan.sources[felt] || '') + ' |'),\n  '',\n  '**Ikke oplyst:** ' + (mangler.join(', ') || 'intet'),\n  '',\n  '### UI-ændring',\n  plan.uiChange === 'no' ? 'Nej, appen kan vise quizzen, som den er.' : plan.uiChange,\n);\n\nif (plan.newTags.length > 0) {\n  linjer.push('', '### 🆕 Nye tags (tilføjes i tags.json, når du godkender)', ...plan.newTags.map((tag) => '- **' + tag.name + '**: ' + tag.description));\n}\nif (andreDubletter.length > 0) {\n  linjer.push(\n    '', '### ⚠️ Mulig dublet',\n    ...andreDubletter.map((q) => '- **' + q.name + '** (`' + q.id + '`), lighed ' + q.score),\n    '',\n    nuværende ? '' : 'Planen laver en **ny** quiz. Er det en rettelse af en af dem, så skriv det i en kommentar.',\n  );\n}\nif (plan.questions.length > 0) {\n  linjer.push('', '### ❓ Spørgsmål til admin', ...plan.questions.map((spørgsmål, i) => (i + 1) + '. ' + spørgsmål));\n}\n\nlinjer.push(\n  '',\n  '### Acceptkriterier',\n  ...plan.acceptanceCriteria.map((kriterie) => '- [ ] ' + kriterie),\n  '',\n  '---',\n  '**Godkend:** træk kortet til **Approved** på boardet. **Ret:** skriv en kommentar her, så laver jeg en ny plan.',\n  '',\n  '<details><summary>Planen som JSON (til agenten)</summary>',\n  '',\n  '```json',\n  JSON.stringify(plan, null, 2),\n  '```',\n  '</details>',\n);\n\nreturn { json: { issueNumber: $json.issueNumber, kommentar: linjer.join('\\n') } };\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -911,6 +904,28 @@
         5520,
         -320
       ]
+    },
+    {
+      "parameters": {
+        "url": "https://raw.githubusercontent.com/SimAbild/pubquiz-factory/main/app/data/quizzes.json",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "id": "b0000000-0000-4000-8000-000000000040",
+      "name": "Hent quizzer",
+      "notes": "Quizzerne i appen: bruges til rettelser (currentData) og kommentarens Nu → Efter.",
+      "notesInFlow": true,
+      "position": [
+        770,
+        -180
+      ]
     }
   ],
   "connections": {
@@ -951,7 +966,7 @@
       "main": [
         [
           {
-            "node": "Hent issuet",
+            "node": "Hent quizzer",
             "type": "main",
             "index": 0
           }
@@ -1302,6 +1317,17 @@
         [
           {
             "node": "Sæt Waiting for you",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Hent quizzer": {
+      "main": [
+        [
+          {
+            "node": "Hent issuet",
             "type": "main",
             "index": 0
           }
