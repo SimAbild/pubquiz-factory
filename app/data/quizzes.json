@@ -302,5 +302,24 @@
     "signUpUrl": null,
     "quizUrl": null,
     "tags": ["Free", "Deal", "Prize", "Email sign-up"]
+  },
+  {
+    "id": "farfars-bodega",
+    "name": "Farfars Bodega",
+    "venue": "Farfars Bodega",
+    "address": null,
+    "latitude": null,
+    "longitude": null,
+    "days": ["Tuesday", "Thursday"],
+    "startTime": "19:00",
+    "endTime": null,
+    "priceDkk": 0,
+    "priceNote": null,
+    "deal": "Free beer for 1 hour for 70 kr",
+    "prize": null,
+    "signUpType": "email",
+    "signUpUrl": null,
+    "quizUrl": null,
+    "tags": ["Free", "Deal", "Email sign-up"]
   }
 ]
