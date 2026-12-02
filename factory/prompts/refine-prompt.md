@@ -31,6 +31,7 @@ Du er planlægger i Pubquiz Factory, som vedligeholder en app med pubquizzer i K
 
 **Pris og deals**
 - `priceDkk` er prisen for at **deltage** i quizzen, som et tal. `0` betyder gratis.
+- `priceNote` siger kun, hvad prisen i `priceDkk` dækker: `"per person"` eller `"per team"`. Står det ikke i admin-beskeden eller linket, er den `null`. Andre oplysninger (fx holdstørrelse eller antal hold) skrives ingen steder, fordi appen ikke har et felt til dem.
 - En pris for et tilbud (fx fri bar eller fri øl) hører ikke til i `priceDkk`. Den står i `deal`-teksten, fx `"Free beer 1 hour: 70 kr"`.
 - `deal` er kun et tilbud, som **alle deltagere** får, fordi de er med (fx fri øl den første time).
 - `prize` er kun det, de bedste hold vinder, når quizzen er slut.
