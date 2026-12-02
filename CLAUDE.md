@@ -4,28 +4,56 @@ Simon arbejder på projektet fra både bærbar og stationær. Denne fil er den f
 
 Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-guidelines.md
 
-## Overlevering (seneste session, 2026-12-02, stationær)
+## Overlevering (seneste session, 2026-12-02 eftermiddag, stationær)
 
-**Gjort 2026-12-02 (stationær, alt committet og pushet):**
-- F9 færdig (tidsgrænse på jobniveau + eget resultat-job, PR #15 — se F9 under Status). `/doctor`-oprydning: 8 ubrugte plugins slået fra i `~/.claude/settings.json` (kun stationæren; `solid-principles`/`clean-code` beholdt efter Simons ønske; auto mode **ikke** standard).
-- **F6 færdig — Farfars Bodega-testen med merge** (kl. 10:57–11:06): `Ideas` på #3 → plan efter 1½ min (`similarQuizzes` tom, RAG fandt ingen dublet) → `Approved` (`Ready for approval` fjernet i samme kald — runneren fjerner den ikke selv) → agenten 48 s → PR #17 fra `claude[bot]`, kun `quizzes.json` +19, validering grøn, CLEAN → Your QA → Simon testede i Expo (Tue + Thu, kortet "19:00 · Free" + 3 tags) → squash-merget (`a8fcf68`), #3 lukket via `Closes #3` → "Neo4j – synk quizzer" kørt: 17 Quiz, 12 Tag, 47 HAS_TAG (samme tal som før Farfars blev fjernet).
-  - Planen = originalen på alle felter undtagen `deal`: "Free beer for 1 hour for 70 kr" i stedet for "Free beer 1 hour: 70 kr" — Gemini omformulerede trods eksemplet i prompten. **Simon: OK, så længe indholdet er ens** (formatet behøver ikke være identisk).
-  - Afviger fra guidens "Færdig når": agenten blev startet af runneren (Basic B), ikke lokalt. Basic A blev prøvekørt 2026-12-01 (PR #2, uden merge).
-  - Kendt: #3 er lukket, men har stadig `Your QA` — intet fjerner labelen efter merge endnu. F10 løser det (Done efter merge).
+**Gjort 2026-12-02 (stationær, alt merget på main):**
+- F6 færdig med Farfars-testen (PR #17). Se F6 under Status.
+- **F12 færdig: boardet er admins eneste indgang** (PR #20, #22, #23 og #25). Se F12 under Status. Admin-siden (F8) og webhook-Intake er fjernet.
+- **Opgave nr. 2 er kørt gennem fabrikken på boardet:** Nordvest ølbar, #21 → PR #24, merget som `14af372`. Neo4j er synket: 18 Quiz, 13 Tag, 48 HAS_TAG.
+  - Vejen: nyt kort → Stuck (Googles 503) → "prøv igen" → lite skrev ødelagt JSON → Stuck → skift til gemini-3-flash-preview → spørgsmål → svar → plan → 2 rettelser (Facebook og tag-navn) → træk til Approved → PR efter 1 min 20 s → Simon testede i Expo → merge.
+  - Godt materiale til evalueringen (se "Fund" under F12).
+- Eksamenskriterierne er gennemgået (se "Eksamenskriterier").
 
-**Tidligere beslutninger (Simon, 2026-12-01):** fabrikken bygges af Claude; credential-problemet udskudt; ingen model-sammenligning nu; læringsnoterne bliver i denne fil.
+**Start næste gang:**
+1. **Sæt plan-modellen tilbage.** Ændringen er kun lavet i n8n: Refine kører i dag med `gemini-3-flash-preview` i "Gemini (plan)", mens repoet har `gemini-3.5-flash`.
+   - Gør det efter kl. 09, når kvoten er nulstillet.
+   - Importér `Rf3nQzPl4nWrk001.json` (eller kør `scripts\import-workflows.ps1`).
+   - Kør derefter **`publish:workflow --id=Rf3nQzPl4nWrk001`**, fordi import afpublicerer workflowet.
+   - Tjek, at Samtale stadig er aktiv: `list:workflow --active=true`.
+2. **Simon** (hvis det ikke er gjort):
+   - Fjern valgmuligheden `Questions for you` i Factory-feltet (Settings → Planning → Issue fields → Factory). Labelen er allerede slettet.
+   - Slet workflowet "Intake" og credentialen "Intake-nøgle" i n8n. Gør det **før** næste `export-workflows.ps1`, ellers kommer `Intake0Workflow1.json` tilbage i repoet.
+   - Fjern `INTAKE_KEY` fra `factory/.env`.
+3. **Første rigtige test af automatisk merge** (PR #25): opret næste quiz som kort i Ideas, svar og godkend. Forventet: kortet ender i Done, uden at du rører mere.
+   - Endnu ikke testet live: afvigelses-vejen (Your QA → træk til Done = merge) og "forkert træk hopper tilbage".
+4. **Kør flere opgaver.** Afleveringen kræver mindst 5, og vi har 2 (#3/PR #17 og #21/PR #24).
+   - Varier opgaverne: dublet, quiz med link, rettelse af en eksisterende quiz og en UI-opgave.
+   - Notér for hver opgave: tid, spørgsmål og Stuck. Det skal bruges i evalueringen.
+5. **Bærbar?**
+   - `git pull` → `npm ci` i `app/` → `setup.ps1` → `scripts\import-workflows.ps1`. Det importerer nu også Samtale, og Intake er væk.
+   - Vælg credentials i noderne:
+     - "Neo4j – synk quizzer": Neo4j
+     - "Refine": Neo4j, Gemini og GitHub
+     - "Samtale": GitHub i "Hent åbne issues", "Start runneren" og de tre "Sæt …"-noder
+   - Kør "Neo4j – synk quizzer" én gang.
+   - Vil du køre fabrikken dér: kør `unpublish:workflow --id=SamtaleWorkflow1` på stationæren. Kør derefter på den bærbare `publish:workflow` for Refine **først** og så for Samtale.
 
-**Start næste gang — tjek af i denne rækkefølge:**
-1. **Bærbar?** `git pull` → `npm ci` i `app/` (nye pakker siden 30/11: react-dom-rettelse + ESLint; tjek `npm --version` mod stationærens 11.6.2) → `setup.ps1` (Neo4j-indstilling ændret i compose) → `scripts\import-workflows.ps1` → vælg credentials igen i noderne (Neo4j i "Neo4j – synk quizzer" og "Refine"; Gemini og GitHub i "Refine") → **kør "Neo4j – synk quizzer" én gang** (den bærbares Neo4j er tom, så RAG finder intet) → vil du køre Refine på den bærbare: `unpublish:workflow` på stationæren og `publish:workflow` på den bærbare (kommandoer under "Lokal opsætning"). Vil du have samme plugin-oprydning på den bærbare: kør `/doctor` dér. **Stationær?** `git pull` → **start Docker Desktop** (Refine er aktiv her, men poller kun, når n8n kører).
-2. **Næste byggetrin — spørg Simon om rækkefølgen:** F10 "Done-label og synk til Firestore" (guiden linje 1043; kræver at Simon opretter Firebase-projekt + service account → secret `FIREBASE_SERVICE_ACCOUNT`), F11 "Neo4j efter merge" (linje 1054; kan laves uden Firebase og fjerner det manuelle synk-trin efter merge) eller F12 "Factory board" (linje 1065; ingen afhængigheder). Indtil F11: kør "Neo4j – synk quizzer" i hånden efter hver merge af en ny quiz.
-
-**Øvrige åbne punkter:**
+**Åbne spørgsmål og idéer:**
+- **Ollama som reserve for Gemini** (Simon spurgte 2026-12-02; ikke besluttet):
+  - n8n's "Basic LLM Chain" har indbygget *Fallback Model*.
+  - Stationæren har RTX 4070 (12 GB) og 64 GB RAM.
+  - GPU i Docker kræver en compose-fil, der kun bruges på stationæren.
+  - Ollama skal måles med F4's testopgaver. Det er en lille model-sammenligning, selvom Simon 2026-12-01 sagde "ingen sammenligning nu".
+- "Kun hver 2. tirsdag i måneden" (Nordvest) kan appen ikke vise. Kandidat til en UI-opgave. Holdstørrelse ("maks 6 pr. hold") har heller intet felt.
+- Test-issue #19 (Stuck) og #1 (uden label) kan lukkes eller slettes. Spørg Simon.
 - Valgfrit, eget commit: `npx expo install --check` foreslår `expo ~58.1.0` og `expo-router ~58.0.33`. Kør aldrig `npm audit fix --force`.
 - Små tomme-linjer-oprydninger i `app/src` blev sprunget over i B8 (kosmetisk).
 
+**Tidligere beslutninger (Simon, 2026-12-01):** fabrikken bygges af Claude, credential-problemet er udskudt, og læringsnoterne bliver i denne fil.
+
 ## Status
 
-- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B8 færdige. Fabrik: F1–F9 færdige (2026-12-02). Mangler: F10–F12.
+- Guide: `pubquiz-factory-opsaetningsguide-v4.md`. Del 1–5 færdige. App-byggetrin B1–B8 færdige. Fabrik: F1–F9 + F12 færdige (2026-12-02); F8's admin-side er erstattet af boardet (F12). Tilbage: F10 (synk til Firestore — Done-labelen klares nu af F12) og F11 (Neo4j efter merge; indtil da køres "Neo4j – synk quizzer" i hånden efter hver merge).
 - B6 QuizCard (2026-11-30): `app/src/components/QuizCard.js` viser navn (fed), "tid · pris" og alle tags som mærker. `app/src/utils/format.js` har `formatPrice` (null → "Price unknown", 0 → "Free") og `formatTime` (null → "Start time unknown"). Simon skrev `formatTime` selv.
 - B7 Detaljeside (2026-11-30): QuizCard er en `Pressable` med `onPress`-prop; `index.js` navigerer med ``router.push(`/quiz/${item.id}`)``. `app/src/app/quiz/[id].js` henter id med `useLocalSearchParams`, finder quizzen med `getQuizById` (`find`, i `utils/quizzes.js`) og viser navn + sted; ukendt id → "Quiz not found". Simon forstår nu fil-baseret routing (`[id]` = pladsholder) og Stack som "bunke papirer".
 - B8 (2026-11-30): ESLint sat op (`app/eslint.config.js`, `npm run lint` i `app/`), 0 fejl/advarsler.
@@ -56,7 +84,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
   - Refines egne kommentarer har en skjult markør (`<!-- refine-plan -->` / `<!-- refine-fejl -->`) og tælles ikke som admin-rettelser.
   - Testet på issue #1 (lukket bagefter): fremmed forfatter ignoreres; fejl → kommentar + Stuck; succes (lite som plan-model midlertidigt) → plankommentar + Ready for approval; admin-rettelse "kl. 20:00" kom med i planen. GitHubs label-liste kan være et par sekunder bagud efter et label-skift (næste poll tager det).
   - **Gratis-kvote: 20 kald/dag pr. flash-model** (også 3.5-flash og 3.6-flash) → ~20 planer/dag. Nulstilles ca. kl. 09 dansk tid.
-  - **Workflowet er aktivt (published) på stationæren.** Kun én maskine må have det aktivt: `docker compose -f factory/docker-compose.yml exec n8n n8n unpublish:workflow --id=Rf3nQzPl4nWrk001` før maskineskift, `publish:workflow` på den nye. Ellers poller begge maskiner (Refining-låsen tager det meste, men ikke alt).
+  - **Siden F12 er Refine et sub-workflow** uden tidsplan: "Hver 2. minut", "Hent Ideas-issues", "Kun fra admin" og "Sæt Refining" ligger nu i Samtale, og Refine starter med "Når Samtale kalder" (input `issueNumber`) eller "Testissue (manuel)". Har planen spørgsmål → kommentar `<!-- refine-spoergsmaal -->` + Waiting for you; ellers plan + Ready for approval. Refine skal være **published** (ellers nægter n8n at publicere Samtale), og `import:workflow` afpublicerer — kør `publish:workflow` efter hver import, Refine før Samtale. Kun **Samtale** poller og må kun være aktiv på én maskine.
 - **F6 — regler for coding-agenten og Basic A (færdig 2026-12-02, bygget af Claude).** Afviger fra guiden: agentens regler ligger **ikke** i rodens CLAUDE.md, fordi den fil er Simons læringsnoter (Simon: de skal blive, appen er ikke færdig). I stedet `factory/agent/`: `regler.md` (systemprompt via `--append-system-prompt-file`), `opgave.md` (opgaveprompt med `{{ISSUE_NUMBER}}`) og `settings.json` (`claudeMdExcludes: ["**/CLAUDE.md"]`, `autoMemoryEnabled: false`). Testet: med settings ser agenten ingen CLAUDE.md og ingen hukommelse, kun reglerne. Samme filer skal bruges af runner-Actionen i F9 (`claude_args`).
   - `scripts/start-agent.ps1 -Issue N` (Basic A): kræver Approved og ren arbejdsmappe → branch `issue-N` → Building → `claude -p` (højst 30 min, procestræet dræbes ved timeout) → Your QA (PR findes) / Waiting for you (agenten spurgte) / Stuck + kommentar. Log i `%TEMP%\pubquiz-agent-issue-N.log`.
   - `scripts/validate-quizzes.js` (første halvdel af F7) er lavet nu, fordi agenten skal køre den før PR. Én funktion pr. regel, samler alle fejl, exit 1. Rigtige data består; 8/8 plantede fejl fanges.
@@ -65,19 +93,82 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 - **F7 — validerings-Action (færdig 2026-12-01, bygget af Claude):** `.github/workflows/validate.yml` kører `node scripts/validate-quizzes.js` på PR'er og push til main, der ændrer `app/data/**`, valideringen eller workflowet. `permissions: contents: read`, `actions/checkout@v7` + `actions/setup-node@v7` (nyeste i dag), Node 24, `timeout-minutes: 5`. I GitHub Actions skriver scriptet hver fejl som annotation (`::error file=...::`), så den står på PR'en. Testet: PR #4 (Action'en) grøn og merget; PR #5 med to bevidste fejl rød med præcise annotationer, lukket uden merge.
   - **Kvalitetsport slået til (Simon, 2026-12-01):** rulesettet "default branch" (id 27730490) på `main` er nu `active`: kræv PR (0 godkendelser) + påkrævet tjek "Valider quizzes.json" + admin-bypass (`RepositoryRole 5`, always). `pull_request` i workflowet har **ingen** `paths` længere — ellers ville en PR uden dataændringer vente for evigt på et tjek, der aldrig starter. Testet med PR #6: kun ikke-data-fil → tjek kørte, CLEAN; med datafejl → rød, BLOCKED; lukket uden merge.
   - Direkte push til `main` (noter, fabriksfiler) virker stadig via Simons admin-bypass, og GitHub logger det. **Forsøg aldrig at merge en rød PR** — med bypass kunne det lykkes.
-- **F8 — admin-side og Intake (færdig 2026-12-01, bygget af Claude):** live på https://simabild.github.io/pubquiz-factory/ (Pages: `main` + `/docs`; den stod først på roden — rettet). Live-test: issue #10 oprettet fra den offentlige side (lukket). **Chrome's Local Network Access:** en offentlig side må kun kalde `localhost`, når brugeren har trykket *Tillad* (første gang); ellers fejler `fetch` som en CORS-fejl, og siden viser et hint om tilladelsen.
-  - Side: `docs/index.html`, `docs/style.css`, `docs/admin.js` (skitsens farver). Nøglen skrives i et adgangskodefelt og står aldrig i koden; skjult brugernavn, så browseren kan huske den. Viser tydeligt: oprettet (link til issuet), forkert nøgle (403), ugyldigt input (400 med n8n's besked), GitHub-fejl (502), n8n nås ikke. `docs/_config.yml` udelukker `docs/claude/` fra Pages.
-  - Workflow "Intake" (`factory/n8n-workflows/Intake0Workflow1.json`, aktivt): Webhook `POST /webhook/intake` (Header Auth `X-Admin-Key` via credential "Intake-nøgle" id `IntakeKey0000001`, CORS `allowedOrigins` = `https://simabild.github.io`, svar fra Respond-noder) → Rens input → Tjek input (tom → "Prompten er tom.", > 4000 tegn, link uden http(s)) → Er input gyldigt? → Opret issue med Ideas (titel "Ny idé: …" maks 60 tegn, body = prompt + "Link: …") → 201 `{ok, issueNumber, url}` / 400 `{ok:false, fejl}` / 502.
-  - Nøglen: `INTAKE_KEY` i `factory/.env` (skal kopieres til den bærbare som resten af `.env`) og i n8n-credentialen. Den bærbare skal have credentialen oprettet: Header Auth, navn `X-Admin-Key`, værdi = `INTAKE_KEY`.
-  - Testet (curl + Playwright mod en lokal testside): preflight 204 med rigtig origin; forkert nøgle 403 (med CORS-header, så siden kan vise "Forkert admin-nøgle."); tom prompt og dårligt link 400; gyldig → issue med Ideas og korrekt æøå (curl i Git Bash sender æøå forkert — ikke en fejl i Intake). Andre origins får `Access-Control-Allow-Origin: https://simabild.github.io` og blokeres af browseren. Test-issues #7–#9 lukket.
-  - **Til eksamen — hvorfor nøgle, selvom n8n kun kører lokalt:** enhver hjemmeside, du besøger, kan få din browser til at sende en simpel POST (fx en skjult formular) til `localhost:15678`. CORS stopper kun, at siden *læser* svaret — ikke at kaldet sker. En custom header som `X-Admin-Key` kan en simpel formular ikke sende, og uden den afviser n8n kaldet. Fabrikken er ca. 1½ uge bagud ift. guidens plan (Basic A var planlagt til 1. dec, Basic B 8. dec).
+- **F8 — admin-side og Intake (2026-12-01) — erstattet af boardet i F12 (2026-12-02, PR #20).** Siden på GitHub Pages (`docs/index.html` m.fl.), webhook-workflowet "Intake" (Header Auth `X-Admin-Key`, CORS kun fra `https://simabild.github.io`) og `INTAKE_KEY` er fjernet; Pages er slået fra. Står i Git-historikken (fx `git show a052cb8:docs/admin.js`).
+  - **Til eksamen — hvorfor nøgle, selvom n8n kun kørte lokalt:** enhver hjemmeside kan få din browser til at sende en simpel POST til `localhost:15678`; CORS stopper kun, at siden *læser* svaret. En custom header kan en simpel formular ikke sende. Med boardet er problemet væk: n8n spørger selv GitHub (polling), så intet udefra kalder n8n.
 - **F9 — Runner / Basic B (færdig 2026-12-02, bygget af Claude):** `.github/workflows/runner.yml` har to jobs: `agent` (Approved → Building → claude-code-action med `factory/agent/`; `timeout-minutes` på **jobbet** = `vars.AGENT_TIMEOUT_MINUTES` eller 35) og `resultat` (`needs: agent`, `if: always() && needs.agent.result != 'skipped'`) → Your QA / Waiting for you / Stuck + kommentar. Runneren bruger Claude GitHub App'ens token (`id-token: write`, ingen `github_token`), så PR'en kommer fra `claude[bot]` og udløser valideringen (en bot-PR fra `github-actions` giver `action_required`, og et `workflow_dispatch`-tjek tæller ikke på PR'en).
+  - **Ændret i F12 (2026-12-02):** startes kun med `workflow_dispatch` af Samtale (én opgave ad gangen; n8n's token skal have Actions: Read and write), tidsgrænse 30 min (projektkrav), og resultat-jobbet tjekker PR'en mod planen og merger selv (se F12). Beskrivelsen ovenfor (label Approved starter runneren, 35 min) er den oprindelige.
   - Kør **ikke** også `start-agent.ps1` på et Approved-issue — så bygger to agenter samme issue. Runneren fjerner ikke `Ready for approval`; byt den ud med `Approved` i samme kald.
   - **Test 1 OK (2026-12-01):** issue #1 → `Approved` → PR #12 fra `claude[bot]`, valideringen grøn, CLEAN, Your QA. Agenten tager ca. 45 s.
   - **Test 2 OK (2026-12-02, PR #15):** grænse 1 min → agent-jobbet stoppet efter 63 s (`cancelled`), resultat-jobbet satte Stuck + kommentar på #1.
   - **Lærdom (til eksamen):** `timeout-minutes` på trinnet med claude-code-action blev ignoreret (kørte 47 s trods 15 s) — på jobniveau håndhæves den altid. Når GitHub stopper et job, kører dets resterende trin ikke, derfor sætter et separat job (`resultat`) Stuck.
   - Kendt: agenten kan nå at oprette PR'en lige før tidsgrænsen (PR #16 i test 2) → et Stuck-issue kan have en ufærdig PR. Mulig forbedring: nævn PR'en i Stuck-kommentaren.
   - Ryddet op efter testene: variablen slettet, PR #12–#16 lukket uden merge, branch `issue-1` slettet, issue #1 åben **uden label**. Repo-indstillingen "Actions må oprette PR'er" kan slås fra (app-tokenet bruges nu).
+- **F12 — Factory board (færdig 2026-12-02, bygget af Claude; PR #20, #22, #23, #25).** Boardet "Pubquiz Factory" i GitHub Projects (Simons personlige konto) er admins eneste indgang. Kolonnerne er issue fieldet `Factory` (single select, field id 50743612, repo-variabel `FACTORY_FIELD_ID`) med projektets 9 tilstande. Labels er sandheden, og feltet er et spejl.
+  ```
+  Ideas → Refining → Ready for approval → Approved → Building → Done
+               ├─ Waiting for you (Refine/agenten spørger)        ├─ Waiting for you
+               └─ Stuck                                           ├─ Stuck (fejl / rød validering / > 30 min)
+                                                                  └─ Your QA (PR'en afviger fra planen)
+  ```
+  - **Regler for admin:**
+    - Opret et kort i Ideas.
+    - Kommentar = svar/ret (på Waiting for you, Ready for approval og Stuck).
+    - Træk Ready for approval → Approved = godkend.
+    - Træk Your QA → Done = merge.
+    - Alle andre træk hopper tilbage.
+  - **Hjernen er n8n "Samtale"** (`SamtaleWorkflow1.json`, kører hvert minut):
+    - GraphQL henter labels, Factory-feltet og de seneste 10 kommentarer.
+    - Code-noden "Hvad har admin gjort?" har én funktion pr. regel.
+    - Switch med tre udgange:
+      - Planlæg: Sæt Refining → Refine som sub-workflow (`waitForSubWorkflow: false`).
+      - Svar til agenten: Sæt Approved.
+      - Byg: `workflow_dispatch` af `runner.yml` + Sæt Building, kun når intet er i Building. Det giver én opgave ad gangen.
+  - **Reflekserne er Actions:**
+    - `factory-board.yml`: spejler label → felt med `scripts/sync-factory-field.sh`, godkender og merger med træk, sætter forkerte træk tilbage og laver Your QA om til Done ved merge i hånden.
+    - `runner.yml`: startes kun med `workflow_dispatch`, tidsgrænse 30 min.
+  - **Kun admins handlinger tæller:**
+    - Kort oprettet af SimAbild.
+    - Kommentarer fra SimAbild uden markøren `<!-- refine-`. Markøren er nødvendig, fordi Refine også skriver som SimAbild (PAT'en).
+    - Waiting for you deles af Refine og agenten. Den seneste kommentar, der ikke er admins svar, afgør det: har den `<!-- refine-spoergsmaal -->`, laves en ny plan, ellers går svaret til agenten (Approved).
+  - **Automatisk merge (PR #25):** runnerens resultat-job kører valideringen fra `main` på PR'ens data og derefter `scripts/check-pr-matches-plan.js`. Den kræver:
+    - planens quiz med præcis de samme værdier
+    - kun `quizzes.json`/`tags.json` ændret
+    - andre quizzer uændrede
+    - tags = de gamle + `newTags`
+    - `uiChange` "no"
+
+    Udfaldene:
+    - Match + grønt påkrævet tjek → squash-merge (branchen bevares), Done, issuet lukkes.
+    - Afvigelse → Your QA + kommentar med listen. Ændres `.github/` eller `scripts/`, sættes også Flagged.
+    - Rød validering → Stuck.
+
+    **Til eksamen:** admins review sker på planen, og fabrikken beviser, at PR'en er præcis det godkendte. Det er projektets "Check the agent's work". Valideringen og sammenligningen køres fra `main`, så agenten ikke kan svække dem.
+  - **Nye tags og facebook (PR #22):**
+    - Refine må foreslå højst 2 nye tags i `newTags`, hver med navn og engelsk beskrivelse. De vises som "🆕 Nye tags", før du godkender, og builderen tilføjer kun dem.
+    - `signUpType` har nu `facebook`.
+    - Listen over tilmeldingstyper står 3 steder: Refines skemaer, prompten og valideringen.
+  - **priceNote (PR #23):** kun `per person` / `per team`, ellers `null`. Holdstørrelse og antal hold skrives ingen steder.
+  - **Fund (til evalueringen):**
+    - Googles 503 + genforsøg (noden 2× × LangChain op til 6×) brugte op mod 14 af dagens 20 kald på ét forsøg (381 s). `gemini-3.5-flash` tæller på kvoten for `gemini-3.6-flash`.
+    - lite skrev ødelagt JSON (spørgsmål uden anførselstegn), og fejlgrenen tog det.
+    - Når skemaet blokerer (facebook), skubber AI'en ønsket ind i `uiChange`.
+    - "maks 6 hold" blev læst som antal hold, men Simon mente holdstørrelse. Tvetydigt dansk input giver en forkert plan.
+    - Refine spurgte om tilmelding, selvom prompten kun tillader spørgsmål om dag, tid og modsigelser.
+    - Agenten spurgte i stedet for at gætte (#19 uden plan) og fulgte svaret "lav ingen ændringer".
+    - n8n kræver, at et sub-workflow er published, før det workflow, der kalder det, kan publiceres.
+    - n8n's GitHub-token manglede Actions: write (403 ved første start af runneren).
+    - Kort #19 faldt af boardet (efter feltet var ryddet i en test). Løsning: tilføj det igen med "+ Add item".
+  - **Testet live 2026-12-02:**
+    - nyt kort → Refining (3 s efter Samtales runde)
+    - Stuck → kommentar → ny plan
+    - spørgsmål → svar → plan uden at spørge igen
+    - Ready for approval + kommentar → ny plan
+    - træk → Approved → Building inden for 1 min → PR (#24)
+    - Waiting for you → svar → Approved → Building → Stuck (#19)
+    - 1-minuts-grænse → køen frigives
+
+    Ikke testet live endnu: automatisk merge, Your QA → Done og forkert træk.
+  - Claude har ikke `read:project`-scope (gh-refresh gik ikke igennem) og kan derfor ikke se boardet. Bed om et skærmbillede.
 - **Credential-problemet er udskudt** (Simon, 2026-12-01): på den bærbare skal Neo4j-credential vælges igen i noderne efter import, fordi credential-id'erne er forskellige på de to maskiner. Forslag til senere: flyt credentials krypteret med `n8n export:credentials --all` / `import:credentials` (virker, fordi `N8N_ENCRYPTION_KEY` er ens), uden for Git ligesom `.env`. Simon har endnu ikke fået forklaret, hvad `N8N_ENCRYPTION_KEY` bruges til — tag det op samtidig.
 - **Til sidst (Simons ønske):** layout på QuizCard og detaljesiden skal matche `design/Pub Quiz CPH – app screens.html`. Detaljesiden mangler også `deal`, `prize`, `endTime`, `signUpType`.
 
@@ -85,6 +176,27 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 - Kortet viser **alle tags**, ikke "maks 3 + +N". Begrundelse: der kommer ikke mange tags pr. quiz.
 - Kortet viser kun **starttid** (kun én quiz har sluttid).
 - Data: `priceDkk` = pris for at **deltage** (0 = gratis). Pris for et tilbud (fri bar osv.) står i `deal`-teksten, fx "Free beer 1 hour: 70 kr". "No sign-up" betyder altid også "Drop-in". Basement mandag starter faktisk 00:00. Kapiche er fjernet med vilje.
+
+## Eksamenskriterier (factory-project.html v2, gennemgået 2026-12-02)
+
+- **Basic A ✅. Basic B ✅:** én opgave ad gangen via Samtale, 30 min, spørgsmål → Waiting for you → svar → Approved. Labels = projektets 9 tilstande.
+- **Advanced:**
+  - "Check the agent's work" er delvist opfyldt: runneren validerer og sammenligner med planen, sætter Stuck ved rød validering og Flagged ved ændringer i `.github/` eller `scripts/`. Der findes ingen app-tests, så de køres ikke.
+  - "Safe agent" ❌: passer ikke med arkitekturen, fordi agenten kører i GitHub Actions med sit eget token. Skal begrundes i rapporten.
+  - Neo4j/RAG er en extension, og den tæller først, når de to krav ovenfor er lavet.
+- **Aflevering:**
+  - arbejdende fabrik
+  - arkitekturdiagram
+  - spec-template
+  - AI-prompten
+  - **mindst 5 opgaver med issues og PR'er** (2 nu)
+  - rapport på højst 5 sider
+
+  Afleveringsdato "mid-December" (annonceres). Mundtlig eksamen 11.–14. januar.
+- **Til vejledning og rapport:**
+  - Projektet kræver *"a prompt you have written yourself"*. Ordlyden i `refine-prompt.md` er Claudes, mens reglerne er Simons. Spørg underviseren, eller gennemskriv prompten.
+  - Runneren er `runner.yml` + claude-code-action og ikke "a small program you build yourself". Begrund valget.
+  - Beskriv, hvordan Claude Code er brugt til at bygge fabrikken.
 
 ## Sådan hjælper du Simon
 
@@ -98,7 +210,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 ## Lokal opsætning (ens på alle maskiner)
 
 - Ny maskine: installer Docker Desktop, Node.js LTS, Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials i n8n inde fra hver node ("Create new credential", så noden kobles): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163) → `npm ci` i `app/` → `npx expo start`.
-- Før maskineskift: `scripts\export-workflows.ps1` → commit → push → `unpublish:workflow --id=Rf3nQzPl4nWrk001` (Refine). Efter: `git pull` → `scripts\import-workflows.ps1` → vælg credentials i noderne igen (udskudt credential-problem) → `publish:workflow --id=Rf3nQzPl4nWrk001`.
+- Før maskineskift: `scripts\export-workflows.ps1` → commit → push → `unpublish:workflow --id=SamtaleWorkflow1` (Samtale er det eneste workflow, der poller). Efter: `git pull` → `scripts\import-workflows.ps1` → vælg credentials i noderne igen (udskudt credential-problem) → `publish:workflow --id=Rf3nQzPl4nWrk001` (Refine) → `publish:workflow --id=SamtaleWorkflow1`. Kør derefter `list:workflow --active=true`: Samtale og Refine (Intake er væk).
 - Porte (kun 127.0.0.1): **n8n 15678**, **Neo4j 17474 (HTTP) / 17687 (Bolt)**. Kan overskrives i `.env`. Guiden nævner 5678/7474 — brug portene her. Neo4j Browser logger ind med Connection URL `localhost:17687` (foreslås selv via `NEO4J_server_bolt_advertised__address` i compose).
 - Compose-projektnavn `pubquiz-factory`; volumes hedder `factory_*` (bevarer den bærbares data). Image-versioner er låst i `factory/docker-compose.yml`.
 - Inde i Docker taler n8n med `http://ollama:11434` og `http://neo4j:7474` (ikke localhost). Ollama-model: `nomic-embed-text`.
