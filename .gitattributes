@@ -1,0 +1,2 @@
+# Shell-scripts skal have Linux-linjeskift (LF), også på Windows — ellers fejler bash på Windows-linjeskift (CRLF)
+*.sh text eol=lf

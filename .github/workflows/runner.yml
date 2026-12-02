@@ -6,6 +6,13 @@ name: Runner (coding-agent)
 on:
   issues:
     types: [labeled]
+  # Boardet (F12, factory-board.yml) starter runneren, når admin trækker kortet til Approved.
+  # Labelen sættes dér med GITHUB_TOKEN og udløser derfor ikke "labeled" — workflow_dispatch er undtaget.
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue-nummer (skal have labelen Approved)
+        required: true
 
 # Kun det nødvendige
 permissions:
@@ -16,18 +23,22 @@ permissions:
 
 # Samme issue må ikke bygges af to kørsler på én gang
 concurrency:
-  group: runner-issue-${{ github.event.issue.number }}
+  group: runner-issue-${{ github.event.issue.number || inputs.issue }}
   cancel-in-progress: false
 
 # Fælles for begge jobs
 env:
-  ISSUE: ${{ github.event.issue.number }}
-  BRANCH: issue-${{ github.event.issue.number }}
+  ISSUE: ${{ github.event.issue.number || inputs.issue }}
+  BRANCH: issue-${{ github.event.issue.number || inputs.issue }}
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+  # Til scripts/sync-factory-field.sh: runnerens label-skift sker med GITHUB_TOKEN og udløser
+  # ikke factory-board.yml, så runneren spejler selv labelen over på boardet
+  GH_REPO: ${{ github.repository }}
+  FACTORY_FIELD_ID: ${{ vars.FACTORY_FIELD_ID }}
 
 jobs:
   agent:
-    if: github.event.label.name == 'Approved'
+    if: github.event_name == 'workflow_dispatch' || github.event.label.name == 'Approved'
     runs-on: ubuntu-latest
     # Tidsgrænsen sidder på hele jobbet, fordi GitHub altid håndhæver den her.
     # En grænse på selve agent-trinnet blev ignoreret (test 2, 2026-12-01).
@@ -40,7 +51,10 @@ jobs:
       - name: Sæt Building
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh issue edit "$ISSUE" --remove-label Approved --add-label Building
+        run: |
+          # Ready for approval fjernes også, hvis admin kun har tilføjet Approved
+          gh issue edit "$ISSUE" --remove-label Approved --remove-label "Ready for approval" --add-label Building
+          bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
 
       - name: Opret branchen issue-N
         run: |
@@ -82,16 +96,21 @@ jobs:
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
+      - name: Hent koden
+        uses: actions/checkout@v7
+
       - name: Resultat → label
         run: |
           if [ "$AGENT_RESULTAT" = "success" ]; then
             PR=$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')
             if [ -n "$PR" ]; then
               gh issue edit "$ISSUE" --remove-label Building --add-label "Your QA"
+              bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
               echo "PR #$PR er klar til admins test."
               exit 0
             fi
             if gh issue view "$ISSUE" --json labels --jq '.labels[].name' | grep -qx "Waiting for you"; then
+              # Agenten satte labelen med app-tokenet, så factory-board.yml har allerede spejlet den
               echo "Agenten har stillet et spørgsmål på issuet."
               exit 0
             fi
@@ -101,5 +120,6 @@ jobs:
           fi
           gh issue comment "$ISSUE" --body "⚠️ $GRUND Se kørslen: $RUN_URL"
           gh issue edit "$ISSUE" --remove-label Building --add-label Stuck
+          bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
           echo "$GRUND"
           exit 1
