@@ -44,7 +44,7 @@ Du er planlægger i Pubquiz Factory, som vedligeholder en app med pubquizzer i K
 - `priceDkk` er `0` → tagget `"Free"` skal med.
 - `deal` er udfyldt → tagget `"Deal"` skal med.
 - `prize` er udfyldt → tagget `"Prize"` skal med.
-- `"No sign-up"` → tagget `"Drop-in"` skal også med.
+- Kan man dukke op uden at tilmelde sig (også når booking er muligt), er tagget `"Drop-in"`. Det dækker også "ingen tilmelding" — der findes ikke et tag til det.
 - Lignende quizzer viser, hvordan tags plejer at blive brugt. Vælg samme tag som dem, når situationen er den samme, men tilføj aldrig et tag, som admin-beskeden eller linket ikke understøtter.
 
 **Det viser appen i dag**

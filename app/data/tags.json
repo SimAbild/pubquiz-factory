@@ -12,6 +12,5 @@
   { "name": "Instagram DM sign-up", "description": "Sign up by sending the venue a direct message on Instagram." },
   { "name": "FB DM sign-up", "description": "Sign up by sending the venue a direct message on Facebook." },
   { "name": "Online sign-up", "description": "Sign up through a button on the venue's website." },
-  { "name": "Tickets", "description": "You buy a ticket for each player on your team." },
-  { "name": "No sign-up", "description": "No sign-up needed. Just turn up." }
+  { "name": "Tickets", "description": "You buy a ticket for each player on your team." }
 ]
