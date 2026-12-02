@@ -2,6 +2,8 @@
 # - En label skifter → issue fieldet "Factory" spejler labelen, så kortet flytter kolonne.
 # - Admin trækker kortet fra Ready for approval til Approved → labelen Approved. Samtale i n8n
 #   starter runneren, når intet andet kort er i Building (én opgave ad gangen).
+# - Admin trækker kortet fra Your QA til Done → PR'en merges (kun en PR, der afveg fra planen,
+#   står i Your QA; resten merger runneren selv).
 # - Alle andre træk hopper tilbage, fordi labels er sandheden og boardet kun er et spejl.
 # - Undtagelse: et nyt kort i Ideas (uden label) bliver stående, til Samtale i n8n tager det.
 # Kommentarer fra admin (svar og rettelser) håndteres af Samtale i n8n, ikke her.
@@ -20,8 +22,9 @@ on:
 
 # Kun det nødvendige
 permissions:
-  contents: read   # hente scriptet
-  issues: write    # labels og feltet
+  contents: write       # merge PR'en, når admin trækker til Done
+  issues: write         # labels og feltet
+  pull-requests: write  # merge PR'en
 
 # Ét issue ad gangen. Hver kørsel læser issuets nuværende labels, så den sidste kørsel vinder.
 concurrency:
@@ -43,14 +46,36 @@ jobs:
         uses: actions/checkout@v7
 
       # Læser feltets nuværende værdi i stedet for eventets payload, hvis form ikke er dokumenteret
-      - name: Godkendt med træk?
+      - name: Godkendt eller merget med træk?
         if: github.event.action == 'field_added'
         run: |
           FELT=$(gh api "repos/$GH_REPO/issues/$ISSUE/issue-field-values" \
             --jq ".[] | select(.issue_field_id == $FACTORY_FIELD_ID) | .single_select_option.name")
-          if [ "$FELT" = "Approved" ] && gh issue view "$ISSUE" --json labels --jq '.labels[].name' | grep -qx "Ready for approval"; then
+          LABELS=$(gh issue view "$ISSUE" --json labels --jq '.labels[].name')
+
+          if [ "$FELT" = "Approved" ] && echo "$LABELS" | grep -qx "Ready for approval"; then
             gh issue edit "$ISSUE" --remove-label "Ready for approval" --add-label Approved
             echo "Issue #$ISSUE er godkendt fra boardet — Samtale i n8n starter runneren."
+          fi
+
+          if [ "$FELT" = "Done" ] && echo "$LABELS" | grep -qx "Your QA"; then
+            PR=$(gh pr list --head "issue-$ISSUE" --state open --json number --jq '.[0].number // empty')
+            # Kan PR'en ikke merges (fx rødt tjek), hopper kortet tilbage til Your QA i næste trin
+            if [ -n "$PR" ] && gh pr merge "$PR" --squash; then
+              gh issue edit "$ISSUE" --remove-label "Your QA" --remove-label Flagged --add-label Done
+              gh issue close "$ISSUE" --reason completed 2>/dev/null || true   # lukkes normalt af "Closes #N"
+              echo "PR #$PR er merget fra boardet."
+            else
+              echo "::warning::PR'en for issue #$ISSUE kunne ikke merges — kortet bliver i Your QA."
+            fi
+          fi
+
+      # Admin har merget PR'en i hånden på GitHub → Your QA bliver til Done
+      - name: Lukket efter merge i hånden?
+        if: github.event.action == 'closed'
+        run: |
+          if gh issue view "$ISSUE" --json labels --jq '.labels[].name' | grep -qx "Your QA"; then
+            gh issue edit "$ISSUE" --remove-label "Your QA" --remove-label Flagged --add-label Done
           fi
 
       # Altid: feltet skal vise labelen. Ved et forkert træk sætter det kortet tilbage
