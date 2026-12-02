@@ -302,5 +302,24 @@
     "signUpUrl": null,
     "quizUrl": "https://cucaracha.dk/copenhagen/quiz",
     "tags": ["Deal", "Prize", "SMS sign-up", "First come first served"]
+  },
+  {
+    "id": "rabalder-bar",
+    "name": "Rabalder Bar",
+    "venue": "Rabalder Bar",
+    "address": "Gothersgade 33, 1123 København K",
+    "latitude": null,
+    "longitude": null,
+    "days": ["Tuesday", "Wednesday"],
+    "startTime": "19:00",
+    "endTime": "21:00",
+    "priceDkk": 50,
+    "priceNote": null,
+    "deal": "1 hour of free Grøn Tuborg",
+    "prize": "Prizes for 1st, 2nd and 3rd place",
+    "signUpType": "online",
+    "signUpUrl": "https://book.easytable.com/book/?mode=embed&id=af4f1&lang=",
+    "quizUrl": "https://rabalderbar.dk/copenhagen#quiz",
+    "tags": ["Deal", "Prize", "Online sign-up"]
   }
 ]
