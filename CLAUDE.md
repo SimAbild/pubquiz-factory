@@ -6,9 +6,11 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 
 **Projektet dækker tre valgfag med én pubquiz-app:** Mobile Development (appen), AI-agenter og automatisering (fabrikken) og Machine Learning (decision tree i `ml/`). Kravene til de tre eksamener står i hvert sit afsnit nedenfor.
 
-**Ingen kommentarer i koden, i hele projektet** (underviserne i Mobile Development og ML vil ikke have dem). Alt skal være clean code, så kommentarer ikke er nødvendige: beskrivende navne, små funktioner med ét ansvar og ingen magiske værdier. Gælder også coding-agenten (`factory/agent/regler.md`).
+**Ingen kommentarer i koden til Mobile Development (`app/`) og Machine Learning (`ml/`)** (underviserne vil ikke have dem). Den kode skal være clean code, så kommentarer ikke er nødvendige: beskrivende navne, små funktioner med ét ansvar og ingen magiske værdier. Gælder også coding-agenten (`factory/agent/regler.md`), fordi den kun ændrer i `app/`. **Fabrikkens kode** (`factory/`, `scripts/`, `.github/`, n8n Code-noder) må gerne have kommentarer, på dansk (Simon, 2026-12-02).
 
-## Overlevering (seneste session, 2026-12-02 aften, stationær)
+**Rækkefølge (Simon, 2026-12-02): fabrikken færdig → mobil-appen færdig → Machine Learning.** Se de tre faser under "Start næste gang".
+
+## Overlevering (seneste session, 2026-12-02 eftermiddag til sen aften, stationær)
 
 **Gjort 2026-12-02 eftermiddag og aften (stationær):**
 - F12 færdig (PR #20, #22, #23, #25): boardet er admins eneste indgang, 9 kolonner og automatisk merge, når PR'en er præcis planen. Se F12 under Status.
@@ -17,25 +19,52 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 - PR #30: en rettelse efter planen vinder over godkendelsen (fundet på #27).
 - **Opgave 3 og 4 er kørt med automatisk merge**: #27 → PR #29 og #31 → PR #32. Se "Opgaver til evalueringen" under F12. Neo4j: 17 Quiz, 13 Tag, 47 HAS_TAG.
 - #21 er sat til Done. Den blev merget, før reglen "merget i hånden → Done" fandtes.
-- **GitHub Actions havde et udfald fra ca. kl. 17:24** ("Incident with Webhooks and Actions"). Ingen Actions kørte resten af aftenen.
-- Åbne PR'er, der venter på valideringen (Actions): **#35** (Drop-in erstatter tagget No sign-up) og **#37** (Refine kan rette en quiz, der findes i appen).
+- **GitHub Actions havde et udfald fra ca. kl. 17:24 til 20:13** ("Incident with Webhooks and Actions").
+- Åbne PR'er med grøn validering, MERGEABLE (venter på "merge"): **#35** (Drop-in erstatter tagget No sign-up) og **#37** (Refine kan rette en quiz, der findes i appen).
 - #33 Café Halvvejen har en færdig plan (Ready for approval). #34 er lukket som dublet. Test-issue #36 er lukket.
+- **PR #38 (branch `aflevering-skelet`) er sat på pause af Simon og ikke merget:**
+  - `aflevering/arkitektur.md`: 3 Mermaid-diagrammer (overblik med trin 1–10, de 9 tilstande, hvor admin har kontrollen).
+  - `aflevering/rapport-skelet.md`: rapportens 6 afsnit med sidetal, spørgsmål og fakta i punktform, inkl. evalueringstabellen med tal fra issuerne.
+  - `aflevering/prompt-regler.md`: de 22 regler i Refine-prompten med dato og begrundelse.
+  - Claude skriver ikke rapporten eller prompten "i Simons ordlyd" (individuelt projekt, *"a prompt you have written yourself"*). Forslag: interview-metoden. Claude stiller spørgsmål ét afsnit ad gangen, Simon svarer med egne ord, og svarene sættes ind ordret.
+  - Metrics-scriptet er droppet: tabellen ligger i skelettet.
+- Simon tilføjede de tre valgfag, kommentarreglen og `ml/` (commits "ML", 21:39–22:05).
 
-**Start næste gang:**
-1. **Tjek, at GitHub Actions virker igen** (githubstatus.com).
-   - Spejl de kort, der ikke flyttede under udfaldet: `gh workflow run factory-board.yml -f issue=21` og `-f issue=33`.
-   - Rækkefølge: **PR #35 → #33 → PR #37** (punkt 3 og 4). Merge aldrig PR #35, mens #33 står i Building: så er #33's branch lavet ud fra den gamle `tags.json`, og planen matcher ikke.
-2. **Sæt plan-modellen tilbage** (efter kl. 09, når kvoten er nulstillet). Refine kører i n8n med `gemini-3.5-flash-lite` i "Gemini (plan)", mens repoet har `gemini-3.5-flash`. Lite blev valgt 2026-12-02 aften, fordi `gemini-3-flash-preview` og `gemini-3.5-flash` havde brugt dagens kvote (Simon: "skift over til en anden model").
-   - Importér `Rf3nQzPl4nWrk001.json` → `publish:workflow --id=Rf3nQzPl4nWrk001`.
-   - Tjek i n8n under Executions, at Samtale har kørt inden for det seneste minut. `list:workflow --active=true` er ikke nok, for den viser kun databasen. Kører Samtale ikke: `docker compose -f factory/docker-compose.yml restart n8n`.
-3. **Opgave 5: #33 Café Halvvejen.**
-   - Merge PR #35 (grøn validering) → kør "Neo4j – synk quizzer".
-   - Planen er klar (Ready for approval): name "Café Halvvejen", gratis, drop-in, 18:00–22:00, prize "Punch Card", tags Free, Prize, Drop-in. Admin har rettet tags og navn, og `prize` fra dansk "klippekort" til engelsk.
-   - Træk #33 til Approved → automatisk merge → Done → kør "Neo4j – synk quizzer".
-4. **Rettelses-opgave (Simon, 2026-12-02):** "Golles Quiz" (id `golles-quiz-cucaracha`) skal hedde "Cucaracha Bar – Golle's Quiz".
-   - Merge PR #37 (grøn validering) → importér Refine med lite (se punkt 2) → `publish:workflow`.
-   - Simon opretter kortet: "Ret navnet på Golles Quiz til Cucaracha Bar – Golle's Quiz". Forventet: "✏️ Rettelse" med kun `name` i Nu → Efter, samme id → træk til Approved → automatisk merge.
-   - Det er en anden slags opgave end "ny quiz", og det er godt til evalueringen.
+**Start næste gang: tre faser i Simons rækkefølge.**
+
+**Fase 1: gør fabrikken færdig**
+1. **Opgave 5 og 6** (GitHub Actions virker igen):
+   1. "merge" PR #35 → kør "Neo4j – synk quizzer".
+   2. Tjek boardet: #21 i Done og #33 i Ready for approval. Ellers: `gh workflow run factory-board.yml -f issue=21` / `-f issue=33`.
+   3. **Opgave 5:** træk #33 til Approved → automatisk merge → Done → kør "Neo4j – synk quizzer". Planen: name "Café Halvvejen", gratis, drop-in, 18:00–22:00, prize "Punch Card", tags Free, Prize, Drop-in.
+   4. "merge" PR #37 → importér Refine → `publish:workflow --id=Rf3nQzPl4nWrk001` → `docker compose -f factory/docker-compose.yml restart n8n` → tjek under Executions, at Samtale har kørt inden for det seneste minut. `list:workflow --active=true` er ikke nok, for den viser kun databasen.
+   5. **Opgave 6 (rettelse):** Simon opretter kortet "Ret navnet på Golles Quiz til Cucaracha Bar – Golle's Quiz". Forventet: "✏️ Rettelse" med kun `name` i Nu → Efter og samme id (`golles-quiz-cucaracha`) → træk til Approved → automatisk merge. Det er en anden slags opgave end "ny quiz", og det er godt til evalueringen.
+   6. Merge aldrig PR #35, mens #33 står i Building: så er #33's branch lavet ud fra den gamle `tags.json`, og planen matcher ikke.
+2. **Sæt plan-modellen tilbage** (efter kl. 09, når kvoten er nulstillet). Refine kører i n8n med `gemini-3.5-flash-lite` i "Gemini (plan)", mens repoet har `gemini-3.5-flash` (Simon 2026-12-02: "skift over til en anden model"). Importen i punkt 1.4 tager repoets version med flash; før kl. 09 laves en version med lite.
+3. **"Check the agent's work", sidste del:** det rigtige resultat (validering + sammenligning med planen) skal stå på selve PR'en, ikke kun på issuet.
+4. **Safe agent: Simon beslutter**, om den bygges eller begrundes i rapporten. Den kan laves i Actions: agenten kører i sin egen container på et lukket Docker-netværk og kan kun nå modellen. Runneren har tokenet og laver commit, push og PR. Kræves til Advanced.
+5. **F11:** "Neo4j – synk quizzer" automatisk efter merge (i dag i hånden).
+6. Valgfrit, Simon vælger fra "Åbne spørgsmål": Ollama som reserve, spørgsmålsreglen i kode, "linket kunne ikke hentes", to kort om samme quiz, `Book online`/`Online sign-up`.
+7. **AI-afleveringen** (PR #38, genoptages, når fabrikken er færdig):
+   1. Gennemgå diagram 1 i `aflevering/arkitektur.md` med Simon.
+   2. Interview om rapporten, afsnit for afsnit.
+   3. Simon omskriver `refine-prompt.md` ud fra `aflevering/prompt-regler.md`, og Claude kører testopgaverne igen.
+   4. Forbered den 10 min præsentation og den generelle viden fra kurset (mundtlig i alle kursets emner).
+
+**Fase 2: færdiggør mobil-appen** (Simon koder selv, Claude guider i små visuelle skridt)
+- Tomme skærme (`PlaceholderScreen` i dag): Calendar, Map og Logbook (`index`, `new`, `[entryId]`). `LoginForm.js` er tom (login kun på Logbook).
+- Detaljesiden viser kun navn og sted. Mangler `deal`, `prize`, `endTime` og `signUpType`, med designets to varianter: SMS sign-up og book online.
+- Skærmen "All – tag explanation".
+- Layout på QuizCard og detaljesiden som `design/Pub Quiz CPH – app screens.html` (skærme: All, All – tag explanation, Map, Logbook login/logged in, Logbook entry + photos, Quiz detail SMS/book online).
+- Firebase: login, logbog (med fotos) og ratings. F10 = synk quizzer til Firestore. Logbog og ratings bliver senere ML's rigtige data.
+- Eksamen: 10 min præsentation, slides med lidt tekst og ingen kommentarer i koden.
+- **Åbent:** agenten må ændre app-kode, når `uiChange` ikke er "no". Det støder sammen med "Simon skriver selv al app-kode". Beslut det, før en UI-opgave går gennem fabrikken.
+
+**Fase 3: Machine Learning:** se "Næste skridt" i afsnittet "Machine Learning-eksamen".
+
+**Frister:** AI-rapporten skal afleveres mid-december, og ML afleveres i Wiseflow (fristen annonceres). ML-mundtlig er 5.–8. januar, før AI-mundtlig 11.–14. januar. Datoen for Mobile er ukendt. Tjek rækkefølgen mod fristerne, når de er annonceret.
+
+**Fælles (uanset fase):**
 5. **Simon** (hvis det ikke er gjort):
    - Fjern valgmuligheden `Questions for you` i Factory-feltet (Settings → Planning → Issue fields → Factory).
    - Slet workflowet "Intake" og credentialen "Intake-nøgle" i n8n **før** næste `export-workflows.ps1`.
@@ -49,7 +78,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
    - Kør "Neo4j – synk quizzer" én gang.
    - Vil du køre fabrikken dér: kør `unpublish:workflow --id=SamtaleWorkflow1` på stationæren. Kør derefter på den bærbare `publish:workflow` for Refine **først** og så for Samtale.
 
-7. **ML-eksamen (separat fag):** decision tree-delen ligger i `ml/` (ikke pushet endnu). Se afsnittet "Machine Learning-eksamen" længere nede for beslutninger, resultater og næste skridt.
+7. **ML-eksamen (separat fag):** `ml/` er pushet (2026-12-02). Se afsnittet "Machine Learning-eksamen" længere nede for beslutninger, resultater og næste skridt.
 
 **Åbne spørgsmål og idéer:**
 - **Ollama som reserve for Gemini** (Simon spurgte 2026-12-02; ikke besluttet):
@@ -227,7 +256,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 - **Basic A ✅. Basic B ✅:** én opgave ad gangen via Samtale, 30 min, spørgsmål → Waiting for you → svar → Approved. Labels = projektets 9 tilstande.
 - **Advanced:**
   - "Check the agent's work" er delvist opfyldt: runneren validerer og sammenligner med planen, sætter Stuck ved rød validering og Flagged ved ændringer i `.github/` eller `scripts/`. Der findes ingen app-tests, så de køres ikke.
-  - "Safe agent" ❌: passer ikke med arkitekturen, fordi agenten kører i GitHub Actions med sit eget token. Skal begrundes i rapporten.
+  - "Safe agent" ❌ (ikke lavet): **kan** laves i Actions (se Fase 1, punkt 4). Rettet 2026-12-02: den tidligere vurdering "passer ikke med arkitekturen" var forkert.
   - Neo4j/RAG er en extension, og den tæller først, når de to krav ovenfor er lavet.
 - **Aflevering:**
   - arbejdende fabrik
@@ -239,6 +268,10 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 
   Afleveringsdato "mid-December" (annonceres). Mundtlig eksamen 11.–14. januar.
 - **Eksamensformat (AI-agenter):** mundtlig eksamen i alle kursets emner. 10 min præsentation af projektet, 10–15 min spørgsmål og 5 min karakter og feedback. Højst 30 min.
+- **Til vejledning og rapport:**
+  - Projektet kræver *"a prompt you have written yourself"*. Ordlyden i `refine-prompt.md` er Claudes, mens reglerne er Simons. Spørg underviseren, eller gennemskriv prompten. Hjælp: `aflevering/prompt-regler.md` (PR #38).
+  - Runneren er `runner.yml` + claude-code-action og ikke "a small program you build yourself". Begrund valget.
+  - Beskriv, hvordan Claude Code er brugt til at bygge fabrikken.
 
 ## Mobile Development-eksamen (pubquiz-appen)
 
@@ -254,10 +287,6 @@ Appen laves i React Native (Expo). Simon skriver selv al app-kode.
 - Hver studerende giver en præference for rækkefølge, LNN eller ej osv.
 
 **Jons ønsker:** ingen kommentarer i koden, og slides med kun lidt tekst (gerne overskrifter).
-- **Til vejledning og rapport:**
-  - Projektet kræver *"a prompt you have written yourself"*. Ordlyden i `refine-prompt.md` er Claudes, mens reglerne er Simons. Spørg underviseren, eller gennemskriv prompten.
-  - Runneren er `runner.yml` + claude-code-action og ikke "a small program you build yourself". Begrund valget.
-  - Beskriv, hvordan Claude Code er brugt til at bygge fabrikken.
 
 ## Machine Learning-eksamen: decision tree (startet 2026-12-02)
 
@@ -270,7 +299,7 @@ ML er et separat valgfag med egen eksamen (mundtlig 5.–8. januar 2027). Det by
 
 **Beslutninger (Simon, 2026-12-02):**
 - Metode: **decision tree + XGBoost** (lektion 9). Står ikke under "Mulige metoder". **Underviserens godkendelse er ikke afklaret:** Simon undersøger (2026-12-02), om metoden og det selvlavede datasæt er i orden.
-- Opbygningen følger lærerens Colab `XGBoost_Bank.ipynb` (lektion 9): load CSV → `dropna` → features + `get_dummies` → `train_test_split` → `DecisionTreeClassifier(max_depth=4, min_samples_split=10)` → `classification_report` + feature importance → `XGBClassifier` → confusion matrix → forudsigelse for en ny række.
+- Opbygningen følger lærerens Colab `XGBoost_Bank.ipynb` (lektion 9, https://colab.research.google.com/drive/1s77DdJXTtB6QYrbtj6F3A0CzOMIuYQCJ): load CSV → `dropna` → features + `get_dummies` → `train_test_split` → `DecisionTreeClassifier(max_depth=4, min_samples_split=10)` → `classification_report` + feature importance → `XGBClassifier` → confusion matrix → forudsigelse for en ny række.
 - **Clean code, ingen kommentarer i koden.** Underviseren vil ikke have kodekommentarer i det afleverede. Navne på funktioner og variabler skal forklare koden. Forklaringer hører til i notebookens markdown-celler.
 - Koden er skrevet af Claude på Simons ønske. Simon skal kunne forklare hver del til eksamen.
 - Python, ikke JavaScript: det er det, kurset og Colab bruger.
@@ -299,11 +328,28 @@ ML er et separat valgfag med egen eksamen (mundtlig 5.–8. januar 2027). Det by
 - Modellen har lært typerne uden at se `user_type`: den siger oftest ja til `budget` og næsten aldrig til `competitive`, ligesom de rigtige tal.
 - *Always no* har høj accuracy uden at anbefale noget, derfor vurderes modellerne også på precision, recall og F1 for ja.
 
+**Mundtlig (Simon, 2026-12-02):** først spørgsmål til projektet (decision tree), derefter generel viden fra hele faget.
+
+**Generel viden: kursets 12 emner** ("mangler" = Simons markering, 2026-12-02):
+1. DNN-grundbegreber: neuroner, lag, vægte, bias, forward propagation og aktiveringsfunktioner som ReLU (DNN-simulatoren, Jons DNN-guide, L1).
+2. Backpropagation og træning: gradienter, learning rate, momentum, loss og nye vægte (slides med AND/XOR).
+3. Hands-on DNN: logiske porte (AND, OR, XOR, NAND) i simulatoren og DNN i Python på CSV-data i Colab (L2). **Mangler.**
+4. CNN-arkitektur: Conv2D, MaxPool2D, Flatten, ImageDataGenerator (L4).
+5. Billedklassifikation med CNN: bogstaver og grøntsager med prætrænede modeller i Colab.
+6. YOLO: træn YOLOv9/YOLOv11 på et eget datasæt i Colab.
+7. Word embeddings: hvordan de virker og trænes, og deres rolle i LLM'er. Fabrikken bruger dem: Ollama `nomic-embed-text` + Neo4j (F2/F4).
+8. Self-attention, transformers og nanoGPT. **nanoGPT-øvelserne mangler.**
+9. Decision trees og XGBoost (L9) = projektet. Godt til eksamen: Jons Optuna-celle tuner på testdata (early stopping og valg af parametre). Det er samme slags fejl som leakage-lærdommen ovenfor.
+10. K-means og Self-Organizing Maps med visualiseringer (L10). **Mangler.**
+11. ONNX: eksportér en Keras-model i Colab og kør den med ONNX Runtime i Python eller Spring Boot (L9). **Mangler.**
+12. RAG med notebooken fra L11, evt. LM Studio og AnythingLLM. Fabrikkens Refine er RAG.
+
 **Næste skridt:**
-1. Commit og push `ml/` (Simon), og kør notebooken i Colab (Fil → Upload notesbog).
+1. ✅ `ml/` er pushet (Simon, 2026-12-02). Kør notebooken i Colab (Fil → Upload notesbog).
 2. **Spørg underviseren, om simuleret data er i orden** (krav 2 siger "find et datasæt, fx fra Kaggle"). Notebookens afsnit 2 begrunder valget.
 3. Skærmbilleder med forklaringer til Wiseflow: det tegnede træ, dybde-tabellen, confusion matrices, sammenligningstabellen og anbefalingerne.
 4. Valgfrit: øg `NUMBER_OF_USERS` og se, om XGBoost så overhaler træet. Kør notebooken igen bagefter, fordi tallene ovenfor ændrer sig.
+   - **Før `simulate_data.py` køres igen:** scriptet læser `app/data/quizzes.json` direkte. PR #35 fjerner tagget `No sign-up` (fjern det fra `casual`), og #33 giver 18 quizzer. Data, tal og tabellen ovenfor ændrer sig. CSV'en i repoet ændrer sig ikke af sig selv.
 5. Valgfrit ekstra: publicér modellen (Flask-endpoint, eller ONNX som i emne 11), så appen kan hente anbefalinger.
 6. Senere i appen: når Logbook og ratings ligger i Firebase, kan samme features regnes ud fra rigtige data i stedet for simulerede.
 
