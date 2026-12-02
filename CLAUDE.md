@@ -14,21 +14,24 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 - **Opgave 3 og 4 er kørt med automatisk merge**: #27 → PR #29 og #31 → PR #32. Se "Opgaver til evalueringen" under F12. Neo4j: 17 Quiz, 13 Tag, 47 HAS_TAG.
 - #21 er sat til Done. Den blev merget, før reglen "merget i hånden → Done" fandtes.
 - **GitHub Actions havde et udfald fra ca. kl. 17:24** ("Incident with Webhooks and Actions"). Ingen Actions kørte resten af aftenen.
+- Åbne PR'er, der venter på valideringen (Actions): **#35** (Drop-in erstatter tagget No sign-up) og **#37** (Refine kan rette en quiz, der findes i appen).
+- #33 Café Halvvejen har en færdig plan (Ready for approval). #34 er lukket som dublet. Test-issue #36 er lukket.
 
 **Start næste gang:**
 1. **Tjek, at GitHub Actions virker igen** (githubstatus.com).
-   - PR #35 (Drop-in erstatter No sign-up): vent på grøn validering → merge → kør "Neo4j – synk quizzer". Merge **før** #33 prøves igen, ellers er #33's branch lavet ud fra den gamle `tags.json`, og planen matcher ikke.
    - Spejl de kort, der ikke flyttede under udfaldet: `gh workflow run factory-board.yml -f issue=21` og `-f issue=33`.
+   - Rækkefølge: **PR #35 → #33 → PR #37** (punkt 3 og 4). Merge aldrig PR #35, mens #33 står i Building: så er #33's branch lavet ud fra den gamle `tags.json`, og planen matcher ikke.
 2. **Sæt plan-modellen tilbage** (efter kl. 09, når kvoten er nulstillet). Refine kører i n8n med `gemini-3.5-flash-lite` i "Gemini (plan)", mens repoet har `gemini-3.5-flash`. Lite blev valgt 2026-12-02 aften, fordi `gemini-3-flash-preview` og `gemini-3.5-flash` havde brugt dagens kvote (Simon: "skift over til en anden model").
    - Importér `Rf3nQzPl4nWrk001.json` → `publish:workflow --id=Rf3nQzPl4nWrk001`.
    - Tjek i n8n under Executions, at Samtale har kørt inden for det seneste minut. `list:workflow --active=true` er ikke nok, for den viser kun databasen. Kører Samtale ikke: `docker compose -f factory/docker-compose.yml restart n8n`.
-3. **Opgave 5: #33 Café Halvvejen** står i Stuck, fordi Gemini svarede 429 (kvoten var brugt).
-   - Skriv "prøv igen" på #33. Admins rettelse ("Fjern tagget No sign-up, drop-in er nok, navnet skal være Café Halvvejen") står allerede på issuet.
-   - Forventet: en plan uden `No sign-up` og med navnet "Café Halvvejen" → træk til Approved → Done.
-   - **Luk #34**, som er en dublet af #33, hvis Simon ikke har gjort det.
+3. **Opgave 5: #33 Café Halvvejen.**
+   - Merge PR #35 (grøn validering) → kør "Neo4j – synk quizzer".
+   - Planen er klar (Ready for approval): name "Café Halvvejen", gratis, drop-in, 18:00–22:00, prize "Punch Card", tags Free, Prize, Drop-in. Admin har rettet tags og navn, og `prize` fra dansk "klippekort" til engelsk.
+   - Træk #33 til Approved → automatisk merge → Done → kør "Neo4j – synk quizzer".
 4. **Rettelses-opgave (Simon, 2026-12-02):** "Golles Quiz" (id `golles-quiz-cucaracha`) skal hedde "Cucaracha Bar – Golle's Quiz".
-   - Fabrikken kan ikke rette en eksisterende quiz endnu. Refine ser kun id, name, venue, days og tags på lignende quizzer og ville lave en dublet.
-   - Byg først, at Refine får alle felter på den quiz, der rettes. `check-pr-matches-plan.js` klarer allerede en ændring af en eksisterende quiz.
+   - Merge PR #37 (grøn validering) → importér Refine med lite (se punkt 2) → `publish:workflow`.
+   - Simon opretter kortet: "Ret navnet på Golles Quiz til Cucaracha Bar – Golle's Quiz". Forventet: "✏️ Rettelse" med kun `name` i Nu → Efter, samme id → træk til Approved → automatisk merge.
+   - Det er en anden slags opgave end "ny quiz", og det er godt til evalueringen.
 5. **Simon** (hvis det ikke er gjort):
    - Fjern valgmuligheden `Questions for you` i Factory-feltet (Settings → Planning → Issue fields → Factory).
    - Slet workflowet "Intake" og credentialen "Intake-nøgle" i n8n **før** næste `export-workflows.ps1`.
@@ -156,6 +159,13 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
     - Refine må foreslå højst 2 nye tags i `newTags`, hver med navn og engelsk beskrivelse. De vises som "🆕 Nye tags", før du godkender, og builderen tilføjer kun dem.
     - `signUpType` har nu `facebook`.
     - Listen over tilmeldingstyper står 3 steder: Refines skemaer, prompten og valideringen.
+  - **Rettelser (PR #37, 2026-12-02):** Refine kan rette en quiz, der findes i appen.
+    - "Hent quizzer" henter `quizzes.json` fra main.
+    - "Markér mulige dubletter" er nu en Code-node: mulig dublet = vektorlighed ≥ 0,96 **eller** nævnt ved navn (små bogstaver, uden accenter). En kort rettelse mangler dag og tags, så vektorsøgningen finder den ikke altid. Mulige dubletter får hele den nuværende quiz med som `currentData`.
+    - Prompten: ved en rettelse ændres id'et aldrig (quizzens "CPR-nummer"; URL'en `/quiz/<id>` afhænger af det). Start fra `currentData`, og ændr kun det, admin retter.
+    - Kommentaren viser "✏️ Rettelse" som en Nu → Efter-tabel. Agenten erstatter quizzen, når id'et findes. `check-pr-matches-plan.js` klarede allerede rettelser.
+    - Testet: 18/18 enhedstests og live på test-issue #36 (lite, 11 s, kun `name` ændret).
+    - **Refine fra CLI:** `n8n execute` starter fra "Når Samtale kalder" uden issue-nummer. Til test: importér en version, hvor den trigger er `disabled`, og "Testissue (manuel)" har issue-nummeret. Importér den rigtige version bagefter, og kør `publish:workflow`.
   - **priceNote (PR #23):** kun `per person` / `per team`, ellers `null`. Holdstørrelse og antal hold skrives ingen steder.
   - **Fund (til evalueringen):**
     - Googles 503 + genforsøg (noden 2× × LangChain op til 6×) brugte op mod 14 af dagens 20 kald på ét forsøg (381 s). `gemini-3.5-flash` tæller på kvoten for `gemini-3.6-flash`.
@@ -174,6 +184,10 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
     - Gemini var langsom: én plan tog 9 min, de næste 25–34 s.
     - Refine fandt selv adresse, sluttid og præmie på linkene (bedre end de håndskrevne originaler), men skrev "Golles Quiz" som navn (sidens navn i stedet for barens).
     - Originalerne havde fejl: tagget `Prize` uden `prize` (Rabalder, Halvvejen). Fabrikkens regler laver ikke den fejl.
+    - Simon oprettede to kort for samme quiz (#33 og #34). Fabrikken opdager det ikke.
+    - Refine satte både `Drop-in` og `No sign-up`, fordi prompten krævede dem sammen. Simon: de betyder det samme → PR #35.
+    - Lite som plan-model skrev `prize` på dansk ("klippekort"), selvom prompten kræver engelsk. Admin fangede det i planen, før der blev bygget.
+    - Simon lukkede #34 på boardet, men lukningen kom ikke igennem under GitHubs udfald.
   - **Testet live 2026-12-02:**
     - nyt kort → Refining (3 s efter Samtales runde)
     - Stuck → kommentar → ny plan
@@ -192,7 +206,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
     - #21 → PR #24 Nordvest ølbar: 2× Stuck (503 og ødelagt JSON fra lite), 1 spørgsmål, 2 rettelser, merget i hånden.
     - #27 → PR #29 Cucaracha Bar ("Golles Quiz"): Samtale i stå 12 min, Refine 9 min, spørgsmål om dag og tid pga. link-fejlen. Fra træk til merge 2 min 20 s. 12/17 felter som originalen.
     - #31 → PR #32 Rabalder Bar: 4 min 26 s fra kort til Done, ingen spørgsmål, admin rørte kortet 2 gange. 10/17 felter som originalen (de fleste forskelle er forbedringer).
-    - #33 Café Halvvejen: plan på 5 min, admin rettede tags og navn, Stuck på Gemini 429. Ikke færdig.
+    - #33 Café Halvvejen: plan på 5 min. Admin rettede tags og navn → Stuck på Gemini 429 → skift til lite → ny plan på 33 s → admin rettede `prize` til engelsk → plan på 8 s. Venter på GitHub Actions.
   - Claude har ikke `read:project`-scope (gh-refresh gik ikke igennem) og kan derfor ikke se boardet. Bed om et skærmbillede.
 - **Credential-problemet er udskudt** (Simon, 2026-12-01): på den bærbare skal Neo4j-credential vælges igen i noderne efter import, fordi credential-id'erne er forskellige på de to maskiner. Forslag til senere: flyt credentials krypteret med `n8n export:credentials --all` / `import:credentials` (virker, fordi `N8N_ENCRYPTION_KEY` er ens), uden for Git ligesom `.env`. Simon har endnu ikke fået forklaret, hvad `N8N_ENCRYPTION_KEY` bruges til — tag det op samtidig.
 - **Til sidst (Simons ønske):** layout på QuizCard og detaljesiden skal matche `design/Pub Quiz CPH – app screens.html`. Detaljesiden mangler også `deal`, `prize`, `endTime`, `signUpType`.
