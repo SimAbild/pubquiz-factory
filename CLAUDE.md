@@ -19,7 +19,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 1. **Tjek, at GitHub Actions virker igen** (githubstatus.com).
    - PR #35 (Drop-in erstatter No sign-up): vent på grøn validering → merge → kør "Neo4j – synk quizzer". Merge **før** #33 prøves igen, ellers er #33's branch lavet ud fra den gamle `tags.json`, og planen matcher ikke.
    - Spejl de kort, der ikke flyttede under udfaldet: `gh workflow run factory-board.yml -f issue=21` og `-f issue=33`.
-2. **Sæt plan-modellen tilbage** (efter kl. 09, når kvoten er nulstillet). Refine kører i n8n med `gemini-3-flash-preview`, mens repoet har `gemini-3.5-flash`.
+2. **Sæt plan-modellen tilbage** (efter kl. 09, når kvoten er nulstillet). Refine kører i n8n med `gemini-3.5-flash-lite` i "Gemini (plan)", mens repoet har `gemini-3.5-flash`. Lite blev valgt 2026-12-02 aften, fordi `gemini-3-flash-preview` og `gemini-3.5-flash` havde brugt dagens kvote (Simon: "skift over til en anden model").
    - Importér `Rf3nQzPl4nWrk001.json` → `publish:workflow --id=Rf3nQzPl4nWrk001`.
    - Tjek i n8n under Executions, at Samtale har kørt inden for det seneste minut. `list:workflow --active=true` er ikke nok, for den viser kun databasen. Kører Samtale ikke: `docker compose -f factory/docker-compose.yml restart n8n`.
 3. **Opgave 5: #33 Café Halvvejen** står i Stuck, fordi Gemini svarede 429 (kvoten var brugt).
