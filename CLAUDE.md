@@ -4,6 +4,10 @@ Simon arbejder på projektet fra både bærbar og stationær. Denne fil er den f
 
 Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-guidelines.md
 
+**Projektet dækker tre valgfag med én pubquiz-app:** Mobile Development (appen), AI-agenter og automatisering (fabrikken) og Machine Learning (decision tree i `ml/`). Kravene til de tre eksamener står i hvert sit afsnit nedenfor.
+
+**Ingen kommentarer i koden, i hele projektet** (underviserne i Mobile Development og ML vil ikke have dem). Alt skal være clean code, så kommentarer ikke er nødvendige: beskrivende navne, små funktioner med ét ansvar og ingen magiske værdier. Gælder også coding-agenten (`factory/agent/regler.md`).
+
 ## Overlevering (seneste session, 2026-12-02 aften, stationær)
 
 **Gjort 2026-12-02 eftermiddag og aften (stationær):**
@@ -234,6 +238,22 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
   - rapport på højst 5 sider
 
   Afleveringsdato "mid-December" (annonceres). Mundtlig eksamen 11.–14. januar.
+- **Eksamensformat (AI-agenter):** mundtlig eksamen i alle kursets emner. 10 min præsentation af projektet, 10–15 min spørgsmål og 5 min karakter og feedback. Højst 30 min.
+
+## Mobile Development-eksamen (pubquiz-appen)
+
+Appen laves i React Native (Expo). Simon skriver selv al app-kode.
+
+**Eksamensformat:** 10 min præsentation uden forstyrrelse, 12 min samtale, 5 min votering og 3 min til ind og ud. Intern censor.
+
+**Vedtaget for eksamen:**
+- En LNN-opgave kan løses (valgfrit). LNN er en øvelseshjemmeside med live React-kode.
+- Hyggesnak.
+- Liste med spørgsmål.
+- Bring en ven.
+- Hver studerende giver en præference for rækkefølge, LNN eller ej osv.
+
+**Jons ønsker:** ingen kommentarer i koden, og slides med kun lidt tekst (gerne overskrifter).
 - **Til vejledning og rapport:**
   - Projektet kræver *"a prompt you have written yourself"*. Ordlyden i `refine-prompt.md` er Claudes, mens reglerne er Simons. Spørg underviseren, eller gennemskriv prompten.
   - Runneren er `runner.yml` + claude-code-action og ikke "a small program you build yourself". Begrund valget.
@@ -243,10 +263,13 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 
 ML er et separat valgfag med egen eksamen (mundtlig 5.–8. januar 2027). Det bygger på samme app, men lever i `ml/` og rører hverken appen eller fabrikken.
 
-**Eksamenskrav (fra underviseren):** 1) beskriv problemet, 2) find et datasæt, 3) forbered data, 4) træn en model, 5) evaluer kvaliteten. Ekstra: publicer modellen på en webserver. Aflevering i Wiseflow med skærmbilleder og forklaringer af de vigtigste dele, gerne med GitHub-link. Frist annonceres.
+**Eksamenskrav (fra underviseren):** 1) beskriv kort det problem, du vil løse, 2) find et datasæt (fx fra kaggle.com), 3) forbered data, 4) træn en model, 5) evaluer modellens kvalitet.
+- Ekstra: publicer modellen på en webserver. Projektet kan også vises i Colab eller en anden Python-editor.
+- Mulige metoder: superviseret læring (dybt neuralt netværk, CNN, GPT-finjustering og inferens) og unsupervised læring. Andre metoder kræver godkendelse af underviseren (Jone, jone@ek.dk).
+- Aflevering i Wiseflow med skærmbilleder og forklaringer af de mest interessante dele, gerne med GitHub-link. Frist annonceres.
 
 **Beslutninger (Simon, 2026-12-02):**
-- Metode: **decision tree + XGBoost** (emne 9, lektion 9). Står ikke under "Mulige metoder", men er **godkendt af underviseren**.
+- Metode: **decision tree + XGBoost** (lektion 9). Står ikke under "Mulige metoder". **Underviserens godkendelse er ikke afklaret:** Simon undersøger (2026-12-02), om metoden og det selvlavede datasæt er i orden.
 - Opbygningen følger lærerens Colab `XGBoost_Bank.ipynb` (lektion 9): load CSV → `dropna` → features + `get_dummies` → `train_test_split` → `DecisionTreeClassifier(max_depth=4, min_samples_split=10)` → `classification_report` + feature importance → `XGBClassifier` → confusion matrix → forudsigelse for en ny række.
 - **Clean code, ingen kommentarer i koden.** Underviseren vil ikke have kodekommentarer i det afleverede. Navne på funktioner og variabler skal forklare koden. Forklaringer hører til i notebookens markdown-celler.
 - Koden er skrevet af Claude på Simons ønske. Simon skal kunne forklare hver del til eksamen.
@@ -286,7 +309,7 @@ ML er et separat valgfag med egen eksamen (mundtlig 5.–8. januar 2027). Det by
 
 ## Sådan hjælper du Simon
 
-- Han er datamatikerstuderende (3. semester) og skal kunne forklare alt til eksamen. **Han skriver selv al app-kode.**
+- Han er datamatikerstuderende (5. semester) og skal kunne forklare alt til eksamen. **Han skriver selv al app-kode.**
 - **Fabrikken (n8n, Neo4j, scripts) bygger Claude** (Simons ønske, 2026-12-01) — det vigtige er, at det virker, og at Simon forstår det. Byg det, test det, og forklar bagefter kort og visuelt, hvad hver del gør.
 - Byggetrin laves i små skridt, hvor hvert skridt kan ses (på telefonen / i n8n / i Neo4j Browser): ren FØR-blok → ren EFTER-blok → kort nummereret "Det skal du gøre"-liste → hvad han skal se. Når han har set mønstret, får han selv en lille opgave med "input → output"-eksempler (virkede for `formatTime` og `getQuizById`). `____`-udfyldning og lange tabeller forvirrede ham.
 - Guide-afsnit: tabeller "Ændring / Hvorfor (til eksamen)", markering ⚙️ Opsætning vs 🔨 Du bygger selv.

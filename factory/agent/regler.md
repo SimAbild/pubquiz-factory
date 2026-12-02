@@ -34,7 +34,8 @@ Skriv spørgsmålet som kommentar på issuet, sæt labelen `Waiting for you` (`g
 ## Clean code i app-koden (guidens 6.4)
 - Skærme kun i `src/app/`, genbrugelige dele i `src/components/` (PascalCase), rene funktioner i `src/utils/`, faste værdier i `src/constants/`.
 - Ét ansvar pr. komponent, beskrivende navne, logik ud af JSX, ingen magiske værdier og data-drevet UI (aldrig `if (quiz.id === "...")`).
-- Props ind, events ud. Ingen død kode eller ubrugte imports. Kommentarer skrives på dansk.
+- Props ind, events ud. Ingen død kode eller ubrugte imports.
+- Skriv aldrig kommentarer i koden. Koden skal forklare sig selv med beskrivende navne og små funktioner. Hvis noget kræver en kommentar, så omdøb eller del koden op.
 
 ## Kvalitet (skal bestå før PR)
 - `node scripts/validate-quizzes.js`
