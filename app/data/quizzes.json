@@ -283,5 +283,24 @@
     "signUpUrl": null,
     "quizUrl": null,
     "tags": ["FB DM sign-up"]
+  },
+  {
+    "id": "golles-quiz-cucaracha",
+    "name": "Golles Quiz",
+    "venue": "Cucaracha Bar",
+    "address": "Gothersgade 41, 1123 København K",
+    "latitude": null,
+    "longitude": null,
+    "days": ["Wednesday"],
+    "startTime": "19:00",
+    "endTime": "21:30",
+    "priceDkk": 50,
+    "priceNote": "per person",
+    "deal": "Free Grøn Tuborg from 19:00 to 20:00",
+    "prize": "Prizes for the top 3 teams",
+    "signUpType": "sms",
+    "signUpUrl": null,
+    "quizUrl": "https://cucaracha.dk/copenhagen/quiz",
+    "tags": ["Deal", "Prize", "SMS sign-up", "First come first served"]
   }
 ]
