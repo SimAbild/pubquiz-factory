@@ -4,32 +4,36 @@ Simon arbejder på projektet fra både bærbar og stationær. Denne fil er den f
 
 Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-guidelines.md
 
-## Overlevering (seneste session, 2026-12-02 eftermiddag, stationær)
+## Overlevering (seneste session, 2026-12-02 aften, stationær)
 
-**Gjort 2026-12-02 (stationær, alt merget på main):**
-- F6 færdig med Farfars-testen (PR #17). Se F6 under Status.
-- **F12 færdig: boardet er admins eneste indgang** (PR #20, #22, #23 og #25). Se F12 under Status. Admin-siden (F8) og webhook-Intake er fjernet.
-- **Opgave nr. 2 er kørt gennem fabrikken på boardet:** Nordvest ølbar, #21 → PR #24, merget som `14af372`. Neo4j er synket: 18 Quiz, 13 Tag, 48 HAS_TAG.
-  - Vejen: nyt kort → Stuck (Googles 503) → "prøv igen" → lite skrev ødelagt JSON → Stuck → skift til gemini-3-flash-preview → spørgsmål → svar → plan → 2 rettelser (Facebook og tag-navn) → træk til Approved → PR efter 1 min 20 s → Simon testede i Expo → merge.
-  - Godt materiale til evalueringen (se "Fund" under F12).
-- Eksamenskriterierne er gennemgået (se "Eksamenskriterier").
+**Gjort 2026-12-02 eftermiddag og aften (stationær):**
+- F12 færdig (PR #20, #22, #23, #25): boardet er admins eneste indgang, 9 kolonner og automatisk merge, når PR'en er præcis planen. Se F12 under Status.
+- PR #26: Cucaracha Bar, Rabalder Bar og Café Halvvejen blev fjernet for at blive tilføjet igen gennem fabrikken. Originalerne er facitliste: `git show 7641077:app/data/quizzes.json`.
+- PR #28: "Find link" tog kommaet efter linket med (fundet på #27).
+- PR #30: en rettelse efter planen vinder over godkendelsen (fundet på #27).
+- **Opgave 3 og 4 er kørt med automatisk merge**: #27 → PR #29 og #31 → PR #32. Se "Opgaver til evalueringen" under F12. Neo4j: 17 Quiz, 13 Tag, 47 HAS_TAG.
+- #21 er sat til Done. Den blev merget, før reglen "merget i hånden → Done" fandtes.
+- **GitHub Actions havde et udfald fra ca. kl. 17:24** ("Incident with Webhooks and Actions"). Ingen Actions kørte resten af aftenen.
 
 **Start næste gang:**
-1. **Sæt plan-modellen tilbage.** Ændringen er kun lavet i n8n: Refine kører i dag med `gemini-3-flash-preview` i "Gemini (plan)", mens repoet har `gemini-3.5-flash`.
-   - Gør det efter kl. 09, når kvoten er nulstillet.
-   - Importér `Rf3nQzPl4nWrk001.json` (eller kør `scripts\import-workflows.ps1`).
-   - Kør derefter **`publish:workflow --id=Rf3nQzPl4nWrk001`**, fordi import afpublicerer workflowet.
-   - Tjek, at Samtale stadig er aktiv: `list:workflow --active=true`.
-2. **Simon** (hvis det ikke er gjort):
-   - Fjern valgmuligheden `Questions for you` i Factory-feltet (Settings → Planning → Issue fields → Factory). Labelen er allerede slettet.
-   - Slet workflowet "Intake" og credentialen "Intake-nøgle" i n8n. Gør det **før** næste `export-workflows.ps1`, ellers kommer `Intake0Workflow1.json` tilbage i repoet.
+1. **Tjek, at GitHub Actions virker igen** (githubstatus.com).
+   - PR #35 (Drop-in erstatter No sign-up): vent på grøn validering → merge → kør "Neo4j – synk quizzer". Merge **før** #33 prøves igen, ellers er #33's branch lavet ud fra den gamle `tags.json`, og planen matcher ikke.
+   - Spejl de kort, der ikke flyttede under udfaldet: `gh workflow run factory-board.yml -f issue=21` og `-f issue=33`.
+2. **Sæt plan-modellen tilbage** (efter kl. 09, når kvoten er nulstillet). Refine kører i n8n med `gemini-3-flash-preview`, mens repoet har `gemini-3.5-flash`.
+   - Importér `Rf3nQzPl4nWrk001.json` → `publish:workflow --id=Rf3nQzPl4nWrk001`.
+   - Tjek i n8n under Executions, at Samtale har kørt inden for det seneste minut. `list:workflow --active=true` er ikke nok, for den viser kun databasen. Kører Samtale ikke: `docker compose -f factory/docker-compose.yml restart n8n`.
+3. **Opgave 5: #33 Café Halvvejen** står i Stuck, fordi Gemini svarede 429 (kvoten var brugt).
+   - Skriv "prøv igen" på #33. Admins rettelse ("Fjern tagget No sign-up, drop-in er nok, navnet skal være Café Halvvejen") står allerede på issuet.
+   - Forventet: en plan uden `No sign-up` og med navnet "Café Halvvejen" → træk til Approved → Done.
+   - **Luk #34**, som er en dublet af #33, hvis Simon ikke har gjort det.
+4. **Rettelses-opgave (Simon, 2026-12-02):** "Golles Quiz" (id `golles-quiz-cucaracha`) skal hedde "Cucaracha Bar – Golle's Quiz".
+   - Fabrikken kan ikke rette en eksisterende quiz endnu. Refine ser kun id, name, venue, days og tags på lignende quizzer og ville lave en dublet.
+   - Byg først, at Refine får alle felter på den quiz, der rettes. `check-pr-matches-plan.js` klarer allerede en ændring af en eksisterende quiz.
+5. **Simon** (hvis det ikke er gjort):
+   - Fjern valgmuligheden `Questions for you` i Factory-feltet (Settings → Planning → Issue fields → Factory).
+   - Slet workflowet "Intake" og credentialen "Intake-nøgle" i n8n **før** næste `export-workflows.ps1`.
    - Fjern `INTAKE_KEY` fra `factory/.env`.
-3. **Første rigtige test af automatisk merge** (PR #25): opret næste quiz som kort i Ideas, svar og godkend. Forventet: kortet ender i Done, uden at du rører mere.
-   - Endnu ikke testet live: afvigelses-vejen (Your QA → træk til Done = merge) og "forkert træk hopper tilbage".
-4. **Kør flere opgaver.** Afleveringen kræver mindst 5, og vi har 2 (#3/PR #17 og #21/PR #24).
-   - Varier opgaverne: dublet, quiz med link, rettelse af en eksisterende quiz og en UI-opgave.
-   - Notér for hver opgave: tid, spørgsmål og Stuck. Det skal bruges i evalueringen.
-5. **Bærbar?**
+6. **Bærbar?**
    - `git pull` → `npm ci` i `app/` → `setup.ps1` → `scripts\import-workflows.ps1`. Det importerer nu også Samtale, og Intake er væk.
    - Vælg credentials i noderne:
      - "Neo4j – synk quizzer": Neo4j
@@ -44,6 +48,11 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
   - Stationæren har RTX 4070 (12 GB) og 64 GB RAM.
   - GPU i Docker kræver en compose-fil, der kun bruges på stationæren.
   - Ollama skal måles med F4's testopgaver. Det er en lille model-sammenligning, selvom Simon 2026-12-01 sagde "ingen sammenligning nu".
+  - Blev aktuel igen 2026-12-02 aften: kvoten for `gemini-3-flash-preview` løb tør (429) på #33.
+- Refine spørger om andet end dag og tid (2. gang: pris og tilmelding på #34). Prompten alene holder det ikke. Det kan håndhæves i kode: hvert spørgsmål får et felt (`days`, `startTime` eller `modsigelse`), og andre spørgsmål fjernes.
+- Overlappende tags: `Book online` og `Online sign-up`. Rabalder fik `Online sign-up`, originalen havde `Book online`. Simon beslutter, om de skal slås sammen, ligesom `No sign-up` blev det (PR #35).
+- To kort om samme quiz (#33 og #34) opdages ikke, fordi RAG kun søger i merget data. Bliver begge bygget, fejler valideringen på den anden (samme `id`).
+- Når linket ikke kan hentes, ser hverken admin eller Gemini det (sidens tekst er bare tom). Forslag: skriv "linket kunne ikke hentes" i Refines kommentar.
 - "Kun hver 2. tirsdag i måneden" (Nordvest) kan appen ikke vise. Kandidat til en UI-opgave. Holdstørrelse ("maks 6 pr. hold") har heller intet felt.
 - Test-issue #19 (Stuck) og #1 (uden label) kan lukkes eller slettes. Spørg Simon.
 - Valgfrit, eget commit: `npx expo install --check` foreslår `expo ~58.1.0` og `expo-router ~58.0.33`. Kør aldrig `npm audit fix --force`.
@@ -158,6 +167,13 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
     - n8n kræver, at et sub-workflow er published, før det workflow, der kalder det, kan publiceres.
     - n8n's GitHub-token manglede Actions: write (403 ved første start af runneren).
     - Kort #19 faldt af boardet (efter feltet var ryddet i en test). Løsning: tilføj det igen med "+ Add item".
+    - **Samtale gik i stå efter `import:workflow` + `publish:workflow`** (#27 ventede 12 min): databasen sagde "aktiv", men den kørende n8n startede ikke timeren igen. Løsning: genstart n8n efter import af et workflow med tidsplan, og tjek, at det kører (se Lokal opsætning).
+    - "Find link" tog kommaet med i "…/quiz, det koster" → 404 → tom sidetekst → Refine spurgte om dag og tid, der stod på siden (PR #28).
+    - Admin skrev en rettelse og trak til Approved med det samme. Kommentaren kom aldrig ud (der blev ikke trykket "Comment"), men selv hvis den var kommet ud, ville Samtale have bygget den gamle plan. PR #30 lader rettelsen vinde.
+    - En Refine-kørsel startede 2 s før den rettede Refine var publiceret og brugte den gamle version. Den blev stoppet med en genstart af n8n (status "crashed"), og labelen blev sat tilbage til Waiting for you.
+    - Gemini var langsom: én plan tog 9 min, de næste 25–34 s.
+    - Refine fandt selv adresse, sluttid og præmie på linkene (bedre end de håndskrevne originaler), men skrev "Golles Quiz" som navn (sidens navn i stedet for barens).
+    - Originalerne havde fejl: tagget `Prize` uden `prize` (Rabalder, Halvvejen). Fabrikkens regler laver ikke den fejl.
   - **Testet live 2026-12-02:**
     - nyt kort → Refining (3 s efter Samtales runde)
     - Stuck → kommentar → ny plan
@@ -167,7 +183,16 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
     - Waiting for you → svar → Approved → Building → Stuck (#19)
     - 1-minuts-grænse → køen frigives
 
-    Ikke testet live endnu: automatisk merge, Your QA → Done og forkert træk.
+    - **automatisk merge** (#29 og #32): præcis planen + grøn validering → merget, Done, issuet lukket, branchen bevaret
+    - Refines spørgsmål → Waiting for you → svar → ny plan (#27)
+
+    Ikke testet live endnu: Your QA → træk til Done, forkert træk hopper tilbage og "rettelse vinder over godkendelsen" (kun enhedstestet, 17/17).
+  - **Opgaver til evalueringen** (tid fra kort til Done, spørgsmål, Stuck, felter ens med originalen):
+    - #3 → PR #17 Farfars Bodega (F6): plan på 1½ min, merget i hånden.
+    - #21 → PR #24 Nordvest ølbar: 2× Stuck (503 og ødelagt JSON fra lite), 1 spørgsmål, 2 rettelser, merget i hånden.
+    - #27 → PR #29 Cucaracha Bar ("Golles Quiz"): Samtale i stå 12 min, Refine 9 min, spørgsmål om dag og tid pga. link-fejlen. Fra træk til merge 2 min 20 s. 12/17 felter som originalen.
+    - #31 → PR #32 Rabalder Bar: 4 min 26 s fra kort til Done, ingen spørgsmål, admin rørte kortet 2 gange. 10/17 felter som originalen (de fleste forskelle er forbedringer).
+    - #33 Café Halvvejen: plan på 5 min, admin rettede tags og navn, Stuck på Gemini 429. Ikke færdig.
   - Claude har ikke `read:project`-scope (gh-refresh gik ikke igennem) og kan derfor ikke se boardet. Bed om et skærmbillede.
 - **Credential-problemet er udskudt** (Simon, 2026-12-01): på den bærbare skal Neo4j-credential vælges igen i noderne efter import, fordi credential-id'erne er forskellige på de to maskiner. Forslag til senere: flyt credentials krypteret med `n8n export:credentials --all` / `import:credentials` (virker, fordi `N8N_ENCRYPTION_KEY` er ens), uden for Git ligesom `.env`. Simon har endnu ikke fået forklaret, hvad `N8N_ENCRYPTION_KEY` bruges til — tag det op samtidig.
 - **Til sidst (Simons ønske):** layout på QuizCard og detaljesiden skal matche `design/Pub Quiz CPH – app screens.html`. Detaljesiden mangler også `deal`, `prize`, `endTime`, `signUpType`.
@@ -175,7 +200,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 **Beslutninger (Simon, 2026-11-30) — afviger fra guiden:**
 - Kortet viser **alle tags**, ikke "maks 3 + +N". Begrundelse: der kommer ikke mange tags pr. quiz.
 - Kortet viser kun **starttid** (kun én quiz har sluttid).
-- Data: `priceDkk` = pris for at **deltage** (0 = gratis). Pris for et tilbud (fri bar osv.) står i `deal`-teksten, fx "Free beer 1 hour: 70 kr". "No sign-up" betyder altid også "Drop-in". Basement mandag starter faktisk 00:00. Kapiche er fjernet med vilje.
+- Data: `priceDkk` = pris for at **deltage** (0 = gratis). Pris for et tilbud (fri bar osv.) står i `deal`-teksten, fx "Free beer 1 hour: 70 kr". ~~"No sign-up" betyder altid også "Drop-in".~~ Ændret 2026-12-02 (Simon, PR #35): tagget `No sign-up` er fjernet, og `Drop-in` dækker også "ingen tilmelding". Basement mandag starter faktisk 00:00. Kapiche er fjernet med vilje.
 
 ## Eksamenskriterier (factory-project.html v2, gennemgået 2026-12-02)
 
@@ -189,7 +214,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
   - arkitekturdiagram
   - spec-template
   - AI-prompten
-  - **mindst 5 opgaver med issues og PR'er** (2 nu)
+  - **mindst 5 opgaver med issues og PR'er** (4 nu: PR #17, #24, #29, #32; #33 mangler)
   - rapport på højst 5 sider
 
   Afleveringsdato "mid-December" (annonceres). Mundtlig eksamen 11.–14. januar.
@@ -210,7 +235,7 @@ Simons generelle regler (gælder altid, også DTO-reglerne): @docs/claude/simon-
 ## Lokal opsætning (ens på alle maskiner)
 
 - Ny maskine: installer Docker Desktop, Node.js LTS, Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials i n8n inde fra hver node ("Create new credential", så noden kobles): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163) → `npm ci` i `app/` → `npx expo start`.
-- Før maskineskift: `scripts\export-workflows.ps1` → commit → push → `unpublish:workflow --id=SamtaleWorkflow1` (Samtale er det eneste workflow, der poller). Efter: `git pull` → `scripts\import-workflows.ps1` → vælg credentials i noderne igen (udskudt credential-problem) → `publish:workflow --id=Rf3nQzPl4nWrk001` (Refine) → `publish:workflow --id=SamtaleWorkflow1`. Kør derefter `list:workflow --active=true`: Samtale og Refine (Intake er væk).
+- Før maskineskift: `scripts\export-workflows.ps1` → commit → push → `unpublish:workflow --id=SamtaleWorkflow1` (Samtale er det eneste workflow, der poller). Efter: `git pull` → `scripts\import-workflows.ps1` → vælg credentials i noderne igen (udskudt credential-problem) → `publish:workflow --id=Rf3nQzPl4nWrk001` (Refine) → `publish:workflow --id=SamtaleWorkflow1` → **`docker compose -f factory/docker-compose.yml restart n8n`** (ellers starter Samtales timer ikke altid igen) → tjek efter 1–2 min, at Samtale har kørt (Executions i n8n). Kør derefter `list:workflow --active=true`: Samtale og Refine (Intake er væk).
 - Porte (kun 127.0.0.1): **n8n 15678**, **Neo4j 17474 (HTTP) / 17687 (Bolt)**. Kan overskrives i `.env`. Guiden nævner 5678/7474 — brug portene her. Neo4j Browser logger ind med Connection URL `localhost:17687` (foreslås selv via `NEO4J_server_bolt_advertised__address` i compose).
 - Compose-projektnavn `pubquiz-factory`; volumes hedder `factory_*` (bevarer den bærbares data). Image-versioner er låst i `factory/docker-compose.yml`.
 - Inde i Docker taler n8n med `http://ollama:11434` og `http://neo4j:7474` (ikke localhost). Ollama-model: `nomic-embed-text`.
