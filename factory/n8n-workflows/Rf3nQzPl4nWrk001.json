@@ -115,7 +115,7 @@
             {
               "id": "b0000000-0000-4000-8000-000000000009",
               "name": "link",
-              "value": "={{ ($json.adminMessage.match(/https?:\\/\\/\\S+/) || [\"\"])[0] }}",
+              "value": "={{ (($json.adminMessage.match(/https?:\\/\\/[^\\s<>\"]+/) || [\"\"])[0]).replace(/[.,;:!?)]+$/, \"\") }}",
               "type": "string"
             }
           ]
@@ -130,7 +130,9 @@
       "position": [
         1980,
         0
-      ]
+      ],
+      "notes": "Tegnsætning efter linket (fx \"…/quiz, det koster\") tages ikke med.",
+      "notesInFlow": true
     },
     {
       "parameters": {
