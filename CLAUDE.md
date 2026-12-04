@@ -100,7 +100,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er synket (17 Quiz, 46 HAS_TAG). #33 står i Ready for approval. PR #39 (Firestore-regler) er merget. Åbne PR'er: #37 (grøn) og #38 (på pause).
+Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er synket (17 Quiz, 46 HAS_TAG). #33 står i Ready for approval. PR #39 (Firestore-regler) er merget. Åbne PR'er: #37 (grøn), #38 (på pause) og #40 (login, Fase 2).
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
