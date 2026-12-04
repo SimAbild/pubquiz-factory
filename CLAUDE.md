@@ -68,13 +68,15 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 ### Mobile Development: appen
 
 - React Native (Expo SDK 58). Ingen kommentarer, clean code. Hvem der skriver koden: se "Hvem laver hvad".
-- Status: alle skærme fra designet er bygget på `mobile-fase-2` (ikke pushet). Det, der mangler, står i Fase 2.
+- Status: alle skærme fra designet er bygget og ryddet op med clean code-skills (PR #41). Det, der mangler, står i Fase 2.
 - **Opbygningen i `app/src/`** (Simon godkendte den, 2026-12-04). Flowet går altid nedad: skærm → skærmens dele → hooks → services.
   - `app/` = skærmene (filnavnet er URL'en). `components/shared/` = dele, flere skærme bruger. `components/<skærm>/` = dele, kun den skærm bruger (`quizzes`, `calendar`, `map`, `quizDetail`, `reviews`, `logbook`, `logQuiz`, `entry`).
-  - `hooks/` = live data (`useSignedInUser`, `useRatings`, `useLogEntries`, `useEntryPhotos`, `useSuggestion`). `services/` = **det eneste lag, der importerer Firebase**, billedvælgeren og kort-apps. `utils/` = rene regler uden React. `constants/` = farver, tal og tekster.
+  - `hooks/` = live data og formularer (`useSignedInUser`, `useRatings`, `useLogEntries`, `useEntryPhotos`, `useSuggestion`, `useLogQuizForm`, `useLoginForm`). En formulars tilstand og gem-logik ligger altid i en hook, og komponenten tegner kun felterne. `services/` = **det eneste lag, der importerer Firebase**, billedvælgeren og kort-apps. `utils/` = rene regler uden React. `constants/` = farver, tal og tekster.
+  - Store filer deles op (fx `components/logbook/suggestion/`, én fil pr. tilstand af Suggest-arket). Små hjælpere, som kun én fil bruger, bliver i den fil. Stier mellem skærme står i `utils/routes.js`.
   - Navne: `use…` = hook, `handle…` = kører ved tryk, `on…` = prop, der modtager en funktion, `is…`/`has…` = sand/falsk, `…Field` = label + felt, `…Sheet` = ark nedefra, `listenTo…` = Firestore-lytter.
 - **Beslutninger, der afviger fra guiden eller designet** (så der ikke bygges forkert):
   - Kortet viser alle tags og kun starttid.
+  - **Log a quiz** (Simon, 2026-12-04): når en quiz er valgt, vælges datoen med knapper for de seneste 8 gange, quizzen har kørt (`RECENT_QUIZ_DATES_SHOWN`), og den nyeste er valgt fra start. "Name your own" beholder datovælgeren. Log a quiz ligger i rod-stakken (`app/log-quiz.js`), ikke i Logbook-fanen.
   - Map har ‹ › i toppen til at skifte dag. Pins findes kun for quizzer med `latitude`/`longitude` i `quizzes.json`.
   - **Book-knappen** (Simon, 2026-12-04) åbner `quizUrl`, dvs. quizsektionen på stedets egen hjemmeside, hvor brugeren selv trykker "Tilmeld". Den sender aldrig direkte til et bookingsystem (`signUpUrl` bruges ikke i appen). Knappen vises kun, når `quizUrl` findes.
   - "Sign up by SMS" kan ikke ringe op, fordi telefonnummeret ikke står i dataene. Detaljesiden viser beskrivelsen af tilmeldingen.
@@ -110,7 +112,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-04. PR #40 (login) er merget. Hele appen er bygget på den lokale branch `mobile-fase-2` (8 commits, ikke pushet, ingen PR endnu). #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
+Seneste session: 2026-12-04. PR #40 (login) er merget. Hele appen er bygget på `mobile-fase-2` og ligger i PR #41 (grøn, venter på "merge"). #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
@@ -134,7 +136,7 @@ Seneste session: 2026-12-04. PR #40 (login) er merget. Hele appen er bygget på 
 1. **Storage til fotos ✅:** bucketen `pubquiz-factory.firebasestorage.app` findes, og `app/storage.rules` er deployet. Deploy igen ved ændringer: `npx -y firebase-tools@15.32.1 deploy --only storage` i `app/`.
 2. **Test på telefonen:** `npx expo start` i `app/` (kør `npm ci` først, der er nye pakker). Gå alle skærme igennem mod designet. Rettelser laves på `mobile-fase-2`.
 3. **Gennemgang med Simon:** flowdiagrammet (skærm → dele → hooks → services), én skærm ad gangen, så han kan forklare koden til eksamen.
-4. **PR** fra `mobile-fase-2` på Simons ord ("push").
+4. **PR #41** merges på Simons ord ("merge"), når den er grøn.
 5. **Koordinater mangler** for Farfars Bodega, Dialekt beer bar, Grisen, Nostress og The Fluffy Duck. Skriv adressen i `quizzes.json` → `node scripts/geocode-quizzes.js` fra repo-roden → tjek de fundne steder i outputtet.
 - **Firebase** (projektet `pubquiz-factory`, Blaze):
   - **Datamodellen:** `users/{uid}/entries/{entryId}` (privat: quizId, quizName, date, placement, teamName, rating, review) og `ratings/{entryId}` (alle kan læse: quizId, userId, teamName, date, rating, review). Samme id, gemt med `writeBatch`. "Name your own" (`quizId: null`) gemmes kun i logbogen. Alle felter er altid med (`null`, når de er tomme). Rating er et heltal 1–5. Fotos: `users/{uid}/entries/{entryId}/photos/{tid}.jpg` i Storage.
