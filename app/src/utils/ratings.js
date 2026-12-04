@@ -5,6 +5,10 @@ export function calculateAverage(numbers) {
     return numbers.reduce((sum, number) => sum + number, 0) / numbers.length;
 }
 
+export function isWrittenBy(rating, userId) {
+    return rating.userId === userId;
+}
+
 export function summarizeRatings(ratings) {
     return {average: calculateAverage(ratings.map((rating) => rating.rating)), count: ratings.length};
 }

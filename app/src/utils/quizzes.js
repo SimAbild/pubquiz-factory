@@ -1,5 +1,7 @@
-import {LATE_NIGHT_CUTOFF_HOUR, SIGN_UP_DESCRIPTIONS} from '../constants/quizzes';
+import {LATE_NIGHT_CUTOFF_HOUR, SIGN_UP_DESCRIPTIONS, SIGN_UP_TAG_NAMES} from '../constants/quizzes';
+import {TAG_NAMES} from '../constants/tags';
 import {getRecentDatesOnDays} from './days';
+import {getTagColors} from './tags';
 
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
@@ -53,6 +55,14 @@ export function getLatestQuizDate(quiz) {
 
 export function describeSignUp(quiz) {
     return SIGN_UP_DESCRIPTIONS[quiz.signUpType] ?? SIGN_UP_DESCRIPTIONS.unknown;
+}
+
+export function getPriceColors(quiz) {
+    return quiz.priceDkk === 0 ? getTagColors(TAG_NAMES.free) : undefined;
+}
+
+export function getSignUpColors(quiz) {
+    return getTagColors(SIGN_UP_TAG_NAMES[quiz.signUpType]);
 }
 
 function filterQuizzesByDay(quizzes, day) {

@@ -7,6 +7,8 @@ export const TAG_COLORS = {
     neutral: {text: '#4A443B', background: '#EEE9E0'},
 };
 
+export const TAG_NAMES = {free: 'Free', deal: 'Deal', prize: 'Prize'};
+
 export const TAG_COLORS_BY_NAME = {
     'Free': TAG_COLORS.green,
     'Prize': TAG_COLORS.yellow,

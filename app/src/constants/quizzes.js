@@ -14,3 +14,14 @@ export const SIGN_UP_DESCRIPTIONS = {
     'none': 'No sign-up needed',
     'unknown': 'Ask the venue how to sign up',
 };
+
+export const SIGN_UP_TAG_NAMES = {
+    'online': 'Online sign-up',
+    'door': 'Sign up at door',
+    'drop-in': 'Drop-in',
+    'email': 'Email sign-up',
+    'sms': 'SMS sign-up',
+    'instagram': 'Instagram DM sign-up',
+    'facebook': 'FB DM sign-up',
+    'tickets': 'Tickets',
+};

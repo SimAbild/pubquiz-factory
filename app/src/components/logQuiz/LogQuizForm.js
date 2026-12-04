@@ -10,6 +10,7 @@ import {
 import useLogQuizForm from '../../hooks/useLogQuizForm';
 import Button from '../shared/Button';
 import FieldLabel from '../shared/FieldLabel';
+import PhotoGrid from '../shared/PhotoGrid';
 import ScreenTitle from '../shared/ScreenTitle';
 import TextField from '../shared/TextField';
 import DateField from './DateField';
@@ -83,6 +84,7 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
                 multiline
                 inputStyle={styles.reviewInput}
             />
+            <PhotoGrid photoUrls={form.photoUris} isUploading={form.isSaving} onAddPhoto={form.addPhotos} />
             {form.error && <Text style={styles.error}>{form.error}</Text>}
             <Button title={form.isSaving ? 'Saving…' : 'Save to logbook'} onPress={form.save} isDisabled={form.isSaving} />
         </ScrollView>

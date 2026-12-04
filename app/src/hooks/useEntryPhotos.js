@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {listEntryPhotoUrls, pickPhotoFromLibrary, uploadEntryPhoto} from '../services/photos';
+import {listEntryPhotoUrls, pickPhotosFromLibrary, uploadEntryPhotos} from '../services/photos';
 
 export default function useEntryPhotos(userId, entryId) {
     const [photoUrls, setPhotoUrls] = useState([]);
@@ -22,23 +22,23 @@ export default function useEntryPhotos(userId, entryId) {
         };
     }, [userId, entryId]);
 
-    async function addPhoto() {
-        const imageUri = await pickPhotoFromLibrary();
-        if (!imageUri) {
+    async function addPhotos() {
+        const imageUris = await pickPhotosFromLibrary();
+        if (imageUris.length === 0) {
             return;
         }
         setError(null);
         setIsUploading(true);
         try {
-            const photoUrl = await uploadEntryPhoto(userId, entryId, imageUri);
-            setPhotoUrls((currentUrls) => [...currentUrls, photoUrl]);
+            const newPhotoUrls = await uploadEntryPhotos(userId, entryId, imageUris);
+            setPhotoUrls((currentUrls) => [...currentUrls, ...newPhotoUrls]);
         } catch (uploadError) {
-            console.warn('Could not upload photo', uploadError);
-            setError('Could not upload the photo. Try again.');
+            console.warn('Could not upload photos', uploadError);
+            setError('Could not upload the photos. Try again.');
         } finally {
             setIsUploading(false);
         }
     }
 
-    return {photoUrls, isUploading, error, addPhoto};
+    return {photoUrls, isUploading, error, addPhotos};
 }

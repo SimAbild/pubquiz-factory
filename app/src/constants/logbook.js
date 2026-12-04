@@ -21,6 +21,18 @@ export const AUTH_ERROR_MESSAGES = {
     createAccount: 'Could not create account. Check the email and make sure the password has at least 6 characters',
 };
 
+export const DELETE_LOG_CONFIRMATION = {
+    title: 'Delete this log?',
+    message: 'The log, its rating, review and photos are deleted. This cannot be undone.',
+};
+
+export const DELETE_REVIEW_CONFIRMATION = {
+    title: 'Delete your review?',
+    message: 'Your review belongs to a log in your logbook. The whole log, its rating and photos are deleted. This cannot be undone.',
+};
+
+export const DELETE_ERROR_MESSAGE = 'Could not delete. Try again.';
+
 export const LOGGABLE_FIELDS = ['Quiz name or "Name your own"', 'Date', 'Placement', 'Team name', 'Rating 1–5'];
 
 export const SUGGESTION_STATUS = {
