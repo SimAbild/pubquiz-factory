@@ -16,3 +16,11 @@ export function formatTime(startTime){
     }
     return startTime
 }
+
+export function formatQuizLabel(quiz){
+    return quiz.name + " · " + quiz.days.join(", ")
+}
+
+export function formatDate(date){
+    return date.toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"})
+}
