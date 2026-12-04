@@ -18,7 +18,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - Kommandoer (`npx expo install …`) og klik i konsoller gives direkte. Kodeblokke har ingen pile, markeringer eller linjenumre. TODO-hints i opgaveblokken er den eneste undtagelse. `____`-udfyldning og lange tabeller forvirrer. Giv præcise linjehints ved typiske fejl (forkert placeret `}` i JSX-props, `=` i stedet for `=>`, glemt placeholder-tekst).
 - **Hvem laver hvad (Simon, 2026-12-02):**
   - Simon skriver al app-funktionalitet. Claude guider og laver styling.
-  - **Undtagelse (Simon, 2026-12-04):** Claude skrev resten af Fase 2 (styling og funktionalitet, branchen `mobile-fase-2`) og gennemgår den med Simon, så han kan forklare hver fil. Nye app-opgaver følger kodemetoden igen, medmindre Simon siger andet.
+  - **Undtagelse (Simon, 2026-12-04):** Claude skrev resten af Fase 2 (styling og funktionalitet, branchen `mobile-fase-2`) og gennemgår den med Simon, så han kan forklare hver fil. Finpudsningen (PR #43: fotos, farvede bokse, swipe-sletning) skrev Claude også efter Simons valg. Nye app-opgaver følger kodemetoden igen, medmindre Simon siger andet.
   - Claude bygger fabrikken (n8n, scripts, Actions), tester den og forklarer bagefter kort og visuelt, hvad hver del gør.
   - **AI-rapporten: Claude hjælper med at skrive den.** Udgangspunkt: `aflevering/rapport-skelet.md` (PR #38).
   - **AI-prompten:** ordlyden i `factory/prompts/refine-prompt.md` er Claudes, og projektet kræver *"a prompt you have written yourself"*, så Simon omskriver den. Hjælp: `aflevering/prompt-regler.md` (PR #38).
@@ -70,7 +70,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 - React Native (Expo SDK 58). Ingen kommentarer, clean code. Hvem der skriver koden: se "Hvem laver hvad".
 - Status: alle skærme fra designet er bygget og ryddet op med clean code-skills (PR #41). Det, der mangler, står i Fase 2.
 - **Opbygningen i `app/src/`** (Simon godkendte den, 2026-12-04). Flowet går altid nedad: skærm → skærmens dele → hooks → services.
-  - `app/` = skærmene (filnavnet er URL'en). `components/shared/` = dele, flere skærme bruger. `components/<skærm>/` = dele, kun den skærm bruger (`quizzes`, `calendar`, `map`, `quizDetail`, `reviews`, `logbook`, `logQuiz`, `entry`).
+  - `app/` = skærmene (filnavnet er URL'en). `components/shared/` = dele, flere skærme bruger. `components/<skærm>/` = dele, kun den skærm bruger (`quizzes`, `calendar`, `map`, `quizDetail`, `reviews`, `logbook`, `logQuiz`). En fælles del med egne underdele har en undermappe, fx `shared/PhotoGrid.js` + `shared/photoGrid/` (`PhotoThumbnail`, `PhotoViewer`).
   - `hooks/` = live data og formularer (`useSignedInUser`, `useRatings`, `useLogEntries`, `useEntryPhotos`, `useSuggestion`, `useLogQuizForm`, `useLoginForm`). En formulars tilstand og gem-logik ligger altid i en hook, og komponenten tegner kun felterne. `services/` = **det eneste lag, der importerer Firebase**, billedvælgeren og kort-apps. `utils/` = rene regler uden React. `constants/` = farver, tal og tekster.
   - Store filer deles op (fx `components/logbook/suggestion/`, én fil pr. tilstand af Suggest-arket). Små hjælpere, som kun én fil bruger, bliver i den fil. Stier mellem skærme står i `utils/routes.js`.
   - Navne: `use…` = hook, `handle…` = kører ved tryk, `on…` = prop, der modtager en funktion, `is…`/`has…` = sand/falsk, `…Field` = label + felt, `…Sheet` = ark nedefra, `listenTo…` = Firestore-lytter.
@@ -82,10 +82,13 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - "Sign up by SMS" kan ikke ringe op, fordi telefonnummeret ikke står i dataene. Detaljesiden viser beskrivelsen af tilmeldingen.
   - Suggest bruger en midlertidig regel (tag-match ud fra brugerens ratings) i `utils/suggestion.js`. Byttepunktet til ML-modellen er `services/suggestions.js` (`fetchSuggestion` er allerede async).
   - Besøgskortene i Logbook viser ikke antal fotos (det ville kræve et Storage-opslag pr. besøg).
+  - **Fotos** (Simon, 2026-12-04): "Add photos" giver valget kamera eller bibliotek, både i Log a quiz og på en gemt log. I Log a quiz vises fotoene som forhåndsvisning med et rundt kryds, der fjerner dem. De uploades til loggens mappe, før loggen gemmes (id'et oprettes først). Tryk på et foto viser det i fuld skærm.
+  - **Swipe til venstre** på en log eller sit eget review viser "Yes, delete"-boksen. Begge sletter **hele loggen**: log, rating, review og fotos (Simon).
+  - Boksene på quizdetaljesiden har samme farve som deres tag (Price grøn ved gratis, Deal, Prizes, Sign-up efter tilmeldingstypen).
   - `priceDkk` er prisen for at deltage (0 = gratis). Pris for et tilbud står i `deal`-teksten. `deal` og `prize` er de præcise detaljer fra stedets egen side (hvad man får, hvor længe og for hvor meget), fordi detaljesiden viser dem, som de står. Quizdataene passer med stedernes sider (PR #42).
   - Tagget `Drop-in` dækker også "ingen tilmelding" (tagget `No sign-up` er fjernet, PR #35).
   - Kapiche er fjernet med vilje. Basement mandag starter faktisk 00:00.
-- "Element type is invalid" skyldes tomme `_layout`-filer eller en komponent importeret fra den forkerte pakke (fx `Pressable` fra `'react'`). Indhold bag headeren på iOS 26 (Liquid Glass): `headerTransparent: false` på hver `Stack` (står i `STACK_SCREEN_OPTIONS` i `constants/navigation.js`). Design: `design/Pub Quiz CPH – app screens.html`.
+- "Element type is invalid" skyldes tomme `_layout`-filer eller en komponent importeret fra den forkerte pakke (fx `Pressable` fra `'react'`). Billeder skal have bredde og højde i pixels (se `getPhotoSize` i `PhotoGrid`). Med procentbredde og `aspectRatio` vises de ikke på iPhone. Indhold bag headeren på iOS 26 (Liquid Glass): `headerTransparent: false` på hver `Stack` (står i `STACK_SCREEN_OPTIONS` i `constants/navigation.js`). Design: `design/Pub Quiz CPH – app screens.html`.
 
 ### Machine Learning: decision tree
 
@@ -112,7 +115,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-04. PR #41 (hele appen) og PR #42 (Quiz page-knap, quizdata efter stedernes sider og adresser) er merget. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
+Seneste session: 2026-12-04. PR #41 (hele appen), PR #42 (Quiz page-knap, quizdata efter stedernes sider og adresser) og PR #43 (fotos, farvede bokse, swipe-sletning) er merget. Næste i Fase 2: gennemgangen med Simon. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
@@ -134,7 +137,7 @@ Seneste session: 2026-12-04. PR #41 (hele appen) og PR #42 (Quiz page-knap, quiz
 
 **Fase 2: gør appen færdig** (koden er skrevet, se "Hvem laver hvad")
 1. **Storage til fotos ✅:** bucketen `pubquiz-factory.firebasestorage.app` findes, og `app/storage.rules` er deployet. Deploy igen ved ændringer: `npx -y firebase-tools@15.32.1 deploy --only storage` i `app/`.
-2. **Test på telefonen:** `npx expo start` i `app/` (kør `npm ci` først, der er nye pakker). Gå alle skærme igennem mod designet. Rettelser laves på en ny branch fra main.
+2. **Test på telefonen:** `npx expo start` i `app/` (kør `npm ci` og `npx expo start -c` første gang efter PR #43: nye pakker gesture-handler, reanimated, worklets og expo-image). Gå alle skærme igennem mod designet. Rettelser laves på en ny branch fra main.
 3. **Gennemgang med Simon:** flowdiagrammet (skærm → dele → hooks → services), én skærm ad gangen, så han kan forklare koden til eksamen.
 - **Firebase** (projektet `pubquiz-factory`, Blaze):
   - **Datamodellen:** `users/{uid}/entries/{entryId}` (privat: quizId, quizName, date, placement, teamName, rating, review) og `ratings/{entryId}` (alle kan læse: quizId, userId, teamName, date, rating, review). Samme id, gemt med `writeBatch`. "Name your own" (`quizId: null`) gemmes kun i logbogen. Alle felter er altid med (`null`, når de er tomme). Rating er et heltal 1–5. Fotos: `users/{uid}/entries/{entryId}/photos/{tid}.jpg` i Storage.
