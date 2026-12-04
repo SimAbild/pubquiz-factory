@@ -15,7 +15,7 @@
     "prize": null,
     "signUpType": "unknown",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://barkoncernen.dk/basement#:~:text=Every%20Monday%20we%20have%20our%20Restaurant%20Quiz",
     "tags": ["Deal", "First come first served"]
   },
   {
@@ -34,7 +34,7 @@
     "prize": null,
     "signUpType": "instagram",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://barkoncernen.dk/basement#:~:text=Every%20Wednesday%20we%20host%20our%20Quiz%20Night",
     "tags": ["Deal", "Instagram DM sign-up"]
   },
   {
@@ -53,7 +53,7 @@
     "prize": null,
     "signUpType": "unknown",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://dialektbar.dk/events/",
     "tags": ["Free", "League", "Prize"]
   },
   {
@@ -72,7 +72,7 @@
     "prize": null,
     "signUpType": "online",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://dengladegris.dk/copenhagen/quiz",
     "tags": ["Free", "Deal", "Prize", "Online sign-up"]
   },
   {
@@ -110,7 +110,7 @@
     "prize": null,
     "signUpType": "none",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://www.nexthousecopenhagen.com/events/quiz-night",
     "tags": ["Free", "Drop-in"]
   },
   {
@@ -129,7 +129,7 @@
     "prize": null,
     "signUpType": "online",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://www.nostress.bar/#events",
     "tags": ["Free", "Book online", "Drop-in"]
   },
   {
@@ -148,7 +148,7 @@
     "prize": null,
     "signUpType": "online",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://proudmarypub.dk/copenhagen/pubquiz",
     "tags": ["Free", "Prize", "Book online"]
   },
   {
@@ -167,7 +167,7 @@
     "prize": null,
     "signUpType": "unknown",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://raevensbar.dk/aktiviteter/",
     "tags": ["Deal", "Prize"]
   },
   {
@@ -186,7 +186,7 @@
     "prize": null,
     "signUpType": "drop-in",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://soehestenbar.dk/#quiz",
     "tags": ["Free", "Drop-in", "First come first served"]
   },
   {
@@ -205,7 +205,7 @@
     "prize": null,
     "signUpType": "online",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://thefluffyduck.dk/events/musik-quiz",
     "tags": ["Free", "Prize", "Online sign-up"]
   },
   {
@@ -224,7 +224,7 @@
     "prize": null,
     "signUpType": "sms",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://themoose.dk/",
     "tags": ["Deal", "SMS sign-up"]
   },
   {
@@ -243,7 +243,7 @@
     "prize": null,
     "signUpType": "email",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://vestergade17.dk/copenhagen/torsdagsquiz",
     "tags": ["Free", "Deal", "Prize", "Email sign-up"]
   },
   {
@@ -281,7 +281,7 @@
     "prize": null,
     "signUpType": "facebook",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://nordvestoelbar.dk/#:~:text=Quiz%2Daften%20p%C3%A5%20Nordvest%20%C3%98lbar",
     "tags": ["FB DM sign-up"]
   },
   {

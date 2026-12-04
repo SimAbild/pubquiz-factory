@@ -5,7 +5,7 @@ import Button from '../shared/Button';
 export default function QuizActionButtons({quiz, onPressReviews}) {
     return (
         <View style={styles.actions}>
-            {quiz.quizUrl && <Button title="Book" onPress={() => openWebsite(quiz.quizUrl)} />}
+            {quiz.quizUrl && <Button title="Quiz page" onPress={() => openWebsite(quiz.quizUrl)} />}
             <View style={styles.row}>
                 <Button title="Directions" variant="secondary" onPress={() => openDirections(quiz)} style={styles.rowButton} />
                 <Button title="Reviews" variant="secondary" onPress={onPressReviews} style={styles.rowButton} />
