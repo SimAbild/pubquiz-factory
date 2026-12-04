@@ -1,0 +1,127 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function hasExactlyFields(data, fields) {
+      return data.keys().hasAll(fields) && data.keys().hasOnly(fields);
+    }
+
+    function isText(value, maxLength) {
+      return value is string && value.size() >= 1 && value.size() <= maxLength;
+    }
+
+    function isOptionalText(value, maxLength) {
+      return value == null || isText(value, maxLength);
+    }
+
+    function isQuizId(value) {
+      return value is string && value.matches('^[a-z0-9-]{1,100}$');
+    }
+
+    function isPlacement(value) {
+      return value == null || (value is int && value >= 1 && value <= 200);
+    }
+
+    function isRating(value) {
+      return value is int && value >= 1 && value <= 5;
+    }
+
+    function isNotInTheFuture(value) {
+      return value is timestamp && value <= request.time + duration.value(1, 'd');
+    }
+
+    function keepsField(field) {
+      return request.resource.data[field] == resource.data[field];
+    }
+
+    function entryPath(userId, entryId) {
+      return /databases/$(database)/documents/users/$(userId)/entries/$(entryId);
+    }
+
+    function ratingPath(entryId) {
+      return /databases/$(database)/documents/ratings/$(entryId);
+    }
+
+    function isValidEntry(entry) {
+      return hasExactlyFields(entry, ['quizId', 'quizName', 'date', 'placement', 'teamName', 'rating', 'review'])
+        && (entry.quizId == null || isQuizId(entry.quizId))
+        && isText(entry.quizName, 100)
+        && isNotInTheFuture(entry.date)
+        && isPlacement(entry.placement)
+        && isText(entry.teamName, 60)
+        && isRating(entry.rating)
+        && isOptionalText(entry.review, 1000);
+    }
+
+    function isValidRating(rating) {
+      return hasExactlyFields(rating, ['quizId', 'userId', 'teamName', 'date', 'rating', 'review'])
+        && isQuizId(rating.quizId)
+        && rating.userId == request.auth.uid
+        && isText(rating.teamName, 60)
+        && isNotInTheFuture(rating.date)
+        && isRating(rating.rating)
+        && isOptionalText(rating.review, 1000);
+    }
+
+    function ratingMatchesEntry(rating, entry) {
+      return rating.quizId == entry.quizId
+        && rating.teamName == entry.teamName
+        && rating.date == entry.date
+        && rating.rating == entry.rating
+        && rating.review == entry.review;
+    }
+
+    function ratingStaysInSyncWith(entryId, entry) {
+      return !existsAfter(ratingPath(entryId))
+        || ratingMatchesEntry(getAfter(ratingPath(entryId)).data, entry);
+    }
+
+    function hasMatchingEntry(entryId, rating) {
+      return existsAfter(entryPath(request.auth.uid, entryId))
+        && ratingMatchesEntry(rating, getAfter(entryPath(request.auth.uid, entryId)).data);
+    }
+
+    match /users/{userId}/entries/{entryId} {
+      allow read: if isOwner(userId);
+
+      allow create: if isOwner(userId)
+        && isValidEntry(request.resource.data)
+        && ratingStaysInSyncWith(entryId, request.resource.data);
+
+      allow update: if isOwner(userId)
+        && isValidEntry(request.resource.data)
+        && keepsField('quizId')
+        && ratingStaysInSyncWith(entryId, request.resource.data);
+
+      allow delete: if isOwner(userId)
+        && !existsAfter(ratingPath(entryId));
+    }
+
+    match /ratings/{entryId} {
+      allow read: if true;
+
+      allow create: if isSignedIn()
+        && isValidRating(request.resource.data)
+        && hasMatchingEntry(entryId, request.resource.data);
+
+      allow update: if isSignedIn()
+        && resource.data.userId == request.auth.uid
+        && isValidRating(request.resource.data)
+        && keepsField('quizId')
+        && keepsField('userId')
+        && hasMatchingEntry(entryId, request.resource.data);
+
+      allow delete: if isSignedIn()
+        && resource.data.userId == request.auth.uid;
+    }
+  }
+}
