@@ -46,10 +46,6 @@ export function describeSignUp(quiz) {
     return SIGN_UP_DESCRIPTIONS[quiz.signUpType] ?? SIGN_UP_DESCRIPTIONS.unknown;
 }
 
-export function hasOnlineSignUp(quiz) {
-    return quiz.signUpType === 'online' && quiz.signUpUrl !== null;
-}
-
 function sortQuizzesByStartTime(quizzes) {
     return [...quizzes].sort((first, second) => getEveningMinutes(first.startTime) - getEveningMinutes(second.startTime));
 }

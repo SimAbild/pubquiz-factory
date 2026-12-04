@@ -91,7 +91,7 @@
     "prize": "Prizes for the best teams",
     "signUpType": "unknown",
     "signUpUrl": "https://www.leanowskibar.dk/da/quizaften-pa-leanowski",
-    "quizUrl": "https://www.leanowskibar.dk/da",
+    "quizUrl": "https://www.leanowskibar.dk/da/quizaften-pa-leanowski",
     "tags": ["Free", "Prize"]
   },
   {
@@ -262,7 +262,7 @@
     "prize": null,
     "signUpType": "email",
     "signUpUrl": null,
-    "quizUrl": null,
+    "quizUrl": "https://farfarsbodega.dk/copenhagen/quiz",
     "tags": ["Free", "Deal", "Email sign-up"]
   },
   {
