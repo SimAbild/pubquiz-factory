@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {COLORS} from '../../constants/colors';
 import {formatQuizLabel} from '../../utils/format';
-import {fieldStyles} from './fieldStyles';
+import FieldLabel from '../shared/FieldLabel';
 
 export default function QuizField({quizzes, selectedQuiz, isNamingOwnQuiz, onSelectQuiz, onSelectOwnQuiz}) {
     const [isOpen, setIsOpen] = useState(false);
@@ -23,8 +23,8 @@ export default function QuizField({quizzes, selectedQuiz, isNamingOwnQuiz, onSel
     }
 
     return (
-        <View style={fieldStyles.field}>
-            <Text style={fieldStyles.label}>Quiz</Text>
+        <View style={styles.field}>
+            <FieldLabel text="Quiz" />
             <Pressable style={styles.dropdown} onPress={toggleList}>
                 <Text style={hasChoice ? styles.choice : styles.placeholder}>
                     {getDropdownText(selectedQuiz, isNamingOwnQuiz)}
@@ -59,27 +59,28 @@ function getDropdownText(selectedQuiz, isNamingOwnQuiz) {
 }
 
 const styles = StyleSheet.create({
+    field: {gap: 6},
     dropdown: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
         borderWidth: 1,
         borderColor: COLORS.border,
-        borderRadius: 10,
+        borderRadius: 12,
         padding: 12,
         backgroundColor: COLORS.surface,
     },
-    choice: {fontSize: 16, flexShrink: 1},
+    choice: {fontSize: 16, flexShrink: 1, color: COLORS.text},
     placeholder: {fontSize: 16, color: COLORS.mutedText},
     arrow: {fontSize: 12, color: COLORS.mutedText, marginLeft: 8},
     list: {
         borderWidth: 1,
         borderColor: COLORS.border,
-        borderRadius: 10,
+        borderRadius: 12,
         backgroundColor: COLORS.surface,
         overflow: 'hidden',
     },
     option: {paddingVertical: 12, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: COLORS.divider},
-    optionText: {fontSize: 15},
+    optionText: {fontSize: 15, color: COLORS.text},
     ownOptionText: {fontSize: 15, color: COLORS.primary, fontWeight: '600'},
 });
