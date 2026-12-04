@@ -1,15 +1,17 @@
 import {deleteObject, getDownloadURL, listAll, ref, uploadBytes} from 'firebase/storage';
-import {launchImageLibraryAsync} from 'expo-image-picker';
+import {launchCameraAsync, launchImageLibraryAsync, requestCameraPermissionsAsync} from 'expo-image-picker';
+import {CAMERA_PERMISSION_DENIED, PHOTO_SOURCES} from '../constants/logbook';
 import {storage} from './firebase';
 
 const PHOTO_QUALITY = 0.7;
 
-export async function pickPhotosFromLibrary() {
-    const result = await launchImageLibraryAsync({
-        mediaTypes: ['images'],
-        quality: PHOTO_QUALITY,
-        allowsMultipleSelection: true,
-    });
+const PHOTO_PICKERS = {
+    [PHOTO_SOURCES.camera]: takePhotoWithCamera,
+    [PHOTO_SOURCES.library]: choosePhotosFromLibrary,
+};
+
+export async function pickPhotos(source) {
+    const result = await PHOTO_PICKERS[source]();
     return result.canceled ? [] : result.assets.map((asset) => asset.uri);
 }
 
@@ -25,6 +27,18 @@ export async function listEntryPhotoUrls(userId, entryId) {
 export async function deleteEntryPhotos(userId, entryId) {
     const {items} = await listAll(getEntryPhotosRef(userId, entryId));
     await Promise.all(items.map(deleteObject));
+}
+
+async function takePhotoWithCamera() {
+    const permission = await requestCameraPermissionsAsync();
+    if (!permission.granted) {
+        throw Object.assign(new Error('Camera access was denied'), {code: CAMERA_PERMISSION_DENIED});
+    }
+    return launchCameraAsync({mediaTypes: ['images'], quality: PHOTO_QUALITY});
+}
+
+function choosePhotosFromLibrary() {
+    return launchImageLibraryAsync({mediaTypes: ['images'], quality: PHOTO_QUALITY, allowsMultipleSelection: true});
 }
 
 async function uploadEntryPhoto(userId, entryId, imageUri, index) {

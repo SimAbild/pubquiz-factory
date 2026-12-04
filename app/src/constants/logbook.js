@@ -16,6 +16,14 @@ export const SAVE_ERROR_MESSAGES = {
     'unavailable': 'No connection to the logbook. Check your internet and try again.',
 };
 
+export const PHOTO_SOURCES = {camera: 'camera', library: 'library'};
+
+export const CAMERA_PERMISSION_DENIED = 'camera-permission-denied';
+
+export const PHOTO_ERROR_MESSAGES = {
+    [CAMERA_PERMISSION_DENIED]: 'Allow camera access in Settings to take photos.',
+};
+
 export const AUTH_ERROR_MESSAGES = {
     logIn: 'Wrong email or password',
     createAccount: 'Could not create account. Check the email and make sure the password has at least 6 characters',

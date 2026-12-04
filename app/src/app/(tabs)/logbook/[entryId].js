@@ -40,7 +40,7 @@ export default function LogbookEntryScreen() {
                 photoUrls={photos.photoUrls}
                 isUploading={photos.isUploading}
                 error={photos.error}
-                onAddPhoto={photos.addPhotos}
+                onAddPhotos={photos.addPhotos}
             />
         </ScrollView>
     );

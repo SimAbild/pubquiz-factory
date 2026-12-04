@@ -1,8 +1,17 @@
-import {Image, StyleSheet, Text, View} from 'react-native';
+import {Alert, Image, StyleSheet, Text, View} from 'react-native';
 import {COLORS} from '../../constants/colors';
-import Button from '../shared/Button';
+import {PHOTO_SOURCES} from '../../constants/logbook';
+import Button from './Button';
 
-export default function PhotoGrid({photoUrls, isUploading, error, onAddPhoto}) {
+export default function PhotoGrid({photoUrls, isUploading, error, onAddPhotos}) {
+    function handleAddPhotos() {
+        Alert.alert('Add photos', undefined, [
+            {text: 'Take photo', onPress: () => onAddPhotos(PHOTO_SOURCES.camera)},
+            {text: 'Choose from library', onPress: () => onAddPhotos(PHOTO_SOURCES.library)},
+            {text: 'Cancel', style: 'cancel'},
+        ]);
+    }
+
     return (
         <View style={styles.section}>
             <View style={styles.header}>
@@ -10,7 +19,7 @@ export default function PhotoGrid({photoUrls, isUploading, error, onAddPhoto}) {
                 <Button
                     title={isUploading ? 'Uploading…' : 'Add photos'}
                     iconName="camera-outline"
-                    onPress={onAddPhoto}
+                    onPress={handleAddPhotos}
                     isDisabled={isUploading}
                     style={styles.addButton}
                 />

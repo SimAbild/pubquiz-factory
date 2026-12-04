@@ -1,9 +1,9 @@
 import {useRef, useState} from 'react';
 import {RECENT_QUIZ_DATES_SHOWN} from '../constants/logbook';
 import {createLogEntryId, saveLogEntry} from '../services/logbook';
-import {pickPhotosFromLibrary, uploadEntryPhotos} from '../services/photos';
+import {pickPhotos, uploadEntryPhotos} from '../services/photos';
 import {getAllQuizzes} from '../services/quizzes';
-import {createLogEntry, getSaveErrorMessage, validateLogEntry} from '../utils/logEntry';
+import {createLogEntry, getPhotoErrorMessage, getSaveErrorMessage, validateLogEntry} from '../utils/logEntry';
 import {getLatestQuizDate, getQuizById, getRecentQuizDates, sortQuizzesByName} from '../utils/quizzes';
 
 const EMPTY_FIELDS = {ownQuizName: '', placement: '', teamName: '', rating: null, review: ''};
@@ -39,9 +39,14 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         setIsNamingOwnQuiz(true);
     }
 
-    async function addPhotos() {
-        const imageUris = await pickPhotosFromLibrary();
-        setPhotoUris((currentUris) => [...currentUris, ...imageUris]);
+    async function addPhotos(source) {
+        try {
+            const imageUris = await pickPhotos(source);
+            setPhotoUris((currentUris) => [...currentUris, ...imageUris]);
+        } catch (photoError) {
+            console.warn('Could not add photos', photoError);
+            setError(getPhotoErrorMessage(photoError));
+        }
     }
 
     async function saveEntryWithPhotos(entry) {
