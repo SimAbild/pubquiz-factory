@@ -115,7 +115,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-04. PR #41 (hele appen), PR #42 (Quiz page-knap, quizdata efter stedernes sider og adresser) og PR #43 (fotos, farvede bokse, swipe-sletning) er merget. Næste i Fase 2: gennemgangen med Simon. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
+Seneste session: 2026-12-05. PR #41 (hele appen), PR #42 (Quiz page-knap, quizdata efter stedernes sider og adresser) og PR #43 (fotos, farvede bokse, swipe-sletning) er merget. **Først næste gang: omstruktureringen af `app/src`** (se "Fase 2", punkt 3). Derefter gennemgangen med Simon. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
@@ -138,7 +138,11 @@ Seneste session: 2026-12-04. PR #41 (hele appen), PR #42 (Quiz page-knap, quizda
 **Fase 2: gør appen færdig** (koden er skrevet, se "Hvem laver hvad")
 1. **Storage til fotos ✅:** bucketen `pubquiz-factory.firebasestorage.app` findes, og `app/storage.rules` er deployet. Deploy igen ved ændringer: `npx -y firebase-tools@15.32.1 deploy --only storage` i `app/`.
 2. **Test på telefonen:** `npx expo start` i `app/` (kør `npm ci` og `npx expo start -c` første gang efter PR #43: nye pakker gesture-handler, reanimated, worklets og expo-image). Gå alle skærme igennem mod designet. Rettelser laves på en ny branch fra main.
-3. **Gennemgang med Simon:** flowdiagrammet (skærm → dele → hooks → services), én skærm ad gangen, så han kan forklare koden til eksamen.
+3. **Ny mappestruktur og navneregler (først næste gang, godkendt af Simon 2026-12-05):** `git switch mobile-struktur` **før** Claude startes, så agenten `clean-code-reviewer` (`.claude/agents/`) bliver indlæst. Planen står i `docs/claude/plan-mobile-struktur.md` på branchen.
+   1. Trin 0: kør `clean-code-reviewer` på den nuværende `app/src` og på planen. Vis Simon rapporten kort, og ret planen efter de fund, han siger ja til.
+   2. Trin 1–8: `features/` (quizzes, logbook, account) + `shared/`, ordet "log" i stedet for "entry", aliaset `@/`, færre små filer, `src/README.md` og `factory/agent/regler.md`. Claude flytter, ét commit pr. trin.
+   3. Kør agenten igen før PR'en. Simon tester alle skærme på telefonen.
+4. **Gennemgang med Simon:** flowdiagrammet (skærm → dele → hooks → services) i den nye struktur, én del ad gangen, så han kan forklare koden til eksamen.
 - **Firebase** (projektet `pubquiz-factory`, Blaze):
   - **Datamodellen:** `users/{uid}/entries/{entryId}` (privat: quizId, quizName, date, placement, teamName, rating, review) og `ratings/{entryId}` (alle kan læse: quizId, userId, teamName, date, rating, review). Samme id, gemt med `writeBatch`. "Name your own" (`quizId: null`) gemmes kun i logbogen. Alle felter er altid med (`null`, når de er tomme). Rating er et heltal 1–5. Fotos: `users/{uid}/entries/{entryId}/photos/{tid}.jpg` i Storage.
   - **Reglerne:** `app/firestore.rules` er deployet (PR #39). `app/storage.rules` er deployet (kun ejeren, kun billeder under 10 MB). Deploy af Firestore: `npx -y firebase-tools@15.32.1 deploy --only firestore:rules` i `app/`. Emulatoren kræver Java 21 med firebase-tools 15 (maskinen har 17, så `firebase-tools@13.35.1` virker).
