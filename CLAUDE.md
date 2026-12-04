@@ -77,12 +77,12 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 - **Beslutninger, der afviger fra guiden eller designet** (så der ikke bygges forkert):
   - Kortet viser alle tags og kun starttid.
   - **Log a quiz** (Simon, 2026-12-04): når en quiz er valgt, vælges datoen med knapper for de seneste 8 gange, quizzen har kørt (`RECENT_QUIZ_DATES_SHOWN`), og den nyeste er valgt fra start. "Name your own" beholder datovælgeren. Log a quiz ligger i rod-stakken (`app/log-quiz.js`), ikke i Logbook-fanen.
-  - Map har ‹ › i toppen til at skifte dag. Pins findes kun for quizzer med `latitude`/`longitude` i `quizzes.json`.
+  - Map har ‹ › i toppen til at skifte dag. Pins findes kun for quizzer med `latitude`/`longitude` i `quizzes.json`. Alle 17 quizzer har adresse (fra Google Maps) og pin.
   - **Quiz page-knappen** (Simon, 2026-12-04) hedder "Quiz page" på alle quizzer og åbner `quizUrl`, dvs. quizsektionen på stedets egen hjemmeside (forsiden, hvis der ingen quizside er). Brugeren tilmelder sig selv dér. Den sender aldrig direkte til et bookingsystem (`signUpUrl` bruges ikke i appen). Alle 17 quizzer har `quizUrl`. Har siden intet anker ved quizzen, bruges et tekstanker (`#:~:text=…`), som hos Nordvest ølbar og Basement (`barkoncernen.dk/basement`). Knappen vises kun, når `quizUrl` findes.
   - "Sign up by SMS" kan ikke ringe op, fordi telefonnummeret ikke står i dataene. Detaljesiden viser beskrivelsen af tilmeldingen.
   - Suggest bruger en midlertidig regel (tag-match ud fra brugerens ratings) i `utils/suggestion.js`. Byttepunktet til ML-modellen er `services/suggestions.js` (`fetchSuggestion` er allerede async).
   - Besøgskortene i Logbook viser ikke antal fotos (det ville kræve et Storage-opslag pr. besøg).
-  - `priceDkk` er prisen for at deltage (0 = gratis). Pris for et tilbud står i `deal`-teksten.
+  - `priceDkk` er prisen for at deltage (0 = gratis). Pris for et tilbud står i `deal`-teksten. `deal` og `prize` er de præcise detaljer fra stedets egen side (hvad man får, hvor længe og for hvor meget), fordi detaljesiden viser dem, som de står. Quizdataene passer med stedernes sider (PR #42).
   - Tagget `Drop-in` dækker også "ingen tilmelding" (tagget `No sign-up` er fjernet, PR #35).
   - Kapiche er fjernet med vilje. Basement mandag starter faktisk 00:00.
 - "Element type is invalid" skyldes tomme `_layout`-filer eller en komponent importeret fra den forkerte pakke (fx `Pressable` fra `'react'`). Indhold bag headeren på iOS 26 (Liquid Glass): `headerTransparent: false` på hver `Stack` (står i `STACK_SCREEN_OPTIONS` i `constants/navigation.js`). Design: `design/Pub Quiz CPH – app screens.html`.
@@ -112,7 +112,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-04. PR #41 (hele appen) er merget. Quiz page-links til alle quizzer ligger kun lokalt på branchen `quiz-page-links` (ikke pushet, venter på "push"). #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
+Seneste session: 2026-12-04. PR #41 (hele appen) og PR #42 (Quiz page-knap, quizdata efter stedernes sider og adresser) er merget. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
@@ -130,14 +130,12 @@ Seneste session: 2026-12-04. PR #41 (hele appen) er merget. Quiz page-links til 
 6. **F10 + F11, "Synk quizzer" i n8n efter merge:** synker quizzerne til både Neo4j (så RAG kender den nye quiz) og Firestore-samlingen `quizzes` (så appen viser den uden en ny app-version). Det skal køre i n8n, fordi GitHub Actions ikke kan nå den lokale Neo4j. I dag køres "Neo4j – synk quizzer" i hånden. Synken sletter ikke tags uden quizzer: tagget "No sign-up" ligger tilbage uden forbindelser (harmløst, Refine bruger `tags.json`), så slet dem samtidig. `firestore.rules` skal have en regel for `quizzes`: alle må læse, ingen klient må skrive (n8n skriver med en service account).
    - **Beskyt Firebase mod agenten:** runneren sætter Flagged, når en PR rører `app/firestore.rules`, `app/storage.rules` eller `app/firebase.json`, ligesom ved `.github/` og `scripts/`. Agenten får aldrig Firebase-nøgler. Brug det i rapportens afsnit om rettigheder og sikkerhed.
 7. **AI-afleveringen** (PR #38): diagrammet → Claude hjælper med at skrive rapporten → Simon omskriver prompten → Claude kører testopgaverne igen.
-8. **Refine efter den nye app:** opdatér blokken "Det viser appen i dag" i `refine-prompt.md`, fordi kortet og detaljesiden er ændret (rating, deal, prize, sign-up, knapper). Refine skal også udfylde `quizUrl` med quizsektionen på stedets hjemmeside (den side, Quiz page-knappen åbner) og `address`, så nye quizzer kan få koordinater med `node scripts/geocode-quizzes.js` og vises på Map.
+8. **Refine efter den nye app:** opdatér blokken "Det viser appen i dag" i `refine-prompt.md`, fordi kortet og detaljesiden er ændret (rating, deal, prize, sign-up, knapper). Refine skal også udfylde `quizUrl` med quizsektionen på stedets hjemmeside (den side, Quiz page-knappen åbner), `address` og en præcis `deal`, så nye quizzer kan få koordinater med `node scripts/geocode-quizzes.js` og vises på Map.
 
 **Fase 2: gør appen færdig** (koden er skrevet, se "Hvem laver hvad")
 1. **Storage til fotos ✅:** bucketen `pubquiz-factory.firebasestorage.app` findes, og `app/storage.rules` er deployet. Deploy igen ved ændringer: `npx -y firebase-tools@15.32.1 deploy --only storage` i `app/`.
 2. **Test på telefonen:** `npx expo start` i `app/` (kør `npm ci` først, der er nye pakker). Gå alle skærme igennem mod designet. Rettelser laves på en ny branch fra main.
 3. **Gennemgang med Simon:** flowdiagrammet (skærm → dele → hooks → services), én skærm ad gangen, så han kan forklare koden til eksamen.
-4. **Quiz page-links** (branchen `quiz-page-links`): Simon tester på telefonen → "push" → PR → "merge".
-5. **Koordinater mangler** for Farfars Bodega, Dialekt beer bar, Grisen, Nostress og The Fluffy Duck. Simon har ikke besluttet, om Claude skal finde dem. Allerede fundet: Den Glade Gris (= "Grisen"), Lille Kannikestræde 3 · Dialekt, Viktoriagade 1 · Nostress, Nørregade 26. Skriv adressen i `quizzes.json` → `node scripts/geocode-quizzes.js` fra repo-roden → tjek de fundne steder i outputtet.
 - **Firebase** (projektet `pubquiz-factory`, Blaze):
   - **Datamodellen:** `users/{uid}/entries/{entryId}` (privat: quizId, quizName, date, placement, teamName, rating, review) og `ratings/{entryId}` (alle kan læse: quizId, userId, teamName, date, rating, review). Samme id, gemt med `writeBatch`. "Name your own" (`quizId: null`) gemmes kun i logbogen. Alle felter er altid med (`null`, når de er tomme). Rating er et heltal 1–5. Fotos: `users/{uid}/entries/{entryId}/photos/{tid}.jpg` i Storage.
   - **Reglerne:** `app/firestore.rules` er deployet (PR #39). `app/storage.rules` er deployet (kun ejeren, kun billeder under 10 MB). Deploy af Firestore: `npx -y firebase-tools@15.32.1 deploy --only firestore:rules` i `app/`. Emulatoren kræver Java 21 med firebase-tools 15 (maskinen har 17, så `firebase-tools@13.35.1` virker).
@@ -148,7 +146,7 @@ Seneste session: 2026-12-04. PR #41 (hele appen) er merget. Quiz page-links til 
 1. Kør notebooken i Colab (Fil → Upload notesbog).
 2. Saml de rigtige ratings (15 personer × 5 quizzer). Spørg underviseren, om metoden er godkendt.
 3. Skærmbilleder med forklaringer til Wiseflow: det tegnede træ, dybde-sammenligningen, confusion matrices, sammenligningstabellen og anbefalingerne.
-4. Valgfrit: flere brugere (`NUMBER_OF_USERS`). Før `simulate_data.py` køres igen: PR #35 har fjernet tagget `No sign-up`, så fjern det fra `casual`. Husk også, at #33 giver 18 quizzer. Tallene ændrer sig.
+4. Valgfrit: flere brugere (`NUMBER_OF_USERS`). Før `simulate_data.py` køres igen: PR #35 har fjernet tagget `No sign-up`, så fjern det fra `casual`. Husk også, at #33 giver 18 quizzer, og at PR #42 har ændret quizdataene (fx Farfars om onsdagen). Tallene ændrer sig.
 5. Få anbefalingerne ud til Suggest-knappen (erstatter den midlertidige regel i `utils/suggestion.js` via `fetchSuggestion` i `services/suggestions.js`). Ikke besluttet: publicér modellen på en webserver (ML-ekstraopgaven), eller kør træet i appen.
 
 **Åbne beslutninger (Simon)**
@@ -158,7 +156,6 @@ Seneste session: 2026-12-04. PR #41 (hele appen) er merget. Quiz page-links til 
 - To kort om samme quiz opdages ikke.
 - Når et link ikke kan hentes, ser hverken admin eller Gemini det.
 - "Kun hver 2. tirsdag" (Nordvest) og holdstørrelse kan appen ikke vise.
-- Basements side siger noget andet end dataene: mandag "just show up" (89 kr med en times fri bar), onsdag kl. 20:30 med Alpehytten. Ret dataene?
 - Test-issue #19 (Stuck) og #1 (uden label): luk eller slet?
 - `npx expo install --check` foreslår opdateringer (eget commit). Kør aldrig `npm audit fix --force`.
 
