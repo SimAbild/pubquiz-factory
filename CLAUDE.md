@@ -93,7 +93,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er synket (17 Quiz, 46 HAS_TAG). #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
+Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er synket (17 Quiz, 46 HAS_TAG). #33 står i Ready for approval. PR #39 (Firestore-regler) er merget. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
@@ -108,7 +108,8 @@ Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er
 3. **Opdatér spec-templaten** med `newTags` og et eksempel på en rettelse.
 4. **Vis resultatet af tjekket på PR'en** (validering + sammenligning med planen), ikke kun på issuet.
 5. **Safe agent:** Simon beslutter, om den bygges eller begrundes i rapporten.
-6. **F11:** "Neo4j – synk quizzer" automatisk efter merge. I dag køres den i hånden. Synken sletter ikke tags uden quizzer: tagget "No sign-up" ligger tilbage uden forbindelser (harmløst, Refine bruger `tags.json`), så slet dem samtidig.
+6. **F10 + F11, "Synk quizzer" i n8n efter merge:** synker quizzerne til både Neo4j (så RAG kender den nye quiz) og Firestore-samlingen `quizzes` (så appen viser den uden en ny app-version). Det skal køre i n8n, fordi GitHub Actions ikke kan nå den lokale Neo4j. I dag køres "Neo4j – synk quizzer" i hånden. Synken sletter ikke tags uden quizzer: tagget "No sign-up" ligger tilbage uden forbindelser (harmløst, Refine bruger `tags.json`), så slet dem samtidig. `firestore.rules` skal have en regel for `quizzes`: alle må læse, ingen klient må skrive (n8n skriver med en service account).
+   - **Beskyt Firebase mod agenten:** runneren sætter Flagged, når en PR rører `app/firestore.rules` eller `app/firebase.json`, ligesom ved `.github/` og `scripts/`. Agenten får aldrig Firebase-nøgler. Brug det i rapportens afsnit om rettigheder og sikkerhed.
 7. **AI-afleveringen** (PR #38): diagrammet → Claude hjælper med at skrive rapporten → Simon omskriver prompten → Claude kører testopgaverne igen.
 
 **Fase 2: gør appen færdig** (Simon koder, Claude guider)
@@ -117,7 +118,11 @@ Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er
 - **Reviews** (knappen "Reviews" på detaljesiden): samler alle brugeres ratings af quizzen med gennemsnit, antal og de valgfrie reviews (hold, dato, stjerner, tekst). Ratingen skrives i "Log a quiz" ("Your rating counts towards the quiz's average"). "Write a review" åbner "Log a quiz" med quizzen valgt, så en rating altid hører til et besøg i logbogen. Gennemsnittet vises også på detaljesiden, listen og kalenderen. Firebase: ratings og reviews skal kunne læses af alle, mens resten af logbogen er privat. Det er de samme ratings, ML-modellen bygger på.
 - Skærmen "All – tag explanation".
 - Layout på QuizCard og detaljesiden som designet.
-- Firebase: login, logbog (med fotos) og ratings. F10 = synk quizzer til Firestore.
+- **Firebase** (projektet `pubquiz-factory`, web-appen findes):
+  - **Datamodellen:** `users/{uid}/entries/{entryId}` (privat: quizId, quizName, date, placement, teamName, rating, review) og `ratings/{entryId}` (alle kan læse: quizId, userId, teamName, date, rating, review). Samme id. "Log a quiz" gemmer begge med `writeBatch`. "Name your own" (`quizId: null`) gemmes kun i logbogen. Alle felter skal altid være med (`null`, når de er tomme), og rating er et heltal 1–5. Appen regner gennemsnittet ud fra alle ratings.
+  - **Reglerne:** `app/firestore.rules` er deployet (PR #39). Deploy: `npx -y firebase-tools@15.32.1 deploy --only firestore:rules` i `app/`. Emulatoren kræver Java 21 med firebase-tools 15 (maskinen har 17, så `firebase-tools@13.35.1` virker).
+  - **Trinene** (Simon koder): 2) login med LoginForm og auth-persistens (expo.fyi/firebase-js-auth-setup, `npx expo install firebase`, firebase ≥ 12) → 3) "Log a quiz" gemmer → 4) Logbook-listen og tallene → 5) siden for det enkelte besøg → 6) Reviews og gennemsnittet → 7) fotos. Firebase Storage kræver Blaze-planen, så fotos besluttes til sidst.
+  - Appen læser quizzerne fra Firestore `quizzes`, når F10 er lavet (Fase 1, punkt 6).
 - **Suggest-knap på Logbook** (ML-anbefalingen i appen): designet er klar (Logbook entries + de fire skærme "Suggest – …"). Arket viser én quiz, brugeren ikke har logget, med "% match", "See quiz" og "Another one", plus tilstandene for få quizzer, henter og fejl. Bygges efter logbogen i Firebase, fordi den kræver brugerens quizzer og ratings. Hvordan modellen når appen, står i Fase 3.
 - Når kortet eller detaljesiden ændres: opdatér blokken "Det viser appen i dag" i `refine-prompt.md`, ellers skriver Refine forkerte acceptkriterier.
 - **Åbent:** agenten må ændre app-kode, når planens `uiChange` ikke er "no". Det støder sammen med "Simon skriver selv al app-kode". Beslut det, før en UI-opgave går gennem fabrikken.
@@ -145,7 +150,7 @@ Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er
 - Fjern `INTAKE_KEY` fra `factory/.env`.
 
 **Maskineskift (bærbar ↔ stationær)**
-- **Ny maskine:** installer Docker Desktop, Node.js LTS og Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials inde fra hver node ("Create new credential"): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163, inkl. Actions: Read and write) → `npm ci` i `app/` → `npx expo start`.
+- **Ny maskine:** installer Docker Desktop, Node.js LTS og Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials inde fra hver node ("Create new credential"): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163, inkl. Actions: Read and write) → `npm ci` i `app/` → `npx expo start` → Firebase til Claude: `claude plugin marketplace add firebase/agent-skills` → `claude plugin install firebase@firebase` → `npx -y firebase-tools@15.32.1 login` i et eget PowerShell-vindue (spørgsmålene kan ikke besvares via `!`).
 - **Før skift:** `scripts\export-workflows.ps1` → commit → push → `unpublish:workflow --id=SamtaleWorkflow1` (Samtale er det eneste workflow, der poller, og må kun køre på én maskine).
 - **Efter skift:** `git pull` → `npm ci` i `app/` → `scripts\import-workflows.ps1` → vælg credentials i noderne igen ("Neo4j – synk quizzer": Neo4j; "Refine": Neo4j, Gemini og GitHub; "Samtale": GitHub i "Hent åbne issues", "Start runneren" og de tre "Sæt …"-noder) → `publish:workflow --id=Rf3nQzPl4nWrk001` (Refine **først**) → `publish:workflow --id=SamtaleWorkflow1` → `docker compose -f factory/docker-compose.yml restart n8n` → tjek efter 1–2 min under Executions, at Samtale har kørt → kør "Neo4j – synk quizzer" én gang.
 - `import:workflow` afpublicerer, og n8n starter ikke altid Samtales timer igen uden genstart. `list:workflow --active=true` viser kun databasen, ikke om timeren kører.
