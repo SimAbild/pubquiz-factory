@@ -1,4 +1,5 @@
 import {LATE_NIGHT_CUTOFF_HOUR, SIGN_UP_DESCRIPTIONS} from '../constants/quizzes';
+import {getRecentDatesOnDays} from './days';
 
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
@@ -40,6 +41,14 @@ export function getDestination(quiz) {
         return `${quiz.latitude},${quiz.longitude}`;
     }
     return quiz.address ?? `${getQuizTitle(quiz)}, København`;
+}
+
+export function getRecentQuizDates(quiz, count) {
+    return quiz ? getRecentDatesOnDays(quiz.days, count) : [];
+}
+
+export function getLatestQuizDate(quiz) {
+    return getRecentQuizDates(quiz, 1)[0] ?? new Date();
 }
 
 export function describeSignUp(quiz) {

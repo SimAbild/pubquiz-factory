@@ -1,6 +1,6 @@
 import {MAX_RATING} from '../constants/logbook';
 import {UNNAMED_QUIZ_TITLE} from '../constants/quizzes';
-import {getShortDayName} from './days';
+import {getDayName, getShortDayName} from './days';
 
 const NO_VALUE = '—';
 const LOCALE = 'en-GB';
@@ -59,6 +59,14 @@ export function formatQuizLabel(quiz) {
 
 export function formatDate(date) {
     return date.toLocaleDateString(LOCALE, {day: 'numeric', month: 'short', year: 'numeric'});
+}
+
+export function formatWeekdayAndDate(date) {
+    return `${getShortDayName(getDayName(date))} ${formatDayAndMonth(date)}`;
+}
+
+export function formatPluralDayList(days) {
+    return formatDayList(days.map((day) => `${day}s`));
 }
 
 export function formatDayAndMonth(date) {

@@ -1,18 +1,13 @@
-import {Pressable, ScrollView, StyleSheet, Text} from 'react-native';
+import {Pressable, StyleSheet, Text} from 'react-native';
 import {COLORS} from '../../constants/colors';
-import {SCREEN_PADDING} from '../../constants/layout';
 import {getShortDayName} from '../../utils/days';
 import {formatCount} from '../../utils/format';
 import {countQuizzesForDay} from '../../utils/quizzes';
+import ChipRow from '../shared/ChipRow';
 
 export default function DayPicker({week, selectedDay, onSelectDay, quizzes}) {
     return (
-        <ScrollView
-            horizontal
-            showsHorizontalScrollIndicator={false}
-            style={styles.scroller}
-            contentContainerStyle={styles.days}
-        >
+        <ChipRow>
             {week.map(({dayName, date}) => {
                 const isSelected = dayName === selectedDay;
                 return (
@@ -30,13 +25,11 @@ export default function DayPicker({week, selectedDay, onSelectDay, quizzes}) {
                     </Pressable>
                 );
             })}
-        </ScrollView>
+        </ChipRow>
     );
 }
 
 const styles = StyleSheet.create({
-    scroller: {marginHorizontal: -SCREEN_PADDING},
-    days: {gap: 8, paddingHorizontal: SCREEN_PADDING},
     day: {
         alignItems: 'center',
         paddingVertical: 10,

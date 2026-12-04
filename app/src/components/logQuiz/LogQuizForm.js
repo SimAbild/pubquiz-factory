@@ -12,7 +12,7 @@ import Button from '../shared/Button';
 import FieldLabel from '../shared/FieldLabel';
 import ScreenTitle from '../shared/ScreenTitle';
 import TextField from '../shared/TextField';
-import DatePicker from './DatePicker';
+import DateField from './DateField';
 import QuizField from './QuizField';
 import StarRating from './StarRating';
 
@@ -44,11 +44,13 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
                     maxLength={MAX_QUIZ_NAME_LENGTH}
                 />
             )}
+            <DateField
+                date={fields.date}
+                quizDates={form.quizDates}
+                quizDays={form.selectedQuiz?.days ?? []}
+                onChangeDate={(date) => changeField('date', date)}
+            />
             <View style={styles.row}>
-                <View style={[styles.field, styles.halfWidth]}>
-                    <FieldLabel text="Date" />
-                    <DatePicker date={fields.date} onChangeDate={(date) => changeField('date', date)} />
-                </View>
                 <TextField
                     label="Placement"
                     placeholder="Optional"
@@ -58,14 +60,15 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
                     maxLength={MAX_PLACEMENT_LENGTH}
                     style={styles.halfWidth}
                 />
+                <TextField
+                    label="Team name"
+                    placeholder="Your team"
+                    value={fields.teamName}
+                    onChangeText={(teamName) => changeField('teamName', teamName)}
+                    maxLength={MAX_TEAM_NAME_LENGTH}
+                    style={styles.halfWidth}
+                />
             </View>
-            <TextField
-                label="Team name"
-                placeholder="Your team"
-                value={fields.teamName}
-                onChangeText={(teamName) => changeField('teamName', teamName)}
-                maxLength={MAX_TEAM_NAME_LENGTH}
-            />
             <View style={styles.field}>
                 <FieldLabel text="Rating" />
                 <StarRating rating={fields.rating} onChangeRating={(rating) => changeField('rating', rating)} />

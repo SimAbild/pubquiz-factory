@@ -9,6 +9,7 @@ export const MAX_QUIZ_NAME_LENGTH = 100;
 export const MAX_TEAM_NAME_LENGTH = 60;
 export const MAX_REVIEW_LENGTH = 1000;
 export const MIN_ENTRIES_FOR_SUGGESTION = 3;
+export const RECENT_QUIZ_DATES_SHOWN = 8;
 
 export const SAVE_ERROR_MESSAGES = {
     'permission-denied': 'The logbook refused the entry (permission-denied). Try logging out and in again.',
