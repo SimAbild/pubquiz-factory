@@ -18,6 +18,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - Kommandoer (`npx expo install …`) og klik i konsoller gives direkte. Kodeblokke har ingen pile, markeringer eller linjenumre. TODO-hints i opgaveblokken er den eneste undtagelse. `____`-udfyldning og lange tabeller forvirrer. Giv præcise linjehints ved typiske fejl (forkert placeret `}` i JSX-props, `=` i stedet for `=>`, glemt placeholder-tekst).
 - **Hvem laver hvad (Simon, 2026-12-02):**
   - Simon skriver al app-funktionalitet. Claude guider og laver styling.
+  - **Undtagelse (Simon, 2026-12-04):** Claude skrev resten af Fase 2 (styling og funktionalitet, branchen `mobile-fase-2`) og gennemgår den med Simon, så han kan forklare hver fil. Nye app-opgaver følger kodemetoden igen, medmindre Simon siger andet.
   - Claude bygger fabrikken (n8n, scripts, Actions), tester den og forklarer bagefter kort og visuelt, hvad hver del gør.
   - **AI-rapporten: Claude hjælper med at skrive den.** Udgangspunkt: `aflevering/rapport-skelet.md` (PR #38).
   - **AI-prompten:** ordlyden i `factory/prompts/refine-prompt.md` er Claudes, og projektet kræver *"a prompt you have written yourself"*, så Simon omskriver den. Hjælp: `aflevering/prompt-regler.md` (PR #38).
@@ -66,14 +67,23 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ### Mobile Development: appen
 
-- Simon skriver selv al app-kode i React Native (Expo). Ingen kommentarer, clean code.
-- Status: byggetrin B1–B8 er færdige (liste med QuizCard, detaljeside med navn og sted, routing, ESLint med `npm run lint` i `app/`). Det, der mangler, står i Fase 2.
-- **Beslutninger, der afviger fra guiden** (så der ikke bygges forkert):
+- React Native (Expo SDK 58). Ingen kommentarer, clean code. Hvem der skriver koden: se "Hvem laver hvad".
+- Status: alle skærme fra designet er bygget på `mobile-fase-2` (ikke pushet). Det, der mangler, står i Fase 2.
+- **Opbygningen i `app/src/`** (Simon godkendte den, 2026-12-04). Flowet går altid nedad: skærm → skærmens dele → hooks → services.
+  - `app/` = skærmene (filnavnet er URL'en). `components/shared/` = dele, flere skærme bruger. `components/<skærm>/` = dele, kun den skærm bruger (`quizzes`, `calendar`, `map`, `quizDetail`, `reviews`, `logbook`, `logQuiz`, `entry`).
+  - `hooks/` = live data (`useSignedInUser`, `useRatings`, `useLogEntries`, `useEntryPhotos`, `useSuggestion`). `services/` = **det eneste lag, der importerer Firebase**, billedvælgeren og kort-apps. `utils/` = rene regler uden React. `constants/` = farver, tal og tekster.
+  - Navne: `use…` = hook, `handle…` = kører ved tryk, `on…` = prop, der modtager en funktion, `is…`/`has…` = sand/falsk, `…Field` = label + felt, `…Sheet` = ark nedefra, `listenTo…` = Firestore-lytter.
+- **Beslutninger, der afviger fra guiden eller designet** (så der ikke bygges forkert):
   - Kortet viser alle tags og kun starttid.
+  - Map har ‹ › i toppen til at skifte dag. Pins findes kun for quizzer med `latitude`/`longitude` i `quizzes.json`.
+  - **Book-knappen** (Simon, 2026-12-04) åbner `quizUrl`, dvs. quizsektionen på stedets egen hjemmeside, hvor brugeren selv trykker "Tilmeld". Den sender aldrig direkte til et bookingsystem (`signUpUrl` bruges ikke i appen). Knappen vises kun, når `quizUrl` findes.
+  - "Sign up by SMS" kan ikke ringe op, fordi telefonnummeret ikke står i dataene. Detaljesiden viser beskrivelsen af tilmeldingen.
+  - Suggest bruger en midlertidig regel (tag-match ud fra brugerens ratings) i `utils/suggestion.js`. Byttepunktet til ML-modellen er `services/suggestions.js` (`fetchSuggestion` er allerede async).
+  - Besøgskortene i Logbook viser ikke antal fotos (det ville kræve et Storage-opslag pr. besøg).
   - `priceDkk` er prisen for at deltage (0 = gratis). Pris for et tilbud står i `deal`-teksten.
   - Tagget `Drop-in` dækker også "ingen tilmelding" (tagget `No sign-up` er fjernet, PR #35).
   - Kapiche er fjernet med vilje. Basement mandag starter faktisk 00:00.
-- "Element type is invalid" skyldes tomme `_layout`-filer eller en komponent importeret fra den forkerte pakke (fx `Pressable` fra `'react'`). Indhold bag headeren på iOS 26 (Liquid Glass): `screenOptions={{ headerTransparent: false }}` på hver `Stack` (sat i `_layout.js` og `logbook/_layout.js`). Design: `design/Pub Quiz CPH – app screens.html`.
+- "Element type is invalid" skyldes tomme `_layout`-filer eller en komponent importeret fra den forkerte pakke (fx `Pressable` fra `'react'`). Indhold bag headeren på iOS 26 (Liquid Glass): `headerTransparent: false` på hver `Stack` (står i `STACK_SCREEN_OPTIONS` i `constants/navigation.js`). Design: `design/Pub Quiz CPH – app screens.html`.
 
 ### Machine Learning: decision tree
 
@@ -100,7 +110,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er synket (17 Quiz, 46 HAS_TAG). #33 står i Ready for approval. PR #39 (Firestore-regler) er merget. Åbne PR'er: #37 (grøn), #38 (på pause) og #40 (login, Fase 2).
+Seneste session: 2026-12-04. PR #40 (login) er merget. Hele appen er bygget på den lokale branch `mobile-fase-2` (8 commits, ikke pushet, ingen PR endnu). #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
@@ -116,30 +126,28 @@ Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er
 4. **Vis resultatet af tjekket på PR'en** (validering + sammenligning med planen), ikke kun på issuet.
 5. **Safe agent:** Simon beslutter, om den bygges eller begrundes i rapporten.
 6. **F10 + F11, "Synk quizzer" i n8n efter merge:** synker quizzerne til både Neo4j (så RAG kender den nye quiz) og Firestore-samlingen `quizzes` (så appen viser den uden en ny app-version). Det skal køre i n8n, fordi GitHub Actions ikke kan nå den lokale Neo4j. I dag køres "Neo4j – synk quizzer" i hånden. Synken sletter ikke tags uden quizzer: tagget "No sign-up" ligger tilbage uden forbindelser (harmløst, Refine bruger `tags.json`), så slet dem samtidig. `firestore.rules` skal have en regel for `quizzes`: alle må læse, ingen klient må skrive (n8n skriver med en service account).
-   - **Beskyt Firebase mod agenten:** runneren sætter Flagged, når en PR rører `app/firestore.rules` eller `app/firebase.json`, ligesom ved `.github/` og `scripts/`. Agenten får aldrig Firebase-nøgler. Brug det i rapportens afsnit om rettigheder og sikkerhed.
+   - **Beskyt Firebase mod agenten:** runneren sætter Flagged, når en PR rører `app/firestore.rules`, `app/storage.rules` eller `app/firebase.json`, ligesom ved `.github/` og `scripts/`. Agenten får aldrig Firebase-nøgler. Brug det i rapportens afsnit om rettigheder og sikkerhed.
 7. **AI-afleveringen** (PR #38): diagrammet → Claude hjælper med at skrive rapporten → Simon omskriver prompten → Claude kører testopgaverne igen.
+8. **Refine efter den nye app:** opdatér blokken "Det viser appen i dag" i `refine-prompt.md`, fordi kortet og detaljesiden er ændret (rating, deal, prize, sign-up, knapper). Refine skal også udfylde `quizUrl` med quizsektionen på stedets hjemmeside (den side, Book-knappen åbner) og `address`, så nye quizzer kan få koordinater med `node scripts/geocode-quizzes.js` og vises på Map.
 
-**Fase 2: gør appen færdig** (Simon koder, Claude guider)
-- Tomme skærme (`PlaceholderScreen`): Calendar, Map og Logbook (`index`, `new`, `[entryId]`). `LoginForm.js` er tom. Login er kun på Logbook.
-- Detaljesiden mangler `deal`, `prize`, `endTime` og `signUpType`, med designets to varianter (SMS sign-up og book online).
-- **Reviews** (knappen "Reviews" på detaljesiden): samler alle brugeres ratings af quizzen med gennemsnit, antal og de valgfrie reviews (hold, dato, stjerner, tekst). Ratingen skrives i "Log a quiz" ("Your rating counts towards the quiz's average"). "Write a review" åbner "Log a quiz" med quizzen valgt, så en rating altid hører til et besøg i logbogen. Gennemsnittet vises også på detaljesiden, listen og kalenderen. Firebase: ratings og reviews skal kunne læses af alle, mens resten af logbogen er privat. Det er de samme ratings, ML-modellen bygger på.
-- Skærmen "All – tag explanation".
-- Layout på QuizCard og detaljesiden som designet.
-- **Firebase** (projektet `pubquiz-factory`, web-appen findes):
-  - **Datamodellen:** `users/{uid}/entries/{entryId}` (privat: quizId, quizName, date, placement, teamName, rating, review) og `ratings/{entryId}` (alle kan læse: quizId, userId, teamName, date, rating, review). Samme id. "Log a quiz" gemmer begge med `writeBatch`. "Name your own" (`quizId: null`) gemmes kun i logbogen. Alle felter skal altid være med (`null`, når de er tomme), og rating er et heltal 1–5. Appen regner gennemsnittet ud fra alle ratings.
-  - **Reglerne:** `app/firestore.rules` er deployet (PR #39). Deploy: `npx -y firebase-tools@15.32.1 deploy --only firestore:rules` i `app/`. Emulatoren kræver Java 21 med firebase-tools 15 (maskinen har 17, så `firebase-tools@13.35.1` virker).
-  - **Trinene** (Simon koder): 2) login ✅ (LoginForm: log ind, opret konto og log ud; `src/services/firebase.js` med AsyncStorage-persistens; config i `app/.env.local`) → 3) "Log a quiz" gemmer → 4) Logbook-listen og tallene → 5) siden for det enkelte besøg → 6) Reviews og gennemsnittet → 7) fotos. Firebase Storage kræver Blaze-planen, så fotos besluttes til sidst.
+**Fase 2: gør appen færdig** (koden er skrevet, se "Hvem laver hvad")
+1. **Storage til fotos ✅:** bucketen `pubquiz-factory.firebasestorage.app` findes, og `app/storage.rules` er deployet. Deploy igen ved ændringer: `npx -y firebase-tools@15.32.1 deploy --only storage` i `app/`.
+2. **Test på telefonen:** `npx expo start` i `app/` (kør `npm ci` først, der er nye pakker). Gå alle skærme igennem mod designet. Rettelser laves på `mobile-fase-2`.
+3. **Gennemgang med Simon:** flowdiagrammet (skærm → dele → hooks → services), én skærm ad gangen, så han kan forklare koden til eksamen.
+4. **PR** fra `mobile-fase-2` på Simons ord ("push").
+5. **Koordinater mangler** for Farfars Bodega, Dialekt beer bar, Grisen, Nostress og The Fluffy Duck. Skriv adressen i `quizzes.json` → `node scripts/geocode-quizzes.js` fra repo-roden → tjek de fundne steder i outputtet.
+- **Firebase** (projektet `pubquiz-factory`, Blaze):
+  - **Datamodellen:** `users/{uid}/entries/{entryId}` (privat: quizId, quizName, date, placement, teamName, rating, review) og `ratings/{entryId}` (alle kan læse: quizId, userId, teamName, date, rating, review). Samme id, gemt med `writeBatch`. "Name your own" (`quizId: null`) gemmes kun i logbogen. Alle felter er altid med (`null`, når de er tomme). Rating er et heltal 1–5. Fotos: `users/{uid}/entries/{entryId}/photos/{tid}.jpg` i Storage.
+  - **Reglerne:** `app/firestore.rules` er deployet (PR #39). `app/storage.rules` er deployet (kun ejeren, kun billeder under 10 MB). Deploy af Firestore: `npx -y firebase-tools@15.32.1 deploy --only firestore:rules` i `app/`. Emulatoren kræver Java 21 med firebase-tools 15 (maskinen har 17, så `firebase-tools@13.35.1` virker).
   - Appen læser quizzerne fra Firestore `quizzes`, når F10 er lavet (Fase 1, punkt 6).
-- **Suggest-knap på Logbook** (ML-anbefalingen i appen): designet er klar (Logbook entries + de fire skærme "Suggest – …"). Arket viser én quiz, brugeren ikke har logget, med "% match", "See quiz" og "Another one", plus tilstandene for få quizzer, henter og fejl. Bygges efter logbogen i Firebase, fordi den kræver brugerens quizzer og ratings. Hvordan modellen når appen, står i Fase 3.
-- Når kortet eller detaljesiden ændres: opdatér blokken "Det viser appen i dag" i `refine-prompt.md`, ellers skriver Refine forkerte acceptkriterier.
-- **Åbent:** agenten må ændre app-kode, når planens `uiChange` ikke er "no". Det støder sammen med "Simon skriver selv al app-kode". Beslut det, før en UI-opgave går gennem fabrikken.
+- **Åbent:** agenten må ændre app-kode, når planens `uiChange` ikke er "no". Det støder sammen med "Hvem laver hvad". Beslut det, før en UI-opgave går gennem fabrikken.
 
 **Fase 3: Machine Learning** (Claude hjælper, men skriver ikke koden, medmindre Simon specifikt beder om det)
 1. Kør notebooken i Colab (Fil → Upload notesbog).
 2. Saml de rigtige ratings (15 personer × 5 quizzer). Spørg underviseren, om metoden er godkendt.
 3. Skærmbilleder med forklaringer til Wiseflow: det tegnede træ, dybde-sammenligningen, confusion matrices, sammenligningstabellen og anbefalingerne.
 4. Valgfrit: flere brugere (`NUMBER_OF_USERS`). Før `simulate_data.py` køres igen: PR #35 har fjernet tagget `No sign-up`, så fjern det fra `casual`. Husk også, at #33 giver 18 quizzer. Tallene ændrer sig.
-5. Få anbefalingerne ud til Suggest-knappen. Ikke besluttet: publicér modellen på en webserver (ML-ekstraopgaven), eller kør træet i appen.
+5. Få anbefalingerne ud til Suggest-knappen (erstatter den midlertidige regel i `utils/suggestion.js` via `fetchSuggestion` i `services/suggestions.js`). Ikke besluttet: publicér modellen på en webserver (ML-ekstraopgaven), eller kør træet i appen.
 
 **Åbne beslutninger (Simon)**
 - Ollama som reserve, når Gemini-kvoten er brugt.
