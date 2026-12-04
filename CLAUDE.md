@@ -83,7 +83,8 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - Quizzerne er rigtige (`app/data/quizzes.json`). Brugerne og logbøgerne er simulerede: 100 brugere med typerne konkurrence, hygge og budget, ca. 900 rækker.
   - Afleveringen skal sige tydeligt, at dataene er simulerede, hvilke regler scriptet bruger, og at næste skridt er rigtige brugerdata, når appen har brugere.
   - **Regel mod data leakage:** features bygges kun ud fra logbogen indtil nu, og target er næste måned. `user_type`, `user_id` og `quiz_id` er ikke features. `user_type` bruges kun til at tjekke, om modellen fandt typerne.
-- **Ikke afklaret med underviseren:** Simon har spurgt (2026-12-02), om et selvlavet, simuleret datasæt er i orden i stedet for et fra fx Kaggle. Beskeden spørger ikke, om metoden (decision tree/XGBoost) er godkendt, selvom den ikke står på listen.
+  - **Rigtige data (underviserens råd):** 15 personer rater hver 5 quizzer = 75 rækker (person · quiz · rating 1–5). Det er i den lave ende, men løfter projektet, så Simon skaffer dem. Det nuværende target `attends_next_month` kræver en "næste måned", som ratings ikke har. Simon vurderer og retter selv target og features.
+- **Ikke afklaret med underviseren:** om metoden (decision tree/XGBoost) er godkendt, selvom den ikke står på listen.
 - **Filer i `ml/`:**
   - `simulate_data.py`: læser quizzerne og laver datasættet (`python ml/simulate_data.py`, seed 42, giver altid samme data).
   - `pubquiz_interactions.csv`: datasættet (918 rækker, target `attends_next_month`).
@@ -113,18 +114,20 @@ Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er
 **Fase 2: gør appen færdig** (Simon koder, Claude guider)
 - Tomme skærme (`PlaceholderScreen`): Calendar, Map og Logbook (`index`, `new`, `[entryId]`). `LoginForm.js` er tom. Login er kun på Logbook.
 - Detaljesiden mangler `deal`, `prize`, `endTime` og `signUpType`, med designets to varianter (SMS sign-up og book online).
+- **Reviews** (knappen "Reviews" på detaljesiden): samler alle brugeres ratings af quizzen med gennemsnit, antal og de valgfrie reviews (hold, dato, stjerner, tekst). Ratingen skrives i "Log a quiz" ("Your rating counts towards the quiz's average"). "Write a review" åbner "Log a quiz" med quizzen valgt, så en rating altid hører til et besøg i logbogen. Gennemsnittet vises også på detaljesiden, listen og kalenderen. Firebase: ratings og reviews skal kunne læses af alle, mens resten af logbogen er privat. Det er de samme ratings, ML-modellen bygger på.
 - Skærmen "All – tag explanation".
 - Layout på QuizCard og detaljesiden som designet.
 - Firebase: login, logbog (med fotos) og ratings. F10 = synk quizzer til Firestore.
+- **Suggest-knap på Logbook** (ML-anbefalingen i appen): designet er klar (Logbook entries + de fire skærme "Suggest – …"). Arket viser én quiz, brugeren ikke har logget, med "% match", "See quiz" og "Another one", plus tilstandene for få quizzer, henter og fejl. Bygges efter logbogen i Firebase, fordi den kræver brugerens quizzer og ratings. Hvordan modellen når appen, står i Fase 3.
 - Når kortet eller detaljesiden ændres: opdatér blokken "Det viser appen i dag" i `refine-prompt.md`, ellers skriver Refine forkerte acceptkriterier.
 - **Åbent:** agenten må ændre app-kode, når planens `uiChange` ikke er "no". Det støder sammen med "Simon skriver selv al app-kode". Beslut det, før en UI-opgave går gennem fabrikken.
 
 **Fase 3: Machine Learning** (Claude hjælper, men skriver ikke koden, medmindre Simon specifikt beder om det)
 1. Kør notebooken i Colab (Fil → Upload notesbog).
-2. Afvent underviserens svar om det simulerede datasæt. Spørg også, om metoden er godkendt.
+2. Saml de rigtige ratings (15 personer × 5 quizzer). Spørg underviseren, om metoden er godkendt.
 3. Skærmbilleder med forklaringer til Wiseflow: det tegnede træ, dybde-sammenligningen, confusion matrices, sammenligningstabellen og anbefalingerne.
 4. Valgfrit: flere brugere (`NUMBER_OF_USERS`). Før `simulate_data.py` køres igen: PR #35 har fjernet tagget `No sign-up`, så fjern det fra `casual`. Husk også, at #33 giver 18 quizzer. Tallene ændrer sig.
-5. Valgfrit: publicér modellen, så appen kan hente anbefalinger.
+5. Få anbefalingerne ud til Suggest-knappen. Ikke besluttet: publicér modellen på en webserver (ML-ekstraopgaven), eller kør træet i appen.
 
 **Åbne beslutninger (Simon)**
 - Ollama som reserve, når Gemini-kvoten er brugt.
