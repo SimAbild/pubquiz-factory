@@ -8,9 +8,16 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Sådan arbejder vi
 
-- Svar på dansk. Simon er visuel og lærer ved at gøre: små skridt, noget at se efter hvert skridt, ren FØR- og EFTER-kode og en kort nummereret "Det skal du gøre"-liste. Når mønstret sidder, får han en lille opgave med "input → output"-eksempler. `____`-udfyldning og lange tabeller forvirrer. Giv præcise linjehints ved typiske fejl (forkert placeret `}` i JSX-props, `=` i stedet for `=>`, glemt placeholder-tekst).
+- Svar på dansk. Simon er visuel og lærer ved at gøre: små skridt, og noget at se på telefonen efter hvert skridt.
+- **Kodemetoden (app og ML): Simon skriver funktionaliteten selv.** Styling (StyleSheet, farver, layout som designet) skal han ikke lære. Den laver Claude direkte i filerne og siger, hvilke style-navne der er klar (fx `styles.logOut`).
+  1. Status-linje (fx "Login: 2.1 ✅ · 2.2 ← nu") og **hvorfor** i 2–3 linjer.
+  2. **Én kodeblok i chatten: FØR-koden med hints som TODO-kommentarer** indsat præcis der, hvor koden skal stå (`// TODO 1: …`, i JSX `{/* TODO 2: … */}`). Der kommer ingen separat FØR-blok eller hint-liste, fordi det ville gentage det samme. Claude skriver **aldrig** kommentarer ind i Simons filer.
+  3. Hver TODO siger konkret, hvad der skal tilføjes: hvilke metoder og komponenter, hvor de importeres fra, og syntaksen som en lille skabelon. Henvis til lignende kode, han selv har skrevet (fx "minder om handleLogIn i LoginForm.js"). Hints må ikke være vage. Simon ved som regel, hvad der skal bruges og hvornår. Det er syntaksen, han mangler. Giv ikke den færdige løsning.
+  4. Simon skriver koden i filen og siger "tjek koden". Claude tjekker filen og viser så **facit** (ren EFTER-kode uden kommentarer) med en kort forklaring pr. ændring. "facit" = vis den med det samme.
+  5. Forklaringer i i-have-adhd-format (pluginnet `i-have-adhd@i-have-adhd`): næste handling først, nummererede trin, status hver tur, konkret tidsestimat, ingen indledning eller floskler, højst 5 punkter pr. liste.
+  - Kommandoer (`npx expo install …`) og klik i konsoller gives direkte. Kodeblokke har ingen pile, markeringer eller linjenumre. TODO-hints i opgaveblokken er den eneste undtagelse. `____`-udfyldning og lange tabeller forvirrer. Giv præcise linjehints ved typiske fejl (forkert placeret `}` i JSX-props, `=` i stedet for `=>`, glemt placeholder-tekst).
 - **Hvem laver hvad (Simon, 2026-12-02):**
-  - Simon skriver al app-kode. Claude guider.
+  - Simon skriver al app-funktionalitet. Claude guider og laver styling.
   - Claude bygger fabrikken (n8n, scripts, Actions), tester den og forklarer bagefter kort og visuelt, hvad hver del gør.
   - **AI-rapporten: Claude hjælper med at skrive den.** Udgangspunkt: `aflevering/rapport-skelet.md` (PR #38).
   - **AI-prompten:** ordlyden i `factory/prompts/refine-prompt.md` er Claudes, og projektet kræver *"a prompt you have written yourself"*, så Simon omskriver den. Hjælp: `aflevering/prompt-regler.md` (PR #38).
@@ -66,7 +73,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - `priceDkk` er prisen for at deltage (0 = gratis). Pris for et tilbud står i `deal`-teksten.
   - Tagget `Drop-in` dækker også "ingen tilmelding" (tagget `No sign-up` er fjernet, PR #35).
   - Kapiche er fjernet med vilje. Basement mandag starter faktisk 00:00.
-- "Element type is invalid" skyldes tomme `_layout`-filer. Design: `design/Pub Quiz CPH – app screens.html`.
+- "Element type is invalid" skyldes tomme `_layout`-filer eller en komponent importeret fra den forkerte pakke (fx `Pressable` fra `'react'`). Indhold bag headeren på iOS 26 (Liquid Glass): `screenOptions={{ headerTransparent: false }}` på hver `Stack` (sat i `_layout.js` og `logbook/_layout.js`). Design: `design/Pub Quiz CPH – app screens.html`.
 
 ### Machine Learning: decision tree
 
@@ -121,7 +128,7 @@ Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er
 - **Firebase** (projektet `pubquiz-factory`, web-appen findes):
   - **Datamodellen:** `users/{uid}/entries/{entryId}` (privat: quizId, quizName, date, placement, teamName, rating, review) og `ratings/{entryId}` (alle kan læse: quizId, userId, teamName, date, rating, review). Samme id. "Log a quiz" gemmer begge med `writeBatch`. "Name your own" (`quizId: null`) gemmes kun i logbogen. Alle felter skal altid være med (`null`, når de er tomme), og rating er et heltal 1–5. Appen regner gennemsnittet ud fra alle ratings.
   - **Reglerne:** `app/firestore.rules` er deployet (PR #39). Deploy: `npx -y firebase-tools@15.32.1 deploy --only firestore:rules` i `app/`. Emulatoren kræver Java 21 med firebase-tools 15 (maskinen har 17, så `firebase-tools@13.35.1` virker).
-  - **Trinene** (Simon koder): 2) login med LoginForm og auth-persistens (expo.fyi/firebase-js-auth-setup, `npx expo install firebase`, firebase ≥ 12) → 3) "Log a quiz" gemmer → 4) Logbook-listen og tallene → 5) siden for det enkelte besøg → 6) Reviews og gennemsnittet → 7) fotos. Firebase Storage kræver Blaze-planen, så fotos besluttes til sidst.
+  - **Trinene** (Simon koder): 2) login ✅ (LoginForm: log ind, opret konto og log ud; `src/services/firebase.js` med AsyncStorage-persistens; config i `app/.env.local`) → 3) "Log a quiz" gemmer → 4) Logbook-listen og tallene → 5) siden for det enkelte besøg → 6) Reviews og gennemsnittet → 7) fotos. Firebase Storage kræver Blaze-planen, så fotos besluttes til sidst.
   - Appen læser quizzerne fra Firestore `quizzes`, når F10 er lavet (Fase 1, punkt 6).
 - **Suggest-knap på Logbook** (ML-anbefalingen i appen): designet er klar (Logbook entries + de fire skærme "Suggest – …"). Arket viser én quiz, brugeren ikke har logget, med "% match", "See quiz" og "Another one", plus tilstandene for få quizzer, henter og fejl. Bygges efter logbogen i Firebase, fordi den kræver brugerens quizzer og ratings. Hvordan modellen når appen, står i Fase 3.
 - Når kortet eller detaljesiden ændres: opdatér blokken "Det viser appen i dag" i `refine-prompt.md`, ellers skriver Refine forkerte acceptkriterier.
@@ -150,7 +157,7 @@ Seneste session: 2026-12-02 sen aften, stationær. PR #35 er merget, og Neo4j er
 - Fjern `INTAKE_KEY` fra `factory/.env`.
 
 **Maskineskift (bærbar ↔ stationær)**
-- **Ny maskine:** installer Docker Desktop, Node.js LTS og Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials inde fra hver node ("Create new credential"): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163, inkl. Actions: Read and write) → `npm ci` i `app/` → `npx expo start` → Firebase til Claude: `claude plugin marketplace add firebase/agent-skills` → `claude plugin install firebase@firebase` → `npx -y firebase-tools@15.32.1 login` i et eget PowerShell-vindue (spørgsmålene kan ikke besvares via `!`).
+- **Ny maskine:** installer Docker Desktop, Node.js LTS og Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials inde fra hver node ("Create new credential"): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163, inkl. Actions: Read and write) → kopiér `app/.env.local` manuelt (Firebase-config, aldrig i Git) → `npm ci` i `app/` → `npx expo start` → ADHD-pluginnet: `claude plugin marketplace add ayghri/i-have-adhd` → `claude plugin install i-have-adhd@i-have-adhd` → Firebase til Claude: `claude plugin marketplace add firebase/agent-skills` → `claude plugin install firebase@firebase` → `npx -y firebase-tools@15.32.1 login` i et eget PowerShell-vindue (spørgsmålene kan ikke besvares via `!`).
 - **Før skift:** `scripts\export-workflows.ps1` → commit → push → `unpublish:workflow --id=SamtaleWorkflow1` (Samtale er det eneste workflow, der poller, og må kun køre på én maskine).
 - **Efter skift:** `git pull` → `npm ci` i `app/` → `scripts\import-workflows.ps1` → vælg credentials i noderne igen ("Neo4j – synk quizzer": Neo4j; "Refine": Neo4j, Gemini og GitHub; "Samtale": GitHub i "Hent åbne issues", "Start runneren" og de tre "Sæt …"-noder) → `publish:workflow --id=Rf3nQzPl4nWrk001` (Refine **først**) → `publish:workflow --id=SamtaleWorkflow1` → `docker compose -f factory/docker-compose.yml restart n8n` → tjek efter 1–2 min under Executions, at Samtale har kørt → kør "Neo4j – synk quizzer" én gang.
 - `import:workflow` afpublicerer, og n8n starter ikke altid Samtales timer igen uden genstart. `list:workflow --active=true` viser kun databasen, ikke om timeren kører.
