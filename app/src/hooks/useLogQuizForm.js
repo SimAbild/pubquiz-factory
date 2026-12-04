@@ -49,6 +49,10 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         }
     }
 
+    function removePhoto(photoUri) {
+        setPhotoUris((currentUris) => currentUris.filter((uri) => uri !== photoUri));
+    }
+
     async function saveEntryWithPhotos(entry) {
         entryIdRef.current ??= createLogEntryId(userId);
         await uploadEntryPhotos(userId, entryIdRef.current, photoUris);
@@ -86,6 +90,7 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         selectOwnQuiz,
         photoUris,
         addPhotos,
+        removePhoto,
         save,
         error,
         isSaving,

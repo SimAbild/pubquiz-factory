@@ -1,16 +1,19 @@
+import {useState} from 'react';
 import {Alert, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
-import {Image} from 'expo-image';
 import {COLORS} from '../../constants/colors';
 import {SCREEN_PADDING} from '../../constants/layout';
 import {PHOTO_SOURCES} from '../../constants/logbook';
 import Button from './Button';
+import PhotoThumbnail from './photoGrid/PhotoThumbnail';
+import PhotoViewer from './photoGrid/PhotoViewer';
 
 const PHOTOS_PER_ROW = 3;
 const PHOTO_GAP = 8;
 
-export default function PhotoGrid({photoUrls, isUploading, error, onAddPhotos}) {
+export default function PhotoGrid({photoUrls, isUploading, error, onAddPhotos, onRemovePhoto}) {
     const {width: screenWidth} = useWindowDimensions();
     const photoSize = getPhotoSize(screenWidth);
+    const [shownPhotoUrl, setShownPhotoUrl] = useState(null);
 
     function handleAddPhotos() {
         Alert.alert('Add photos', undefined, [
@@ -36,15 +39,16 @@ export default function PhotoGrid({photoUrls, isUploading, error, onAddPhotos}) 
             {photoUrls.length === 0 && !error && <Text style={styles.empty}>No photos yet</Text>}
             <View style={styles.grid}>
                 {photoUrls.map((photoUrl) => (
-                    <Image
+                    <PhotoThumbnail
                         key={photoUrl}
-                        source={{uri: photoUrl}}
-                        style={[styles.photo, {width: photoSize, height: photoSize}]}
-                        contentFit="cover"
-                        onError={(event) => console.warn('Could not show photo', photoUrl, event.error)}
+                        photoUrl={photoUrl}
+                        size={photoSize}
+                        onPress={() => setShownPhotoUrl(photoUrl)}
+                        onRemove={onRemovePhoto ? () => onRemovePhoto(photoUrl) : undefined}
                     />
                 ))}
             </View>
+            <PhotoViewer photoUrl={shownPhotoUrl} onClose={() => setShownPhotoUrl(null)} />
         </View>
     );
 }
@@ -57,7 +61,6 @@ const styles = StyleSheet.create({
     error: {color: COLORS.error},
     empty: {fontSize: 14, color: COLORS.mutedText},
     grid: {flexDirection: 'row', flexWrap: 'wrap', gap: PHOTO_GAP},
-    photo: {borderRadius: 14, backgroundColor: COLORS.divider},
 });
 
 function getPhotoSize(screenWidth) {

@@ -13,4 +13,6 @@ export const COLORS = {
     error: '#B91C1C',
     mapPin: '#57534E',
     backdrop: 'rgba(27, 26, 23, 0.35)',
+    closeButton: 'rgba(27, 26, 23, 0.7)',
+    photoViewer: '#000000',
 };

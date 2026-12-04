@@ -84,7 +84,12 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
                 multiline
                 inputStyle={styles.reviewInput}
             />
-            <PhotoGrid photoUrls={form.photoUris} isUploading={form.isSaving} onAddPhotos={form.addPhotos} />
+            <PhotoGrid
+                photoUrls={form.photoUris}
+                isUploading={form.isSaving}
+                onAddPhotos={form.addPhotos}
+                onRemovePhoto={form.removePhoto}
+            />
             {form.error && <Text style={styles.error}>{form.error}</Text>}
             <Button title={form.isSaving ? 'Saving…' : 'Save to logbook'} onPress={form.save} isDisabled={form.isSaving} />
         </ScrollView>
