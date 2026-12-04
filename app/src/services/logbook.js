@@ -1,4 +1,4 @@
-import {collection, doc, writeBatch} from 'firebase/firestore';
+import {collection, doc, onSnapshot, orderBy, query, writeBatch} from 'firebase/firestore';
 import {db} from './firebase';
 
 export async function saveLogEntry(userId, entry) {
@@ -11,6 +11,11 @@ export async function saveLogEntry(userId, entry) {
     await batch.commit();
 }
 
+export function listenToLogEntries(userId, onChange) {
+    const newestFirst = query(collection(db, 'users', userId, 'entries'), orderBy('date', 'desc'));
+    return onSnapshot(newestFirst, (snapshot) => onChange(snapshot.docs.map(toLogEntry)));
+}
+
 function createRating(userId, entry) {
     return {
         quizId: entry.quizId,
@@ -20,4 +25,9 @@ function createRating(userId, entry) {
         rating: entry.rating,
         review: entry.review,
     };
+}
+
+function toLogEntry(entryDocument) {
+    const entry = entryDocument.data();
+    return {...entry, id: entryDocument.id, date: entry.date.toDate()};
 }

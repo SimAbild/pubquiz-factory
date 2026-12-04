@@ -1,4 +1,5 @@
-import {MAX_PLACEMENT, SAVE_ERROR_MESSAGES} from '../constants/logbook';
+import {MAX_PLACEMENT, SAVE_ERROR_MESSAGES, WINNING_PLACEMENT} from '../constants/logbook';
+import {TAG_COLORS} from '../constants/tags';
 
 export function createLogEntry({quiz, ownQuizName, date, placement, teamName, rating, review}) {
     return {
@@ -30,6 +31,10 @@ export function validateLogEntry(entry) {
 
 export function getSaveErrorMessage(error) {
     return SAVE_ERROR_MESSAGES[error.code] ?? `Could not save the quiz (${error.code ?? error.message}). Try again.`;
+}
+
+export function getPlacementColors(placement) {
+    return placement === WINNING_PLACEMENT ? TAG_COLORS.yellow : TAG_COLORS.neutral;
 }
 
 function isValidPlacement(placement) {

@@ -1,11 +1,31 @@
-import { WEEK_DAYS } from '../constants/days';
+import {WEEK_DAYS} from '../constants/days';
 
-// JavaScript's getDay() starts the week on Sunday (0). WEEK_DAYS starts on Monday.
+const JAVASCRIPT_MONDAY_OFFSET = 6;
+const DAYS_IN_WEEK = 7;
+
 export function getTodayName() {
-  const mondayBasedIndex = (new Date().getDay() + 6) % 7;
-  return WEEK_DAYS[mondayBasedIndex];
+    return WEEK_DAYS[getMondayBasedDayIndex(new Date())];
 }
 
 export function getShortDayName(day) {
-  return day.slice(0, 3);
+    return day.slice(0, 3);
+}
+
+export function getCurrentWeek() {
+    const today = new Date();
+    const monday = addDays(today, -getMondayBasedDayIndex(today));
+    return WEEK_DAYS.map((dayName, index) => ({dayName, date: addDays(monday, index)}));
+}
+
+function getMondayBasedDayIndex(date) {
+    return (date.getDay() + JAVASCRIPT_MONDAY_OFFSET) % DAYS_IN_WEEK;
+}
+
+function addDays(date, numberOfDays) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + numberOfDays);
+}
+
+export function getNeighbourDay(day, step) {
+    const dayIndex = WEEK_DAYS.indexOf(day);
+    return WEEK_DAYS[(dayIndex + step + DAYS_IN_WEEK) % DAYS_IN_WEEK];
 }
