@@ -5,10 +5,11 @@ import {COLORS} from '../../constants/colors';
 import {SCREEN_PADDING} from '../../constants/layout';
 import useRatings from '../../hooks/useRatings';
 import {getAllQuizzes, getAllTags} from '../../services/quizzes';
-import {getCurrentWeek, getTodayName} from '../../utils/days';
-import {formatCount, formatDayAndMonth} from '../../utils/format';
+import {getCurrentWeek, getDateOfDay, getTodayName} from '../../utils/days';
+import {formatDaySubtitle} from '../../utils/format';
 import {filterQuizzesByTag, getQuizzesForDay} from '../../utils/quizzes';
 import {summarizeRatingsByQuiz} from '../../utils/ratings';
+import {getQuizRoute} from '../../utils/routes';
 import {getTagDescription, getTagNamesInUse} from '../../utils/tags';
 import ScreenTitle from '../../components/shared/ScreenTitle';
 import TabScreen from '../../components/shared/TabScreen';
@@ -28,8 +29,7 @@ export default function AllQuizzesScreen() {
 
     const ratingSummaries = summarizeRatingsByQuiz(ratings);
     const quizzesShown = filterQuizzesByTag(getQuizzesForDay(quizzes, selectedDay), selectedTag);
-    const selectedDate = week.find((weekDay) => weekDay.dayName === selectedDay).date;
-    const subtitle = `${selectedDay} ${formatDayAndMonth(selectedDate)} · ${formatCount(quizzesShown.length, 'quiz', 'quizzes')}`;
+    const subtitle = formatDaySubtitle(selectedDay, getDateOfDay(week, selectedDay), quizzesShown.length);
 
     return (
         <TabScreen>
@@ -48,7 +48,7 @@ export default function AllQuizzesScreen() {
                     <QuizCard
                         quiz={item}
                         ratingSummary={ratingSummaries[item.id]}
-                        onPress={() => router.push(`/quiz/${item.id}`)}
+                        onPress={() => router.push(getQuizRoute(item.id))}
                         onPressTag={setExplainedTag}
                     />
                 )}

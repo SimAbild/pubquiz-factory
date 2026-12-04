@@ -8,7 +8,7 @@ export default function QuizField({quizzes, selectedQuiz, isNamingOwnQuiz, onSel
     const [isOpen, setIsOpen] = useState(false);
     const hasChoice = Boolean(selectedQuiz) || isNamingOwnQuiz;
 
-    function toggleList() {
+    function handleToggleList() {
         setIsOpen(!isOpen);
     }
 
@@ -25,7 +25,7 @@ export default function QuizField({quizzes, selectedQuiz, isNamingOwnQuiz, onSel
     return (
         <View style={styles.field}>
             <FieldLabel text="Quiz" />
-            <Pressable style={styles.dropdown} onPress={toggleList}>
+            <Pressable style={styles.dropdown} onPress={handleToggleList}>
                 <Text style={hasChoice ? styles.choice : styles.placeholder}>
                     {getDropdownText(selectedQuiz, isNamingOwnQuiz)}
                 </Text>

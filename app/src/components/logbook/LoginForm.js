@@ -1,67 +1,52 @@
-import {useState} from 'react';
 import {Pressable, StyleSheet, Text} from 'react-native';
 import {COLORS} from '../../constants/colors';
-import {createAccount, logIn} from '../../services/auth';
+import useLoginForm from '../../hooks/useLoginForm';
 import Button from '../shared/Button';
 import Card from '../shared/Card';
 import TextField from '../shared/TextField';
 
+const LOG_IN_TEXTS = {
+    title: 'Log in to continue',
+    buttonTitle: 'Log in',
+    switchQuestion: 'No account? ',
+    switchLink: 'Create one',
+};
+
+const CREATE_ACCOUNT_TEXTS = {
+    title: 'Create an account',
+    buttonTitle: 'Create account',
+    switchQuestion: 'Have an account? ',
+    switchLink: 'Log in',
+};
+
 export default function LoginForm() {
-    const [email, setEmail] = useState('');
-    const [password, setPassword] = useState('');
-    const [error, setError] = useState(null);
-    const [isCreatingAccount, setIsCreatingAccount] = useState(false);
-
-    async function handleLogIn() {
-        setError(null);
-        try {
-            await logIn(email, password);
-        } catch {
-            setError('Wrong email or password');
-        }
-    }
-
-    function switchMode() {
-        setIsCreatingAccount(!isCreatingAccount);
-        setError(null);
-    }
-
-    async function handleCreateAccount() {
-        setError(null);
-        try {
-            await createAccount(email, password);
-        } catch {
-            setError('Could not create account. Check the email and make sure the password has at least 6 characters');
-        }
-    }
+    const form = useLoginForm();
+    const texts = form.isCreatingAccount ? CREATE_ACCOUNT_TEXTS : LOG_IN_TEXTS;
 
     return (
         <Card style={styles.form}>
-            <Text style={styles.title}>{isCreatingAccount ? 'Create an account' : 'Log in to continue'}</Text>
+            <Text style={styles.title}>{texts.title}</Text>
             <TextField
                 label="Email"
                 placeholder="you@example.com"
-                value={email}
-                onChangeText={setEmail}
+                value={form.email}
+                onChangeText={form.setEmail}
                 autoCapitalize="none"
                 keyboardType="email-address"
             />
             <TextField
                 label="Password"
                 placeholder="At least 6 characters"
-                value={password}
-                onChangeText={setPassword}
+                value={form.password}
+                onChangeText={form.setPassword}
                 secureTextEntry
             />
-            {error && <Text style={styles.error}>{error}</Text>}
-            <Button
-                title={isCreatingAccount ? 'Create account' : 'Log in'}
-                onPress={isCreatingAccount ? handleCreateAccount : handleLogIn}
-            />
-            <Pressable onPress={switchMode}>
+            {form.error && <Text style={styles.error}>{form.error}</Text>}
+            <Button title={texts.buttonTitle} onPress={form.submit} />
+            <Pressable onPress={form.switchMode}>
                 <Text style={styles.switchText}>
-                    {isCreatingAccount ? 'Have an account? ' : 'No account? '}
-                    <Text style={styles.switchLink}>{isCreatingAccount ? 'Log in' : 'Create one'}</Text>
+                    {texts.switchQuestion}
+                    <Text style={styles.switchLink}>{texts.switchLink}</Text>
                 </Text>
             </Pressable>
         </Card>

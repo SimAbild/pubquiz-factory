@@ -7,6 +7,7 @@ import {getAllQuizzes} from '../../../services/quizzes';
 import {formatCount, formatQuizSubtitle} from '../../../utils/format';
 import {getQuizById, getQuizTitle} from '../../../utils/quizzes';
 import {getRatingsForQuiz, summarizeRatings} from '../../../utils/ratings';
+import {getQuizReviewsRoute} from '../../../utils/routes';
 import RatingSummaryLine from '../../../components/shared/RatingSummaryLine';
 import ScreenTitle from '../../../components/shared/ScreenTitle';
 import TagList from '../../../components/shared/TagList';
@@ -36,7 +37,7 @@ export default function QuizDetailScreen() {
                 <QuizInfoBoxes quiz={quiz} />
             </ScrollView>
             <View style={styles.actions}>
-                <QuizActionButtons quiz={quiz} onPressReviews={() => router.push(`/quiz/${quiz.id}/reviews`)} />
+                <QuizActionButtons quiz={quiz} onPressReviews={() => router.push(getQuizReviewsRoute(quiz.id))} />
             </View>
         </View>
     );

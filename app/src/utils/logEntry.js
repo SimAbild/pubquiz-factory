@@ -1,4 +1,4 @@
-import {MAX_PLACEMENT, SAVE_ERROR_MESSAGES, WINNING_PLACEMENT} from '../constants/logbook';
+import {MAX_PLACEMENT, MIN_PLACEMENT, SAVE_ERROR_MESSAGES, WINNING_PLACEMENT} from '../constants/logbook';
 import {TAG_COLORS} from '../constants/tags';
 
 export function createLogEntry({quiz, ownQuizName, date, placement, teamName, rating, review}) {
@@ -24,7 +24,7 @@ export function validateLogEntry(entry) {
         return 'Give the quiz a rating';
     }
     if (entry.placement !== null && !isValidPlacement(entry.placement)) {
-        return `Placement must be a number from 1 to ${MAX_PLACEMENT}`;
+        return `Placement must be a number from ${MIN_PLACEMENT} to ${MAX_PLACEMENT}`;
     }
     return null;
 }
@@ -38,5 +38,5 @@ export function getPlacementColors(placement) {
 }
 
 function isValidPlacement(placement) {
-    return Number.isInteger(placement) && placement >= 1 && placement <= MAX_PLACEMENT;
+    return Number.isInteger(placement) && placement >= MIN_PLACEMENT && placement <= MAX_PLACEMENT;
 }

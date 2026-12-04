@@ -2,6 +2,7 @@ export const RATING_VALUES = [1, 2, 3, 4, 5];
 export const MIN_RATING = 1;
 export const MAX_RATING = 5;
 export const WINNING_PLACEMENT = 1;
+export const MIN_PLACEMENT = 1;
 export const MAX_PLACEMENT = 200;
 export const MAX_PLACEMENT_LENGTH = 3;
 export const MAX_QUIZ_NAME_LENGTH = 100;
@@ -12,6 +13,11 @@ export const MIN_ENTRIES_FOR_SUGGESTION = 3;
 export const SAVE_ERROR_MESSAGES = {
     'permission-denied': 'The logbook refused the entry (permission-denied). Try logging out and in again.',
     'unavailable': 'No connection to the logbook. Check your internet and try again.',
+};
+
+export const AUTH_ERROR_MESSAGES = {
+    logIn: 'Wrong email or password',
+    createAccount: 'Could not create account. Check the email and make sure the password has at least 6 characters',
 };
 
 export const LOGGABLE_FIELDS = ['Quiz name or "Name your own"', 'Date', 'Placement', 'Team name', 'Rating 1–5'];

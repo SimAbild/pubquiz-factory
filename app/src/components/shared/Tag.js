@@ -1,8 +1,7 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
 import {getTagColors} from '../../utils/tags';
 
-export default function Tag({name, onPress}) {
-    const colors = getTagColors(name);
+export default function Tag({name, colors = getTagColors(name), onPress}) {
     return (
         <Pressable style={[styles.tag, {backgroundColor: colors.background}]} onPress={onPress} disabled={!onPress}>
             <Text style={[styles.name, {color: colors.text}]}>{name}</Text>

@@ -4,11 +4,11 @@ const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
 
 export function getQuizzesForDay(quizzes, day) {
-    return sortQuizzesByStartTime(quizzes.filter((quiz) => quiz.days.includes(day)));
+    return sortQuizzesByStartTime(filterQuizzesByDay(quizzes, day));
 }
 
 export function countQuizzesForDay(quizzes, day) {
-    return getQuizzesForDay(quizzes, day).length;
+    return filterQuizzesByDay(quizzes, day).length;
 }
 
 export function getQuizById(quizzes, id) {
@@ -24,7 +24,7 @@ export function filterQuizzesByTag(quizzes, tagName) {
 }
 
 export function getQuizzesWithLocation(quizzes) {
-    return quizzes.filter((quiz) => quiz.latitude !== null && quiz.longitude !== null);
+    return quizzes.filter(hasLocation);
 }
 
 export function getQuizTitle(quiz) {
@@ -36,7 +36,7 @@ export function getStreetAddress(quiz) {
 }
 
 export function getDestination(quiz) {
-    if (quiz.latitude !== null && quiz.longitude !== null) {
+    if (hasLocation(quiz)) {
         return `${quiz.latitude},${quiz.longitude}`;
     }
     return quiz.address ?? `${getQuizTitle(quiz)}, København`;
@@ -44,6 +44,14 @@ export function getDestination(quiz) {
 
 export function describeSignUp(quiz) {
     return SIGN_UP_DESCRIPTIONS[quiz.signUpType] ?? SIGN_UP_DESCRIPTIONS.unknown;
+}
+
+function filterQuizzesByDay(quizzes, day) {
+    return quizzes.filter((quiz) => quiz.days.includes(day));
+}
+
+function hasLocation(quiz) {
+    return quiz.latitude !== null && quiz.longitude !== null;
 }
 
 function sortQuizzesByStartTime(quizzes) {

@@ -10,6 +10,7 @@ import {getAllQuizzes} from '../../services/quizzes';
 import {openDirections} from '../../services/externalLinks';
 import {getTodayName} from '../../utils/days';
 import {getQuizById, getQuizzesForDay, getQuizzesWithLocation} from '../../utils/quizzes';
+import {getQuizRoute} from '../../utils/routes';
 import MapDayHeader from '../../components/map/MapDayHeader';
 import QuizMapCard from '../../components/map/QuizMapCard';
 
@@ -55,7 +56,7 @@ export default function MapScreen() {
             {selectedQuiz && (
                 <QuizMapCard
                     quiz={selectedQuiz}
-                    onPressDetails={() => router.push(`/quiz/${selectedQuiz.id}`)}
+                    onPressDetails={() => router.push(getQuizRoute(selectedQuiz.id))}
                     onPressDirections={() => openDirections(selectedQuiz)}
                 />
             )}

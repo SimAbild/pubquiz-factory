@@ -30,8 +30,8 @@ export default function useEntryPhotos(userId, entryId) {
         setError(null);
         setIsUploading(true);
         try {
-            await uploadEntryPhoto(userId, entryId, imageUri);
-            setPhotoUrls(await listEntryPhotoUrls(userId, entryId));
+            const photoUrl = await uploadEntryPhoto(userId, entryId, imageUri);
+            setPhotoUrls((currentUrls) => [...currentUrls, photoUrl]);
         } catch (uploadError) {
             console.warn('Could not upload photo', uploadError);
             setError('Could not upload the photo. Try again.');

@@ -1,5 +1,5 @@
 import {ScrollView, StyleSheet} from 'react-native';
-import {useLocalSearchParams} from 'expo-router';
+import {router, useLocalSearchParams} from 'expo-router';
 import {COLORS} from '../constants/colors';
 import {SCREEN_PADDING} from '../constants/layout';
 import useSignedInUser from '../hooks/useSignedInUser';
@@ -18,7 +18,7 @@ export default function LogQuizScreen() {
         );
     }
 
-    return <LogQuizForm userId={user.uid} initialQuizId={quizId ?? null} />;
+    return <LogQuizForm userId={user.uid} initialQuizId={quizId ?? null} onSaved={() => router.back()} />;
 }
 
 const styles = StyleSheet.create({

@@ -10,13 +10,13 @@ export default function DatePicker({date, onChangeDate}) {
         }
     }
 
-    function openAndroidPicker() {
+    function handleOpenAndroidPicker() {
         DateTimePickerAndroid.open({value: date, mode: 'date', maximumDate: new Date(), onChange: handleChange});
     }
 
     if (Platform.OS === 'android') {
         return (
-            <Pressable style={styles.androidField} onPress={openAndroidPicker}>
+            <Pressable style={styles.androidField} onPress={handleOpenAndroidPicker}>
                 <Text style={styles.androidValue}>{formatDate(date)}</Text>
             </Pressable>
         );

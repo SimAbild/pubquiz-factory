@@ -14,6 +14,7 @@ export async function uploadEntryPhoto(userId, entryId, imageUri) {
     const image = await response.blob();
     const photoRef = ref(getEntryPhotosRef(userId, entryId), `${Date.now()}.jpg`);
     await uploadBytes(photoRef, image, {contentType: 'image/jpeg'});
+    return getDownloadURL(photoRef);
 }
 
 export async function listEntryPhotoUrls(userId, entryId) {

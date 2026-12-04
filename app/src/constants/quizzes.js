@@ -3,7 +3,7 @@ export const QUIZZES_SHOWN_PER_CALENDAR_DAY = 4;
 export const UNNAMED_QUIZ_TITLE = 'Quiz Night';
 
 export const SIGN_UP_DESCRIPTIONS = {
-    'online': 'Book online through the button below',
+    'online': 'Sign up online',
     'door': 'Sign up at the door',
     'drop-in': 'Just show up, no sign-up needed',
     'email': 'Sign up by email',

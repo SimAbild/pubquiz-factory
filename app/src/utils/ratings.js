@@ -10,9 +10,9 @@ export function summarizeRatings(ratings) {
 }
 
 export function summarizeRatingsByQuiz(ratings) {
-    const quizIds = [...new Set(ratings.map((rating) => rating.quizId))];
+    const ratingsByQuiz = groupRatingsByQuiz(ratings);
     return Object.fromEntries(
-        quizIds.map((quizId) => [quizId, summarizeRatings(getRatingsForQuiz(ratings, quizId))]),
+        Object.entries(ratingsByQuiz).map(([quizId, quizRatings]) => [quizId, summarizeRatings(quizRatings)]),
     );
 }
 
@@ -24,4 +24,15 @@ export function getRatingsForQuiz(ratings, quizId) {
 
 export function getReviews(ratings) {
     return ratings.filter((rating) => rating.review !== null);
+}
+
+function groupRatingsByQuiz(ratings) {
+    const ratingsByQuiz = {};
+    for (const rating of ratings) {
+        if (!ratingsByQuiz[rating.quizId]) {
+            ratingsByQuiz[rating.quizId] = [];
+        }
+        ratingsByQuiz[rating.quizId].push(rating);
+    }
+    return ratingsByQuiz;
 }

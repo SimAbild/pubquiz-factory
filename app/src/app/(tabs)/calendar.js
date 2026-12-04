@@ -7,6 +7,7 @@ import {getCurrentWeek, getTodayName} from '../../utils/days';
 import {formatWeekRange} from '../../utils/format';
 import {getQuizzesForDay} from '../../utils/quizzes';
 import {summarizeRatingsByQuiz} from '../../utils/ratings';
+import {getQuizRoute} from '../../utils/routes';
 import ScreenTitle from '../../components/shared/ScreenTitle';
 import TabScreen from '../../components/shared/TabScreen';
 import CalendarDay from '../../components/calendar/CalendarDay';
@@ -30,7 +31,7 @@ export default function CalendarScreen() {
                         quizzes={getQuizzesForDay(quizzes, dayName)}
                         ratingSummaries={ratingSummaries}
                         isToday={dayName === todayName}
-                        onPressQuiz={(quizId) => router.push(`/quiz/${quizId}`)}
+                        onPressQuiz={(quizId) => router.push(getQuizRoute(quizId))}
                     />
                 ))}
             </ScrollView>

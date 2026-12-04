@@ -25,6 +25,10 @@ function addDays(date, numberOfDays) {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate() + numberOfDays);
 }
 
+export function getDateOfDay(week, dayName) {
+    return week.find((weekDay) => weekDay.dayName === dayName).date;
+}
+
 export function getNeighbourDay(day, step) {
     const dayIndex = WEEK_DAYS.indexOf(day);
     return WEEK_DAYS[(dayIndex + step + DAYS_IN_WEEK) % DAYS_IN_WEEK];

@@ -5,6 +5,7 @@ import {SCREEN_PADDING} from '../../../constants/layout';
 import useRatings from '../../../hooks/useRatings';
 import {formatCount} from '../../../utils/format';
 import {getRatingsForQuiz, getReviews, summarizeRatings} from '../../../utils/ratings';
+import {getLogQuizRouteForQuiz} from '../../../utils/routes';
 import Button from '../../../components/shared/Button';
 import RatingSummaryLine from '../../../components/shared/RatingSummaryLine';
 import ScreenTitle from '../../../components/shared/ScreenTitle';
@@ -36,7 +37,7 @@ export default function ReviewsScreen() {
                 ListEmptyComponent={<Text style={styles.empty}>No reviews yet. Be the first to write one.</Text>}
             />
             <View style={styles.footer}>
-                <Button title="Write a review" onPress={() => router.push(`/log-quiz?quizId=${id}`)} />
+                <Button title="Write a review" onPress={() => router.push(getLogQuizRouteForQuiz(id))} />
             </View>
         </View>
     );

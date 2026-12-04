@@ -1,6 +1,4 @@
-import {useState} from 'react';
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
-import {router} from 'expo-router';
 import {COLORS} from '../../constants/colors';
 import {SCREEN_PADDING} from '../../constants/layout';
 import {
@@ -9,10 +7,7 @@ import {
     MAX_REVIEW_LENGTH,
     MAX_TEAM_NAME_LENGTH,
 } from '../../constants/logbook';
-import {saveLogEntry} from '../../services/logbook';
-import {getAllQuizzes} from '../../services/quizzes';
-import {createLogEntry, getSaveErrorMessage, validateLogEntry} from '../../utils/logEntry';
-import {getQuizById, sortQuizzesByName} from '../../utils/quizzes';
+import useLogQuizForm from '../../hooks/useLogQuizForm';
 import Button from '../shared/Button';
 import FieldLabel from '../shared/FieldLabel';
 import ScreenTitle from '../shared/ScreenTitle';
@@ -21,50 +16,9 @@ import DatePicker from './DatePicker';
 import QuizField from './QuizField';
 import StarRating from './StarRating';
 
-export default function LogQuizForm({userId, initialQuizId}) {
-    const quizzes = sortQuizzesByName(getAllQuizzes());
-    const [selectedQuizId, setSelectedQuizId] = useState(initialQuizId);
-    const [isNamingOwnQuiz, setIsNamingOwnQuiz] = useState(false);
-    const [ownQuizName, setOwnQuizName] = useState('');
-    const [date, setDate] = useState(new Date());
-    const [placement, setPlacement] = useState('');
-    const [teamName, setTeamName] = useState('');
-    const [rating, setRating] = useState(null);
-    const [review, setReview] = useState('');
-    const [error, setError] = useState(null);
-    const [isSaving, setIsSaving] = useState(false);
-
-    const selectedQuiz = getQuizById(quizzes, selectedQuizId);
-
-    function handleSelectQuiz(quizId) {
-        setSelectedQuizId(quizId);
-        setIsNamingOwnQuiz(false);
-    }
-
-    function handleSelectOwnQuiz() {
-        setSelectedQuizId(null);
-        setIsNamingOwnQuiz(true);
-    }
-
-    async function handleSave() {
-        const entry = createLogEntry({quiz: selectedQuiz, ownQuizName, date, placement, teamName, rating, review});
-        const validationError = validateLogEntry(entry);
-        if (validationError) {
-            setError(validationError);
-            return;
-        }
-
-        setError(null);
-        setIsSaving(true);
-        try {
-            await saveLogEntry(userId, entry);
-            router.back();
-        } catch (saveError) {
-            console.warn('Could not save log entry', saveError);
-            setError(getSaveErrorMessage(saveError));
-            setIsSaving(false);
-        }
-    }
+export default function LogQuizForm({userId, initialQuizId, onSaved}) {
+    const form = useLogQuizForm({userId, initialQuizId, onSaved});
+    const {fields, changeField} = form;
 
     return (
         <ScrollView
@@ -75,31 +29,31 @@ export default function LogQuizForm({userId, initialQuizId}) {
         >
             <ScreenTitle title="Log a quiz" />
             <QuizField
-                quizzes={quizzes}
-                selectedQuiz={selectedQuiz}
-                isNamingOwnQuiz={isNamingOwnQuiz}
-                onSelectQuiz={handleSelectQuiz}
-                onSelectOwnQuiz={handleSelectOwnQuiz}
+                quizzes={form.quizzes}
+                selectedQuiz={form.selectedQuiz}
+                isNamingOwnQuiz={form.isNamingOwnQuiz}
+                onSelectQuiz={form.selectQuiz}
+                onSelectOwnQuiz={form.selectOwnQuiz}
             />
-            {isNamingOwnQuiz && (
+            {form.isNamingOwnQuiz && (
                 <TextField
                     label="Quiz name"
                     placeholder="Which quiz was it?"
-                    value={ownQuizName}
-                    onChangeText={setOwnQuizName}
+                    value={fields.ownQuizName}
+                    onChangeText={(ownQuizName) => changeField('ownQuizName', ownQuizName)}
                     maxLength={MAX_QUIZ_NAME_LENGTH}
                 />
             )}
             <View style={styles.row}>
                 <View style={[styles.field, styles.halfWidth]}>
                     <FieldLabel text="Date" />
-                    <DatePicker date={date} onChangeDate={setDate} />
+                    <DatePicker date={fields.date} onChangeDate={(date) => changeField('date', date)} />
                 </View>
                 <TextField
                     label="Placement"
                     placeholder="Optional"
-                    value={placement}
-                    onChangeText={setPlacement}
+                    value={fields.placement}
+                    onChangeText={(placement) => changeField('placement', placement)}
                     keyboardType="number-pad"
                     maxLength={MAX_PLACEMENT_LENGTH}
                     style={styles.halfWidth}
@@ -108,26 +62,26 @@ export default function LogQuizForm({userId, initialQuizId}) {
             <TextField
                 label="Team name"
                 placeholder="Your team"
-                value={teamName}
-                onChangeText={setTeamName}
+                value={fields.teamName}
+                onChangeText={(teamName) => changeField('teamName', teamName)}
                 maxLength={MAX_TEAM_NAME_LENGTH}
             />
             <View style={styles.field}>
                 <FieldLabel text="Rating" />
-                <StarRating rating={rating} onChangeRating={setRating} />
-                {!isNamingOwnQuiz && <Text style={styles.hint}>Your rating counts towards the quiz’s average.</Text>}
+                <StarRating rating={fields.rating} onChangeRating={(rating) => changeField('rating', rating)} />
+                {!form.isNamingOwnQuiz && <Text style={styles.hint}>Your rating counts towards the quiz’s average.</Text>}
             </View>
             <TextField
                 label="Review (optional)"
                 placeholder="How was the quiz? Others can read this under Reviews."
-                value={review}
-                onChangeText={setReview}
+                value={fields.review}
+                onChangeText={(review) => changeField('review', review)}
                 maxLength={MAX_REVIEW_LENGTH}
                 multiline
                 inputStyle={styles.reviewInput}
             />
-            {error && <Text style={styles.error}>{error}</Text>}
-            <Button title={isSaving ? 'Saving…' : 'Save to logbook'} onPress={handleSave} isDisabled={isSaving} />
+            {form.error && <Text style={styles.error}>{form.error}</Text>}
+            <Button title={form.isSaving ? 'Saving…' : 'Save to logbook'} onPress={form.save} isDisabled={form.isSaving} />
         </ScrollView>
     );
 }

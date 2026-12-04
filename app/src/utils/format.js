@@ -49,6 +49,10 @@ export function formatQuizSubtitle(quiz) {
     return `${quizTitle} · ${formatDayList(quiz.days)}, ${formatTimeRange(quiz.startTime, quiz.endTime)}`;
 }
 
+export function formatDaySubtitle(dayName, date, quizCount) {
+    return `${dayName} ${formatDayAndMonth(date)} · ${formatCount(quizCount, 'quiz', 'quizzes')}`;
+}
+
 export function formatQuizLabel(quiz) {
     return `${quiz.name} · ${quiz.days.join(', ')}`;
 }
@@ -62,11 +66,10 @@ export function formatDayAndMonth(date) {
 }
 
 export function formatWeekRange(firstDate, lastDate) {
-    const lastDay = lastDate.toLocaleDateString(LOCALE, {day: 'numeric', month: 'long'});
     if (firstDate.getMonth() === lastDate.getMonth()) {
-        return `${firstDate.getDate()}–${lastDay}`;
+        return `${firstDate.getDate()}–${formatDayAndFullMonth(lastDate)}`;
     }
-    return `${firstDate.toLocaleDateString(LOCALE, {day: 'numeric', month: 'long'})} – ${lastDay}`;
+    return `${formatDayAndFullMonth(firstDate)} – ${formatDayAndFullMonth(lastDate)}`;
 }
 
 export function formatPlacement(placement) {
@@ -83,6 +86,10 @@ export function formatAverage(average) {
 
 export function formatCount(count, singular, plural) {
     return `${count} ${count === 1 ? singular : plural}`;
+}
+
+function formatDayAndFullMonth(date) {
+    return date.toLocaleDateString(LOCALE, {day: 'numeric', month: 'long'});
 }
 
 function formatOrdinal(number) {
