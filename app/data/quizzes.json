@@ -165,10 +165,10 @@
     "priceNote": null,
     "deal": "1 beer included in the 50 kr",
     "prize": "Prizes for the top 3 teams, plus shots for engaged players",
-    "signUpType": "unknown",
+    "signUpType": "facebook",
     "signUpUrl": null,
     "quizUrl": "https://raevensbar.dk/aktiviteter/",
-    "tags": ["Deal", "Prize"]
+    "tags": ["Deal", "Prize", "FB DM sign-up"]
   },
   {
     "id": "sohesten",
