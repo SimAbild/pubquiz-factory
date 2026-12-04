@@ -7,6 +7,7 @@ export default function RootLayout() {
             <Stack.Screen name="(tabs)" options={{headerShown: false}} />
             <Stack.Screen name="quiz/[id]/index" />
             <Stack.Screen name="quiz/[id]/reviews" />
+            <Stack.Screen name="log-quiz" />
         </Stack>
     );
 }

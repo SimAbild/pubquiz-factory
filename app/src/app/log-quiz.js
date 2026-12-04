@@ -1,10 +1,10 @@
 import {ScrollView, StyleSheet} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
-import {COLORS} from '../../../constants/colors';
-import {SCREEN_PADDING} from '../../../constants/layout';
-import useSignedInUser from '../../../hooks/useSignedInUser';
-import LoginForm from '../../../components/logbook/LoginForm';
-import LogQuizForm from '../../../components/logQuiz/LogQuizForm';
+import {COLORS} from '../constants/colors';
+import {SCREEN_PADDING} from '../constants/layout';
+import useSignedInUser from '../hooks/useSignedInUser';
+import LoginForm from '../components/logbook/LoginForm';
+import LogQuizForm from '../components/logQuiz/LogQuizForm';
 
 export default function LogQuizScreen() {
     const user = useSignedInUser();

@@ -22,7 +22,7 @@ export default function LogbookScreen() {
 
     function openLogQuiz() {
         suggestion.closeSuggestion();
-        router.push('/logbook/log-quiz');
+        router.push('/log-quiz');
     }
 
     function openQuiz(quizId) {

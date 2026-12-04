@@ -36,7 +36,7 @@ export default function ReviewsScreen() {
                 ListEmptyComponent={<Text style={styles.empty}>No reviews yet. Be the first to write one.</Text>}
             />
             <View style={styles.footer}>
-                <Button title="Write a review" onPress={() => router.push(`/logbook/log-quiz?quizId=${id}`)} />
+                <Button title="Write a review" onPress={() => router.push(`/log-quiz?quizId=${id}`)} />
             </View>
         </View>
     );
