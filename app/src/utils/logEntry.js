@@ -1,4 +1,4 @@
-import {MAX_PLACEMENT, MIN_PLACEMENT, SAVE_ERROR_MESSAGES, WINNING_PLACEMENT} from '../constants/logbook';
+import {MAX_PLACEMENT, MIN_PLACEMENT, PHOTO_ERROR_MESSAGES, SAVE_ERROR_MESSAGES, WINNING_PLACEMENT} from '../constants/logbook';
 import {TAG_COLORS} from '../constants/tags';
 
 export function createLogEntry({quiz, ownQuizName, date, placement, teamName, rating, review}) {
@@ -31,6 +31,10 @@ export function validateLogEntry(entry) {
 
 export function getSaveErrorMessage(error) {
     return SAVE_ERROR_MESSAGES[error.code] ?? `Could not save the quiz (${error.code ?? error.message}). Try again.`;
+}
+
+export function getPhotoErrorMessage(error) {
+    return PHOTO_ERROR_MESSAGES[error.code] ?? 'Could not add the photos. Try again.';
 }
 
 export function getPlacementColors(placement) {

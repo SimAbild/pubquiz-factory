@@ -1,19 +1,45 @@
 import {collection, doc, onSnapshot, orderBy, query, writeBatch} from 'firebase/firestore';
 import {db} from './firebase';
+import {deleteEntryPhotos} from './photos';
 
-export async function saveLogEntry(userId, entry) {
-    const entryRef = doc(collection(db, 'users', userId, 'entries'));
+export function createLogEntryId(userId) {
+    return doc(getEntriesRef(userId)).id;
+}
+
+export async function saveLogEntry(userId, entryId, entry) {
     const batch = writeBatch(db);
-    batch.set(entryRef, entry);
+    batch.set(getEntryRef(userId, entryId), entry);
     if (entry.quizId !== null) {
-        batch.set(doc(db, 'ratings', entryRef.id), createRating(userId, entry));
+        batch.set(getRatingRef(entryId), createRating(userId, entry));
+    }
+    await batch.commit();
+}
+
+export async function deleteLogEntry(userId, entry) {
+    await deleteEntryPhotos(userId, entry.id);
+    const batch = writeBatch(db);
+    batch.delete(getEntryRef(userId, entry.id));
+    if (entry.quizId !== null) {
+        batch.delete(getRatingRef(entry.id));
     }
     await batch.commit();
 }
 
 export function listenToLogEntries(userId, onChange) {
-    const newestFirst = query(collection(db, 'users', userId, 'entries'), orderBy('date', 'desc'));
+    const newestFirst = query(getEntriesRef(userId), orderBy('date', 'desc'));
     return onSnapshot(newestFirst, (snapshot) => onChange(snapshot.docs.map(toLogEntry)));
+}
+
+function getEntriesRef(userId) {
+    return collection(db, 'users', userId, 'entries');
+}
+
+function getEntryRef(userId, entryId) {
+    return doc(getEntriesRef(userId), entryId);
+}
+
+function getRatingRef(entryId) {
+    return doc(db, 'ratings', entryId);
 }
 
 function createRating(userId, entry) {

@@ -1,0 +1,65 @@
+import {useRef} from 'react';
+import {Alert, StyleSheet, View} from 'react-native';
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
+import {Ionicons} from '@expo/vector-icons';
+import {COLORS} from '../../constants/colors';
+import {DELETE_ERROR_MESSAGE} from '../../constants/logbook';
+
+const DELETE_ACTION_WIDTH = 88;
+const DELETE_ICON_SIZE = 26;
+
+export default function SwipeToDelete({confirmation, onDelete, children}) {
+    const swipeableRef = useRef(null);
+
+    function closeRow() {
+        swipeableRef.current?.close();
+    }
+
+    async function deleteRow() {
+        try {
+            await onDelete();
+        } catch (deleteError) {
+            console.warn('Could not delete', deleteError);
+            closeRow();
+            Alert.alert(DELETE_ERROR_MESSAGE);
+        }
+    }
+
+    function handleSwipeOpen() {
+        Alert.alert(confirmation.title, confirmation.message, [
+            {text: 'Cancel', style: 'cancel', onPress: closeRow},
+            {text: 'Yes, delete', style: 'destructive', onPress: deleteRow},
+        ]);
+    }
+
+    return (
+        <ReanimatedSwipeable
+            ref={swipeableRef}
+            renderRightActions={renderDeleteAction}
+            rightThreshold={DELETE_ACTION_WIDTH / 2}
+            overshootRight={false}
+            onSwipeableOpen={handleSwipeOpen}
+        >
+            {children}
+        </ReanimatedSwipeable>
+    );
+}
+
+function renderDeleteAction() {
+    return (
+        <View style={styles.deleteAction}>
+            <Ionicons name="trash-outline" size={DELETE_ICON_SIZE} color={COLORS.onPrimary} />
+        </View>
+    );
+}
+
+const styles = StyleSheet.create({
+    deleteAction: {
+        width: DELETE_ACTION_WIDTH,
+        marginLeft: 10,
+        borderRadius: 16,
+        backgroundColor: COLORS.error,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+});

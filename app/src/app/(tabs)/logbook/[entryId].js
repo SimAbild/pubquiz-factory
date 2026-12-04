@@ -9,7 +9,7 @@ import {formatDate, formatPlacement, formatRatingOutOfMax} from '../../../utils/
 import {getPlacementColors} from '../../../utils/logEntry';
 import InfoBox from '../../../components/shared/InfoBox';
 import ScreenTitle from '../../../components/shared/ScreenTitle';
-import PhotoGrid from '../../../components/entry/PhotoGrid';
+import PhotoGrid from '../../../components/shared/PhotoGrid';
 
 export default function LogbookEntryScreen() {
     const {entryId} = useLocalSearchParams();
@@ -40,7 +40,7 @@ export default function LogbookEntryScreen() {
                 photoUrls={photos.photoUrls}
                 isUploading={photos.isUploading}
                 error={photos.error}
-                onAddPhoto={photos.addPhoto}
+                onAddPhotos={photos.addPhotos}
             />
         </ScrollView>
     );

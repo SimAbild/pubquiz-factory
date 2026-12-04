@@ -1,8 +1,9 @@
-import {useState} from 'react';
+import {useRef, useState} from 'react';
 import {RECENT_QUIZ_DATES_SHOWN} from '../constants/logbook';
-import {saveLogEntry} from '../services/logbook';
+import {createLogEntryId, saveLogEntry} from '../services/logbook';
+import {pickPhotos, uploadEntryPhotos} from '../services/photos';
 import {getAllQuizzes} from '../services/quizzes';
-import {createLogEntry, getSaveErrorMessage, validateLogEntry} from '../utils/logEntry';
+import {createLogEntry, getPhotoErrorMessage, getSaveErrorMessage, validateLogEntry} from '../utils/logEntry';
 import {getLatestQuizDate, getQuizById, getRecentQuizDates, sortQuizzesByName} from '../utils/quizzes';
 
 const EMPTY_FIELDS = {ownQuizName: '', placement: '', teamName: '', rating: null, review: ''};
@@ -15,8 +16,10 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         ...EMPTY_FIELDS,
         date: getLatestQuizDate(getQuizById(quizzes, initialQuizId)),
     }));
+    const [photoUris, setPhotoUris] = useState([]);
     const [error, setError] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
+    const entryIdRef = useRef(null);
 
     const selectedQuiz = getQuizById(quizzes, selectedQuizId);
     const quizDates = getRecentQuizDates(selectedQuiz, RECENT_QUIZ_DATES_SHOWN);
@@ -36,6 +39,26 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         setIsNamingOwnQuiz(true);
     }
 
+    async function addPhotos(source) {
+        try {
+            const imageUris = await pickPhotos(source);
+            setPhotoUris((currentUris) => [...currentUris, ...imageUris]);
+        } catch (photoError) {
+            console.warn('Could not add photos', photoError);
+            setError(getPhotoErrorMessage(photoError));
+        }
+    }
+
+    function removePhoto(photoUri) {
+        setPhotoUris((currentUris) => currentUris.filter((uri) => uri !== photoUri));
+    }
+
+    async function saveEntryWithPhotos(entry) {
+        entryIdRef.current ??= createLogEntryId(userId);
+        await uploadEntryPhotos(userId, entryIdRef.current, photoUris);
+        await saveLogEntry(userId, entryIdRef.current, entry);
+    }
+
     async function save() {
         const entry = createLogEntry({quiz: selectedQuiz, ...fields});
         const validationError = validateLogEntry(entry);
@@ -47,7 +70,7 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         setError(null);
         setIsSaving(true);
         try {
-            await saveLogEntry(userId, entry);
+            await saveEntryWithPhotos(entry);
             onSaved();
         } catch (saveError) {
             console.warn('Could not save log entry', saveError);
@@ -65,6 +88,9 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         changeField,
         selectQuiz,
         selectOwnQuiz,
+        photoUris,
+        addPhotos,
+        removePhoto,
         save,
         error,
         isSaving,
