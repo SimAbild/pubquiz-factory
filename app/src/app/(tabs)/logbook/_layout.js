@@ -1,11 +1,11 @@
 import {Stack} from 'expo-router';
+import {STACK_SCREEN_OPTIONS} from '../../../constants/navigation';
 
 export default function LogbookLayout() {
     return (
-        <Stack screenOptions={{ headerTransparent: false }}>
-            <Stack.Screen name="index" options={{ title: 'Logbook' }} />
-            <Stack.Screen name="[entryId]" options={{ title: 'Entry' }} />
-            <Stack.Screen name="new" options={{ title: 'Log a quiz' }} />
+        <Stack screenOptions={STACK_SCREEN_OPTIONS}>
+            <Stack.Screen name="index" options={{headerShown: false}} />
+            <Stack.Screen name="[entryId]" />
         </Stack>
     );
 }

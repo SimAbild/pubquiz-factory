@@ -1,11 +1,55 @@
-import { WEEK_DAYS } from '../constants/days';
+import {WEEK_DAYS} from '../constants/days';
 
-// JavaScript's getDay() starts the week on Sunday (0). WEEK_DAYS starts on Monday.
+const JAVASCRIPT_MONDAY_OFFSET = 6;
+const DAYS_IN_WEEK = 7;
+
 export function getTodayName() {
-  const mondayBasedIndex = (new Date().getDay() + 6) % 7;
-  return WEEK_DAYS[mondayBasedIndex];
+    return getDayName(new Date());
+}
+
+export function getDayName(date) {
+    return WEEK_DAYS[getMondayBasedDayIndex(date)];
 }
 
 export function getShortDayName(day) {
-  return day.slice(0, 3);
+    return day.slice(0, 3);
+}
+
+export function getCurrentWeek() {
+    const today = new Date();
+    const monday = addDays(today, -getMondayBasedDayIndex(today));
+    return WEEK_DAYS.map((dayName, index) => ({dayName, date: addDays(monday, index)}));
+}
+
+export function getDateOfDay(week, dayName) {
+    return week.find((weekDay) => weekDay.dayName === dayName).date;
+}
+
+export function getNeighbourDay(day, step) {
+    const dayIndex = WEEK_DAYS.indexOf(day);
+    return WEEK_DAYS[(dayIndex + step + DAYS_IN_WEEK) % DAYS_IN_WEEK];
+}
+
+export function getRecentDatesOnDays(dayNames, count) {
+    const recentDates = [];
+    const today = new Date();
+    for (let daysBack = 0; daysBack < count * DAYS_IN_WEEK && recentDates.length < count; daysBack++) {
+        const date = addDays(today, -daysBack);
+        if (dayNames.includes(getDayName(date))) {
+            recentDates.push(date);
+        }
+    }
+    return recentDates;
+}
+
+export function isSameDay(firstDate, secondDate) {
+    return firstDate.toDateString() === secondDate.toDateString();
+}
+
+function getMondayBasedDayIndex(date) {
+    return (date.getDay() + JAVASCRIPT_MONDAY_OFFSET) % DAYS_IN_WEEK;
+}
+
+function addDays(date, numberOfDays) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate() + numberOfDays);
 }
