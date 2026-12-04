@@ -31,7 +31,8 @@
           "photosPermission": "Allow access to your photos to add them to your quiz logs.",
           "cameraPermission": "Allow access to the camera to take photos for your quiz logs."
         }
-      ]
+      ],
+      "expo-image"
     ]
   }
 }
