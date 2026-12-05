@@ -52,6 +52,7 @@ Kilde: Expos guide [Expo app folder structure best practices](https://expo.dev/b
 
 ### Navne
 - **Simons grundregel: navnet alene skal forklare, hvad funktionen gør. Hellere et langt navn end et uklart.** Testen: kan man læse navnet uden at se koden og sige, hvad den gør, og hvad den giver tilbage? Brug verbum + det, den arbejder på, og nævn en skjult virkning (gemmer, sletter, uploader). Korte verber uden objekt (`submit`, `save`, `select`, `toX`) er et fund. Gør ikke navne lange bare for at gøre dem lange: `useLogs`, `getQuizById` og `formatPrice` siger allerede det hele.
+- **`build…` og `save…` (Simon, 2026-12-05):** en funktion, der kun laver et objekt i hukommelsen, hedder `build…` (`buildLogFromFormFields`, `buildRatingFromLog`). En funktion, der skriver i databasen, hedder `save…`. `create…` på en funktion, der intet gemmer, er et fund under "Skal rettes", fordi det lyder, som om noget bliver oprettet i databasen.
 - Navne afslører hensigten, og ét begreb har ét ord i hele koden (ordlisten står i README'en). Blandes to ord for samme ting (fx `entry` og `log`), er det et fund.
 - Faste mønstre: `use…` = hook, `handle…` = kører ved tryk, `on…` = prop, der modtager en funktion, `is…`/`has…`/`can…` = sand/falsk, `listenTo…` = Firestore-lytter, `format…` = laver tekst, `get…`/`calculate…`/`find…` = beregner, `…Field` = label + felt, `…Sheet` = ark nedefra.
 - Komponentnavne peger på noget i designet (`SuggestionSheet`, `LogCard`), ikke på noget generelt (`FormField`, `Item`, `Data`).

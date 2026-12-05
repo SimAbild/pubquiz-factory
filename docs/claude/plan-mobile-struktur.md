@@ -178,7 +178,7 @@ Reglerne skrives ind i `src/README.md` i trin 8. Den bliver den eneste kilde til
 | Service | `<emne>Service.js`: det eneste lag, der taler med omverdenen (Firebase, kamera, kort-app) | `logService.js`: `listenToLogs`, `saveLogAndRating` |
 | Regler | `<emne>Rules.js`, rene funktioner uden React: beregner, sorterer, validerer og laver tekst | `quizRules.js` |
 | Faste værdier | SCREAMING_SNAKE_CASE. Bruger kun én fil værdien, står den øverst i den fil. Kun værdier, som flere filer deler, står i `<del i ental>Constants.js` (#31) | `MAX_REVIEW_LENGTH` øverst i `LogQuizForm.js`, `MAX_RATING` i `quizConstants.js` |
-| Funktioner | verbum + hvad den arbejder på. `handle…` = tryk, `on…` = prop, `is…`/`has…` = sand/falsk, `listenTo…` = lytter, `format…` = laver tekst (ikke `describe…`), `get…`/`calculate…` = beregning | `formatSignUp`, `getRecentQuizDates` |
+| Funktioner | verbum + hvad den arbejder på. `handle…` = tryk, `on…` = prop, `is…`/`has…` = sand/falsk, `listenTo…` = lytter, `format…` = laver tekst (ikke `describe…`), `build…` = laver et objekt i hukommelsen og gemmer intet, `save…` = gemmer i databasen (Simon, #83/#86/#96), `get…`/`calculate…` = beregning | `formatSignUp`, `getRecentQuizDates` |
 
 **Ordliste** (ét ord pr. ting):
 - **quiz**
@@ -325,7 +325,9 @@ Derefter:
 - Log a quiz: fotos, krydset og gem
 - Suggest
 
-## Bilag: navneliste efter Simons navneregel (agentens #42–106, venter på Simons ja)
+## Bilag: navneliste efter Simons navneregel (agentens #42–106)
+**Simon sagde ja (2026-12-05) til #83, #86 og #96** og til mønsteret `build…` (laver et objekt, gemmer intet) / `save…` (gemmer i databasen). #47 er lavet sammen med #110 i trin 3. Resten venter på Simons ja.
+
 Laves i trin 6 sammen med omdøbningen fra entry til log. Testen: kan man læse navnet alene og sige, hvad koden gør og giver tilbage, også når den gemmer, sletter eller uploader? #46 er Claudes rettelse af agentens `handleDeleteLogBehindReview`.
 
 | # | Nu (efter planens omdøbning) | Nyt navn | Fil | Hvorfor |
