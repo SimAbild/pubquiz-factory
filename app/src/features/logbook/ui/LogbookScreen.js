@@ -1,5 +1,6 @@
 import {FlatList, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {router} from 'expo-router';
+import {logOut} from '@/features/account/logic/authService';
 import useSignedInUser from '@/features/account/logic/useSignedInUser';
 import LoginForm from '@/features/account/ui/LoginForm';
 import {deleteLogWithRatingAndPhotos} from '@/features/logbook/logic/logService';
@@ -58,7 +59,7 @@ export default function LogbookScreen() {
                 data={logs}
                 keyExtractor={(log) => log.id}
                 contentContainerStyle={styles.content}
-                ListHeaderComponent={<LogbookHeader logs={logs} />}
+                ListHeaderComponent={<LogbookHeader logs={logs} onLogOut={logOut} />}
                 renderItem={({item}) => (
                     <SwipeToDeleteRow confirmationTexts={DELETE_LOG_CONFIRMATION} onDelete={() => handleDeleteLog(item)}>
                         <LogCard log={item} onPress={() => router.push(getLogRoute(item.id))} />

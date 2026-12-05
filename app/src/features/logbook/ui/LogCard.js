@@ -1,5 +1,6 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {formatPlacement, getPlacementColors} from '@/features/logbook/logic/logFormatting';
+import {formatPlacement} from '@/features/logbook/logic/logFormatting';
+import {getPlacementColors} from '@/features/logbook/logic/logTags';
 import {formatRatingOutOfMax} from '@/features/quizzes/logic/ratingFormatting';
 import {formatDate} from '@/shared/logic/dateFormatting';
 import {COLORS} from '@/shared/logic/themeConstants';

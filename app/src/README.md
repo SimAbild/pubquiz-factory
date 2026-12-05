@@ -53,7 +53,7 @@ ESLint håndhæver reglerne 1 og 3–7 og højst 3 parametre pr. funktion (`npx 
 |---|---|---|
 | `…Catalog` | Hvilke findes? | `quizCatalog`, `logCatalog` |
 | `…Schedule`, `weekDates` | Hvornår? | `quizSchedule` |
-| `…Tags`, `tagColors` | Hvilke mærker? | `quizTags` |
+| `…Tags`, `tagColors` | Hvilke mærker? | `quizTags`, `logTags` |
 | `…Formatting` | Hvordan skrives det? | `ratingFormatting` |
 | `…Statistics` | Hvad kan tælles? | `logStatistics` |
 | `…Form` | Hvad bygges og valideres? | `logForm` |

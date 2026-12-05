@@ -1,12 +1,11 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
-import {logOut} from '@/features/account/logic/authService';
 import {calculateLogbookStats} from '@/features/logbook/logic/logStatistics';
 import {formatAverageRating} from '@/features/quizzes/logic/ratingFormatting';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
 
-export default function LogbookHeader({logs}) {
+export default function LogbookHeader({logs, onLogOut}) {
     const stats = calculateLogbookStats(logs);
     return (
         <View style={styles.header}>
@@ -14,7 +13,7 @@ export default function LogbookHeader({logs}) {
                 title="Logbook"
                 subtitle="Your quiz nights"
                 rightSide={
-                    <Pressable onPress={logOut}>
+                    <Pressable onPress={onLogOut}>
                         <Text style={styles.logOut}>Log out</Text>
                     </Pressable>
                 }

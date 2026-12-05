@@ -2,7 +2,7 @@ import {getDayName} from '@/shared/logic/weekDates';
 
 const LOCALE = 'en-GB';
 
-export function getShortDayName(dayName) {
+export function formatShortDayName(dayName) {
     return dayName.slice(0, 3);
 }
 
@@ -14,7 +14,7 @@ export function formatDayList(days) {
 }
 
 export function formatShortDayList(days) {
-    return days.map(getShortDayName).join(' & ');
+    return days.map(formatShortDayName).join(' & ');
 }
 
 export function formatPluralDayList(days) {
@@ -30,7 +30,7 @@ export function formatDayAndMonth(date) {
 }
 
 export function formatWeekdayAndDate(date) {
-    return `${getShortDayName(getDayName(date))} ${formatDayAndMonth(date)}`;
+    return `${formatShortDayName(getDayName(date))} ${formatDayAndMonth(date)}`;
 }
 
 export function formatWeekRange(firstDate, lastDate) {
