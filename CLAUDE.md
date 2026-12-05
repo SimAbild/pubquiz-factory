@@ -69,7 +69,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 - React Native (Expo SDK 58). Ingen kommentarer, clean code. Hvem der skriver koden: se "Hvem laver hvad".
 - Status: alle skærme fra designet er bygget og ryddet op med clean code-skills (PR #41). Det, der mangler, står i Fase 2.
-- **Opbygningen i `app/src/`** (på branchen `mobile-struktur`). Flowet går altid nedad: skærm → dele → hooks → services.
+- **Opbygningen i `app/src/`** (kortet og reglerne: `app/src/README.md`; ESLint håndhæver import-retningen og `max-params: 3`). Flowet går altid nedad: skærm → dele → hooks → services.
   - `app/` = kun adresser (filnavnet er URL'en): `_layout`-filer og rutefiler på én linje, der peger på en skærm.
   - `features/<del>/` (`quizzes`, `logbook`, `account`) og `shared/` har hver to mapper: `ui/` tegner (skærme og komponenter), og `logic/` tænker (hooks, services, rene funktioner, konstanter).
   - `…Service.js` er **det eneste lag, der importerer Firebase**, billedvælgeren og kort-apps. En skærm må bruge alle dele. Under skærmene går afhængigheder kun logbook → quizzes/account, og `shared/` bruger aldrig `features/`.
@@ -116,7 +116,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-05. Omstruktureringen af `app/src` er lavet til og med trin 7c på branchen `mobile-struktur`. **Først næste gang: `git switch mobile-struktur` før Claude startes, og derefter trin 8** (Fase 2, punkt 3). Docker kørte ikke ved sessionens slutning. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
+Seneste session: 2026-12-05. Omstruktureringen af `app/src` er merget (PR #44). **Næste gang:** Simons egne opgaver #8 og #41 efter kodemetoden (Fase 2, punkt 3), eller Fase 1. Docker kørte ikke ved sessionens slutning. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
@@ -139,11 +139,9 @@ Seneste session: 2026-12-05. Omstruktureringen af `app/src` er lavet til og med 
 **Fase 2: gør appen færdig** (koden er skrevet, se "Hvem laver hvad")
 1. **Storage til fotos ✅:** bucketen `pubquiz-factory.firebasestorage.app` findes, og `app/storage.rules` er deployet. Deploy igen ved ændringer: `npx -y firebase-tools@15.32.1 deploy --only storage` i `app/`.
 2. **Test på telefonen:** `npx expo start` i `app/` (kør `npm ci` og `npx expo start -c` første gang efter PR #43: nye pakker gesture-handler, reanimated, worklets og expo-image). Gå alle skærme igennem mod designet. Rettelser laves på en ny branch fra main.
-3. **Omstruktureringen** (planen: `docs/claude/plan-mobile-struktur.md`, trin 7b og 7c står i den). Trin 0–7c ✅. eslint, tjek af afhængigheder og iOS-eksport var uden fejl.
-   1. **Telefontest ✅** (alt virker). Save to logbook hang, fordi Firestore-svaret ikke kom tilbage. Løst med `experimentalForceLongPolling` i `firebaseService.js`.
-   2. **Trin 8 ✅:** `app/src/README.md` (kortet og navnereglerne) og `factory/agent/regler.md`.
-   3. **Clean code ✅** (0 skal rettes, Bør-fund 1, 2 og 4 rettet) og **emulatortest ✅** (7/7, appens rigtige services mod reglerne). ESLint håndhæver nu import-reglerne og `max-params: 3`.
-   4. PR på "push", merge på "merge". Derefter Simons egne opgaver efter kodemetoden: #8 (login-fejl ud fra fejlkoden) og #41 (fejl ved sletning og fotos).
+3. **Omstruktureringen ✅** (PR #44, planen: `docs/claude/plan-mobile-struktur.md`). Telefontest, clean code-tjek og emulatortest (7/7) var grønne. Save to logbook hang, fordi Firestore-svaret ikke kom tilbage. Det er løst med `experimentalForceLongPolling` i `firebaseService.js`.
+   - **Næste:** Simons egne opgaver efter kodemetoden: #8 (login-fejl ud fra fejlkoden i `useLoginForm`) og #41 (fejl ud fra fejlkoden ved sletning i `SwipeToDeleteRow` og fotos i `useLogPhotos`, plus et pladsholder-billede). Begge minder om `getSaveErrorMessage` i `logFormatting.js`.
+   - **Kan tages senere** (clean code-agentens Bør-fund): del `useLogQuizForm` (90 linjer) og flyt fotodelen ud i en egen hook. Kalenderens optælling bliver i `quizSchedule` (Simons valg #110).
 4. **Gennemgang med Simon:** flowdiagrammet (skærm → dele → hooks → services) i den nye struktur, én del ad gangen, så han kan forklare koden til eksamen.
 - **Firebase** (projektet `pubquiz-factory`, Blaze):
   - **Datamodellen:** `users/{uid}/entries/{entryId}` (privat: quizId, quizName, date, placement, teamName, rating, review) og `ratings/{entryId}` (alle kan læse: quizId, userId, teamName, date, rating, review). Samme id, gemt med `writeBatch`. "Name your own" (`quizId: null`) gemmes kun i logbogen. Alle felter er altid med (`null`, når de er tomme). Rating er et heltal 1–5. Fotos: `users/{uid}/entries/{entryId}/photos/{tid}.jpg` i Storage.
