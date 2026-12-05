@@ -45,6 +45,8 @@ User 1 ──◆ * Log 1 ──◆ 0..1 Rating
 6. `shared/` bruger aldrig `features/`.
 7. Kun `…Service.js` importerer Firebase, billedvælgeren og `Linking`.
 
+ESLint håndhæver reglerne 1 og 3–7 og højst 3 parametre pr. funktion (`npx eslint src`). En forkert import bliver rød i editoren.
+
 ## Filnavne: `<emne><Ansvar>`
 
 | Filnavn | Spørgsmål | Eksempel |
