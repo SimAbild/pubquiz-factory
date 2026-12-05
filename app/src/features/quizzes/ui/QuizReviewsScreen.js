@@ -1,6 +1,7 @@
 import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import {DELETE_REVIEW_CONFIRMATION} from '@/constants/logbook';
+import useSignedInUser from '@/features/account/logic/useSignedInUser';
 import {
     getRatingsForQuiz,
     getReviews,
@@ -10,7 +11,6 @@ import {
 import useRatings from '@/features/quizzes/logic/useRatings';
 import RatingSummaryLine from '@/features/quizzes/ui/RatingSummaryLine';
 import ReviewCard from '@/features/quizzes/ui/ReviewCard';
-import useSignedInUser from '@/hooks/useSignedInUser';
 import {deleteLogEntry} from '@/services/logbook';
 import {getLogQuizRouteForQuiz} from '@/shared/logic/routeRules';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';

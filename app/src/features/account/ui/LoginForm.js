@@ -1,5 +1,5 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
-import useLoginForm from '@/hooks/useLoginForm';
+import useLoginForm from '@/features/account/logic/useLoginForm';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Button from '@/shared/ui/Button';
 import Card from '@/shared/ui/Card';

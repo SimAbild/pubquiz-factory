@@ -1,9 +1,9 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import PhotoGrid from '@/components/shared/PhotoGrid';
+import useSignedInUser from '@/features/account/logic/useSignedInUser';
 import useEntryPhotos from '@/hooks/useEntryPhotos';
 import useLogEntries from '@/hooks/useLogEntries';
-import useSignedInUser from '@/hooks/useSignedInUser';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import InfoBox from '@/shared/ui/InfoBox';
 import ScreenTitle from '@/shared/ui/ScreenTitle';

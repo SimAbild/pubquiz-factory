@@ -21,11 +21,6 @@ export const PHOTO_ERROR_MESSAGES = {
     [CAMERA_PERMISSION_DENIED]: 'Allow camera access in Settings to take photos.',
 };
 
-export const AUTH_ERROR_MESSAGES = {
-    logIn: 'Wrong email or password',
-    createAccount: 'Could not create account. Check the email and make sure the password has at least 6 characters',
-};
-
 export const DELETE_LOG_CONFIRMATION = {
     title: 'Delete this log?',
     message: 'The log, its rating, review and photos are deleted. This cannot be undone.',

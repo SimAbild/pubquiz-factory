@@ -1,6 +1,10 @@
 import {useState} from 'react';
-import {AUTH_ERROR_MESSAGES} from '@/constants/logbook';
-import {createAccount, logIn} from '@/services/auth';
+import {createAccount, logIn} from '@/features/account/logic/authService';
+
+const AUTH_ERROR_MESSAGES = {
+    logIn: 'Wrong email or password',
+    createAccount: 'Could not create account. Check the email and make sure the password has at least 6 characters',
+};
 
 export default function useLoginForm() {
     const [email, setEmail] = useState('');

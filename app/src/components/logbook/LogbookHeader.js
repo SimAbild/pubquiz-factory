@@ -1,6 +1,6 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import LogbookStats from '@/components/logbook/LogbookStats';
-import {logOut} from '@/services/auth';
+import {logOut} from '@/features/account/logic/authService';
 import {COLORS} from '@/shared/logic/themeConstants';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
 
