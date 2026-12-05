@@ -1,6 +1,6 @@
 import {ActivityIndicator, StyleSheet, View} from 'react-native';
 import SuggestionMessage from '@/components/logbook/suggestion/SuggestionMessage';
-import {COLORS} from '@/constants/colors';
+import {COLORS} from '@/shared/theme';
 
 export default function LoadingSuggestion() {
     return (

@@ -1,9 +1,9 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
-import Button from '@/components/shared/Button';
-import Card from '@/components/shared/Card';
-import TextField from '@/components/shared/TextField';
-import {COLORS} from '@/constants/colors';
 import useLoginForm from '@/hooks/useLoginForm';
+import Button from '@/shared/components/Button';
+import Card from '@/shared/components/Card';
+import TextField from '@/shared/components/TextField';
+import {COLORS} from '@/shared/theme';
 
 const LOG_IN_TEXTS = {
     title: 'Log in to continue',

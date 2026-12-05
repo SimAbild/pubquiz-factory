@@ -1,6 +1,6 @@
 import {StyleSheet, TextInput, View} from 'react-native';
-import FieldLabel from '@/components/shared/FieldLabel';
-import {COLORS} from '@/constants/colors';
+import FieldLabel from '@/shared/components/FieldLabel';
+import {COLORS} from '@/shared/theme';
 
 export default function TextField({label, style, inputStyle, ...textInputProps}) {
     return (

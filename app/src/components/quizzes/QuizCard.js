@@ -1,8 +1,8 @@
 import {StyleSheet, Text, View} from 'react-native';
 import AverageRating from '@/components/shared/AverageRating';
-import Card from '@/components/shared/Card';
-import TagList from '@/components/shared/TagList';
-import {COLORS} from '@/constants/colors';
+import Card from '@/shared/components/Card';
+import TagList from '@/shared/components/TagList';
+import {COLORS} from '@/shared/theme';
 import {formatPrice, formatTime} from '@/utils/format';
 import {getQuizTitle} from '@/utils/quizzes';
 

@@ -5,17 +5,16 @@ import DayPicker from '@/components/quizzes/DayPicker';
 import QuizCard from '@/components/quizzes/QuizCard';
 import TagExplanationSheet from '@/components/quizzes/TagExplanationSheet';
 import TagFilter from '@/components/quizzes/TagFilter';
-import ScreenTitle from '@/components/shared/ScreenTitle';
-import TabScreen from '@/components/shared/TabScreen';
-import {COLORS} from '@/constants/colors';
-import {SCREEN_PADDING} from '@/constants/layout';
 import useRatings from '@/hooks/useRatings';
 import {getAllQuizzes, getAllTags} from '@/services/quizzes';
-import {getCurrentWeek, getDateOfDay, getTodayName} from '@/utils/days';
+import ScreenTitle from '@/shared/components/ScreenTitle';
+import TabScreen from '@/shared/components/TabScreen';
+import {getCurrentWeek, getDateOfDay, getTodayName} from '@/shared/dateRules';
+import {getQuizRoute} from '@/shared/navigation';
+import {COLORS, SCREEN_PADDING} from '@/shared/theme';
 import {formatDaySubtitle} from '@/utils/format';
 import {filterQuizzesByTag, getQuizzesForDay} from '@/utils/quizzes';
 import {summarizeRatingsByQuiz} from '@/utils/ratings';
-import {getQuizRoute} from '@/utils/routes';
 import {getTagDescription, getTagNamesInUse} from '@/utils/tags';
 
 export default function AllQuizzesScreen() {

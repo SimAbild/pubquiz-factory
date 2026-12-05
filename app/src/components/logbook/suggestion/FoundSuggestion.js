@@ -1,9 +1,9 @@
 import {StyleSheet, Text, View} from 'react-native';
 import SuggestionHeading from '@/components/logbook/suggestion/SuggestionHeading';
-import Button from '@/components/shared/Button';
-import TagList from '@/components/shared/TagList';
-import {COLORS} from '@/constants/colors';
-import {TAG_COLORS} from '@/constants/tags';
+import Button from '@/shared/components/Button';
+import TagList from '@/shared/components/TagList';
+import {TAG_COLORS} from '@/shared/tagColors';
+import {COLORS} from '@/shared/theme';
 import {formatShortDayList, formatTime} from '@/utils/format';
 import {getQuizTitle, getStreetAddress} from '@/utils/quizzes';
 

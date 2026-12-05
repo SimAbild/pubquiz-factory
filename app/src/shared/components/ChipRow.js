@@ -1,5 +1,5 @@
 import {ScrollView, StyleSheet} from 'react-native';
-import {SCREEN_PADDING} from '@/constants/layout';
+import {SCREEN_PADDING} from '@/shared/theme';
 
 export default function ChipRow({children}) {
     return (

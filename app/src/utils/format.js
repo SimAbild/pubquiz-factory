@@ -1,6 +1,6 @@
 import {MAX_RATING} from '@/constants/logbook';
 import {UNNAMED_QUIZ_TITLE} from '@/constants/quizzes';
-import {getDayName, getShortDayName} from '@/utils/days';
+import {getDayName, getShortDayName} from '@/shared/dateRules';
 
 const NO_VALUE = '—';
 const LOCALE = 'en-GB';

@@ -1,8 +1,7 @@
 import {StyleSheet, Text, View} from 'react-native';
-import Button from '@/components/shared/Button';
-import TagList from '@/components/shared/TagList';
-import {COLORS} from '@/constants/colors';
-import {SCREEN_PADDING} from '@/constants/layout';
+import Button from '@/shared/components/Button';
+import TagList from '@/shared/components/TagList';
+import {COLORS, SCREEN_PADDING} from '@/shared/theme';
 import {formatTime} from '@/utils/format';
 import {getQuizTitle} from '@/utils/quizzes';
 

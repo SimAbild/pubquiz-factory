@@ -1,7 +1,7 @@
 import {Pressable, StyleSheet} from 'react-native';
 import {Image} from 'expo-image';
 import RoundCloseButton from '@/components/shared/RoundCloseButton';
-import {COLORS} from '@/constants/colors';
+import {COLORS} from '@/shared/theme';
 
 const REMOVE_BUTTON_SIZE = 26;
 const REMOVE_BUTTON_INSET = 6;

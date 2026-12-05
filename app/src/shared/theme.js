@@ -16,3 +16,5 @@ export const COLORS = {
     closeButton: 'rgba(27, 26, 23, 0.7)',
     photoViewer: '#000000',
 };
+
+export const SCREEN_PADDING = 20;

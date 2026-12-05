@@ -1,16 +1,16 @@
 import {ScrollView, StyleSheet} from 'react-native';
 import {router} from 'expo-router';
 import CalendarDay from '@/components/calendar/CalendarDay';
-import ScreenTitle from '@/components/shared/ScreenTitle';
-import TabScreen from '@/components/shared/TabScreen';
-import {SCREEN_PADDING} from '@/constants/layout';
 import useRatings from '@/hooks/useRatings';
 import {getAllQuizzes} from '@/services/quizzes';
-import {getCurrentWeek, getTodayName} from '@/utils/days';
+import ScreenTitle from '@/shared/components/ScreenTitle';
+import TabScreen from '@/shared/components/TabScreen';
+import {getCurrentWeek, getTodayName} from '@/shared/dateRules';
+import {getQuizRoute} from '@/shared/navigation';
+import {SCREEN_PADDING} from '@/shared/theme';
 import {formatWeekRange} from '@/utils/format';
 import {getQuizzesForDay} from '@/utils/quizzes';
 import {summarizeRatingsByQuiz} from '@/utils/ratings';
-import {getQuizRoute} from '@/utils/routes';
 
 export default function CalendarScreen() {
     const quizzes = getAllQuizzes();

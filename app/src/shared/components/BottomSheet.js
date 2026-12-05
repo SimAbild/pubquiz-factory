@@ -1,6 +1,6 @@
 import {Modal, Pressable, StyleSheet, View} from 'react-native';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
-import {COLORS} from '@/constants/colors';
+import {COLORS} from '@/shared/theme';
 
 const SHEET_BOTTOM_SPACING = 16;
 

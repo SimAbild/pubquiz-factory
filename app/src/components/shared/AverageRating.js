@@ -1,5 +1,5 @@
 import {StyleSheet, Text} from 'react-native';
-import {COLORS} from '@/constants/colors';
+import {COLORS} from '@/shared/theme';
 import {formatAverage} from '@/utils/format';
 
 export default function AverageRating({summary, isCountShown = false}) {

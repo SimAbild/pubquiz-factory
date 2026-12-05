@@ -1,13 +1,12 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
-import InfoBox from '@/components/shared/InfoBox';
 import PhotoGrid from '@/components/shared/PhotoGrid';
-import ScreenTitle from '@/components/shared/ScreenTitle';
-import {COLORS} from '@/constants/colors';
-import {SCREEN_PADDING} from '@/constants/layout';
 import useEntryPhotos from '@/hooks/useEntryPhotos';
 import useLogEntries from '@/hooks/useLogEntries';
 import useSignedInUser from '@/hooks/useSignedInUser';
+import InfoBox from '@/shared/components/InfoBox';
+import ScreenTitle from '@/shared/components/ScreenTitle';
+import {COLORS, SCREEN_PADDING} from '@/shared/theme';
 import {formatDate, formatPlacement, formatRatingOutOfMax} from '@/utils/format';
 import {getPlacementColors} from '@/utils/logEntry';
 

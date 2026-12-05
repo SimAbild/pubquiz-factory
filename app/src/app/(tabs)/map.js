@@ -5,14 +5,13 @@ import {SafeAreaView} from 'react-native-safe-area-context';
 import {router} from 'expo-router';
 import MapDayHeader from '@/components/map/MapDayHeader';
 import QuizMapCard from '@/components/map/QuizMapCard';
-import {COLORS} from '@/constants/colors';
-import {SCREEN_PADDING} from '@/constants/layout';
 import {COPENHAGEN_REGION} from '@/constants/map';
 import {openDirections} from '@/services/externalLinks';
 import {getAllQuizzes} from '@/services/quizzes';
-import {getTodayName} from '@/utils/days';
+import {getTodayName} from '@/shared/dateRules';
+import {getQuizRoute} from '@/shared/navigation';
+import {COLORS, SCREEN_PADDING} from '@/shared/theme';
 import {getQuizById, getQuizzesForDay, getQuizzesWithLocation} from '@/utils/quizzes';
-import {getQuizRoute} from '@/utils/routes';
 
 const MARKER_PRESS_ACTION = 'marker-press';
 

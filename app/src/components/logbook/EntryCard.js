@@ -1,7 +1,7 @@
 import {StyleSheet, Text, View} from 'react-native';
-import Card from '@/components/shared/Card';
-import Tag from '@/components/shared/Tag';
-import {COLORS} from '@/constants/colors';
+import Card from '@/shared/components/Card';
+import Tag from '@/shared/components/Tag';
+import {COLORS} from '@/shared/theme';
 import {formatDate, formatPlacement, formatRatingOutOfMax} from '@/utils/format';
 import {getPlacementColors} from '@/utils/logEntry';
 

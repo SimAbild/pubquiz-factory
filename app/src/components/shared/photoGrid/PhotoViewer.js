@@ -3,8 +3,7 @@ import {Image} from 'expo-image';
 import {StatusBar} from 'expo-status-bar';
 import {useSafeAreaInsets} from 'react-native-safe-area-context';
 import RoundCloseButton from '@/components/shared/RoundCloseButton';
-import {COLORS} from '@/constants/colors';
-import {SCREEN_PADDING} from '@/constants/layout';
+import {COLORS, SCREEN_PADDING} from '@/shared/theme';
 
 const CLOSE_BUTTON_SIZE = 36;
 

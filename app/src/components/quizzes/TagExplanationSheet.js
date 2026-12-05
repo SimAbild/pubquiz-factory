@@ -1,9 +1,9 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import BottomSheet from '@/components/shared/BottomSheet';
-import Button from '@/components/shared/Button';
-import Tag from '@/components/shared/Tag';
-import {COLORS} from '@/constants/colors';
+import BottomSheet from '@/shared/components/BottomSheet';
+import Button from '@/shared/components/Button';
+import Tag from '@/shared/components/Tag';
+import {COLORS} from '@/shared/theme';
 
 const CLOSE_ICON_SIZE = 18;
 

@@ -2,13 +2,7 @@ import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import DateField from '@/components/logQuiz/DateField';
 import QuizField from '@/components/logQuiz/QuizField';
 import StarRating from '@/components/logQuiz/StarRating';
-import Button from '@/components/shared/Button';
-import FieldLabel from '@/components/shared/FieldLabel';
 import PhotoGrid from '@/components/shared/PhotoGrid';
-import ScreenTitle from '@/components/shared/ScreenTitle';
-import TextField from '@/components/shared/TextField';
-import {COLORS} from '@/constants/colors';
-import {SCREEN_PADDING} from '@/constants/layout';
 import {
     MAX_PLACEMENT_LENGTH,
     MAX_QUIZ_NAME_LENGTH,
@@ -16,6 +10,11 @@ import {
     MAX_TEAM_NAME_LENGTH,
 } from '@/constants/logbook';
 import useLogQuizForm from '@/hooks/useLogQuizForm';
+import Button from '@/shared/components/Button';
+import FieldLabel from '@/shared/components/FieldLabel';
+import ScreenTitle from '@/shared/components/ScreenTitle';
+import TextField from '@/shared/components/TextField';
+import {COLORS, SCREEN_PADDING} from '@/shared/theme';
 
 export default function LogQuizForm({userId, initialQuizId, onSaved}) {
     const form = useLogQuizForm({userId, initialQuizId, onSaved});

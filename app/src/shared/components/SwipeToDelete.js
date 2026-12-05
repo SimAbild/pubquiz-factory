@@ -2,8 +2,8 @@ import {useRef} from 'react';
 import {Alert, StyleSheet, View} from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import {Ionicons} from '@expo/vector-icons';
-import {COLORS} from '@/constants/colors';
 import {DELETE_ERROR_MESSAGE} from '@/constants/logbook';
+import {COLORS} from '@/shared/theme';
 
 const DELETE_ACTION_WIDTH = 88;
 const DELETE_ICON_SIZE = 26;

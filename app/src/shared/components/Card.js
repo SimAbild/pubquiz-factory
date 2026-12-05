@@ -1,5 +1,5 @@
 import {Pressable, StyleSheet, View} from 'react-native';
-import {COLORS} from '@/constants/colors';
+import {COLORS} from '@/shared/theme';
 
 export default function Card({children, onPress, style}) {
     if (onPress) {

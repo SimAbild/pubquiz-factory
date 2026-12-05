@@ -1,5 +1,5 @@
 import {Stack} from 'expo-router';
-import {STACK_SCREEN_OPTIONS} from '@/constants/navigation';
+import {STACK_SCREEN_OPTIONS} from '@/shared/navigation';
 
 export default function LogbookLayout() {
     return (

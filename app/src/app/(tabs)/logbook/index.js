@@ -5,18 +5,17 @@ import LogbookHeader from '@/components/logbook/LogbookHeader';
 import LoggableFieldsHint from '@/components/logbook/LoggableFieldsHint';
 import LoginForm from '@/components/logbook/LoginForm';
 import SuggestionSheet from '@/components/logbook/SuggestionSheet';
-import Button from '@/components/shared/Button';
-import ScreenTitle from '@/components/shared/ScreenTitle';
-import SwipeToDelete from '@/components/shared/SwipeToDelete';
-import TabScreen from '@/components/shared/TabScreen';
-import {COLORS} from '@/constants/colors';
-import {SCREEN_PADDING} from '@/constants/layout';
 import {DELETE_LOG_CONFIRMATION} from '@/constants/logbook';
 import useLogEntries from '@/hooks/useLogEntries';
 import useSignedInUser from '@/hooks/useSignedInUser';
 import useSuggestion from '@/hooks/useSuggestion';
 import {deleteLogEntry} from '@/services/logbook';
-import {getLogbookEntryRoute, getQuizRoute, LOG_QUIZ_ROUTE} from '@/utils/routes';
+import Button from '@/shared/components/Button';
+import ScreenTitle from '@/shared/components/ScreenTitle';
+import SwipeToDelete from '@/shared/components/SwipeToDelete';
+import TabScreen from '@/shared/components/TabScreen';
+import {getLogbookEntryRoute, getQuizRoute, LOG_QUIZ_ROUTE} from '@/shared/navigation';
+import {COLORS, SCREEN_PADDING} from '@/shared/theme';
 
 export default function LogbookScreen() {
     const user = useSignedInUser();

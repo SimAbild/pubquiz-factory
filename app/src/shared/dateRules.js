@@ -1,7 +1,15 @@
-import {WEEK_DAYS} from '@/constants/days';
-
 const JAVASCRIPT_MONDAY_OFFSET = 6;
 const DAYS_IN_WEEK = 7;
+
+const WEEK_DAYS = [
+    'Monday',
+    'Tuesday',
+    'Wednesday',
+    'Thursday',
+    'Friday',
+    'Saturday',
+    'Sunday',
+];
 
 export function getTodayName() {
     return getDayName(new Date());

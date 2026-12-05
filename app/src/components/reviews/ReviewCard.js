@@ -1,6 +1,6 @@
 import {StyleSheet, Text, View} from 'react-native';
-import Card from '@/components/shared/Card';
-import {COLORS} from '@/constants/colors';
+import Card from '@/shared/components/Card';
+import {COLORS} from '@/shared/theme';
 import {formatDate, formatRatingOutOfMax} from '@/utils/format';
 
 export default function ReviewCard({review}) {

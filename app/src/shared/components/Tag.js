@@ -1,5 +1,5 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
-import {getTagColors} from '@/utils/tags';
+import {getTagColors} from '@/shared/tagColors';
 
 export default function Tag({name, colors = getTagColors(name), onPress}) {
     return (
