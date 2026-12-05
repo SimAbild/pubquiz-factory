@@ -1,6 +1,6 @@
 import {collection, doc, onSnapshot, orderBy, query, writeBatch} from 'firebase/firestore';
 import {deleteEntryPhotos} from '@/features/logbook/logic/photoService';
-import {db} from '@/shared/logic/firebaseService';
+import {db, LOGS_COLLECTION, RATINGS_COLLECTION, USERS_COLLECTION} from '@/shared/logic/firebaseService';
 
 export function createLogEntryId(userId) {
     return doc(getEntriesRef(userId)).id;
@@ -31,7 +31,7 @@ export function listenToLogEntries(userId, onChange) {
 }
 
 function getEntriesRef(userId) {
-    return collection(db, 'users', userId, 'entries');
+    return collection(db, USERS_COLLECTION, userId, LOGS_COLLECTION);
 }
 
 function getEntryRef(userId, entryId) {
@@ -39,7 +39,7 @@ function getEntryRef(userId, entryId) {
 }
 
 function getRatingRef(entryId) {
-    return doc(db, 'ratings', entryId);
+    return doc(db, RATINGS_COLLECTION, entryId);
 }
 
 function createRating(userId, entry) {

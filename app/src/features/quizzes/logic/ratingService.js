@@ -1,8 +1,8 @@
 import {collection, onSnapshot} from 'firebase/firestore';
-import {db} from '@/shared/logic/firebaseService';
+import {db, RATINGS_COLLECTION} from '@/shared/logic/firebaseService';
 
 export function listenToRatings(onChange) {
-    return onSnapshot(collection(db, 'ratings'), (snapshot) => onChange(snapshot.docs.map(toRating)));
+    return onSnapshot(collection(db, RATINGS_COLLECTION), (snapshot) => onChange(snapshot.docs.map(toRating)));
 }
 
 function toRating(ratingDocument) {

@@ -5,7 +5,7 @@ import {
     requestCameraPermissionsAsync,
 } from 'expo-image-picker';
 import {CAMERA_PERMISSION_DENIED, PHOTO_SOURCES} from '@/features/logbook/logic/logbookConstants';
-import {storage} from '@/shared/logic/firebaseService';
+import {LOGS_COLLECTION, storage, USERS_COLLECTION} from '@/shared/logic/firebaseService';
 
 const PHOTO_QUALITY = 0.7;
 
@@ -54,5 +54,5 @@ async function uploadEntryPhoto(userId, entryId, imageUri, index) {
 }
 
 function getEntryPhotosRef(userId, entryId) {
-    return ref(storage, `users/${userId}/entries/${entryId}/photos`);
+    return ref(storage, `${USERS_COLLECTION}/${userId}/${LOGS_COLLECTION}/${entryId}/photos`);
 }
