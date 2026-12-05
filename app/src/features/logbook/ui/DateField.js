@@ -1,0 +1,77 @@
+import {Platform, Pressable, StyleSheet, Text, View} from 'react-native';
+import DateTimePicker, {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
+import {isSameDay} from '@/shared/logic/dateRules';
+import {COLORS} from '@/shared/logic/themeConstants';
+import Chip from '@/shared/ui/Chip';
+import ChipRow from '@/shared/ui/ChipRow';
+import FieldLabel from '@/shared/ui/FieldLabel';
+import {formatDate, formatPluralDayList, formatWeekdayAndDate} from '@/utils/format';
+
+export default function DateField({date, quizDates, quizDays, onChangeDate}) {
+    const hasQuizDates = quizDates.length > 0;
+    return (
+        <View style={styles.field}>
+            <FieldLabel text="Date" />
+            {hasQuizDates ? (
+                <ChipRow>
+                    {quizDates.map((quizDate) => (
+                        <Chip
+                            key={quizDate.toDateString()}
+                            label={formatWeekdayAndDate(quizDate)}
+                            isSelected={isSameDay(quizDate, date)}
+                            onPress={() => onChangeDate(quizDate)}
+                        />
+                    ))}
+                </ChipRow>
+            ) : (
+                <DatePicker date={date} onChangeDate={onChangeDate} />
+            )}
+            {hasQuizDates && <Text style={styles.hint}>The quiz runs on {formatPluralDayList(quizDays)}.</Text>}
+        </View>
+    );
+}
+
+function DatePicker({date, onChangeDate}) {
+    function handleChange(event, selectedDate) {
+        if (selectedDate) {
+            onChangeDate(selectedDate);
+        }
+    }
+
+    function handleOpenAndroidPicker() {
+        DateTimePickerAndroid.open({value: date, mode: 'date', maximumDate: new Date(), onChange: handleChange});
+    }
+
+    if (Platform.OS === 'android') {
+        return (
+            <Pressable style={styles.androidField} onPress={handleOpenAndroidPicker}>
+                <Text style={styles.androidValue}>{formatDate(date)}</Text>
+            </Pressable>
+        );
+    }
+
+    return (
+        <DateTimePicker
+            style={styles.iosPicker}
+            value={date}
+            mode="date"
+            display="compact"
+            maximumDate={new Date()}
+            onChange={handleChange}
+        />
+    );
+}
+
+const styles = StyleSheet.create({
+    field: {gap: 6},
+    hint: {fontSize: 12, color: COLORS.mutedText},
+    androidField: {
+        borderWidth: 1,
+        borderColor: COLORS.border,
+        borderRadius: 10,
+        padding: 12,
+        backgroundColor: COLORS.surface,
+    },
+    androidValue: {fontSize: 16},
+    iosPicker: {alignSelf: 'flex-start'},
+});

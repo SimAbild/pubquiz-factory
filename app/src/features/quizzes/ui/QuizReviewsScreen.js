@@ -1,7 +1,7 @@
 import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
-import {DELETE_REVIEW_CONFIRMATION} from '@/constants/logbook';
 import useSignedInUser from '@/features/account/logic/useSignedInUser';
+import {deleteLogEntry} from '@/features/logbook/logic/logService';
 import {
     getRatingsForQuiz,
     getReviews,
@@ -11,13 +11,17 @@ import {
 import useRatings from '@/features/quizzes/logic/useRatings';
 import RatingSummaryLine from '@/features/quizzes/ui/RatingSummaryLine';
 import ReviewCard from '@/features/quizzes/ui/ReviewCard';
-import {deleteLogEntry} from '@/services/logbook';
 import {getLogQuizRouteForQuiz} from '@/shared/logic/routeRules';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import Button from '@/shared/ui/Button';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
 import SwipeToDeleteRow from '@/shared/ui/SwipeToDeleteRow';
 import {formatCount} from '@/utils/format';
+
+const DELETE_REVIEW_CONFIRMATION = {
+    title: 'Delete your review?',
+    message: 'Your review belongs to a log in your logbook. The whole log, its rating and photos are deleted. This cannot be undone.',
+};
 
 export default function QuizReviewsScreen() {
     const {id} = useLocalSearchParams();

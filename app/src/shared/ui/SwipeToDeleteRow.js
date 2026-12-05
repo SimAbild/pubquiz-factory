@@ -2,11 +2,11 @@ import {useRef} from 'react';
 import {Alert, StyleSheet, View} from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import {Ionicons} from '@expo/vector-icons';
-import {DELETE_ERROR_MESSAGE} from '@/constants/logbook';
 import {COLORS} from '@/shared/logic/themeConstants';
 
 const DELETE_ACTION_WIDTH = 88;
 const DELETE_ICON_SIZE = 26;
+const DELETE_ERROR_MESSAGE = 'Could not delete. Try again.';
 
 export default function SwipeToDeleteRow({confirmation, onDelete, children}) {
     const swipeableRef = useRef(null);
