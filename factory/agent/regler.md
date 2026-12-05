@@ -15,12 +15,12 @@ Du implementerer ét GitHub-issue, som admin har godkendt med labelen `Approved`
 ## Du må ændre
 - `app/data/quizzes.json`: tilføj eller ret quizzer efter planen.
 - `app/data/tags.json`: kun de tags, der står i planens `newTags` — navn og beskrivelse præcis som i planen.
-- `app/src/components/`, `app/src/app/`, `app/src/utils/`, `app/src/constants/`: kun når planens `uiChange` ikke er `"no"`.
+- `app/src/app/`, `app/src/features/*/ui/`, `app/src/shared/ui/` og filerne i `logic/`-mapperne undtagen `…Service.js` og `use…`-hooks: kun når planens `uiChange` ikke er `"no"`.
 
 ## Stop og spørg først
 Skriv spørgsmålet som kommentar på issuet, sæt labelen `Waiting for you` (`gh issue edit <N> --remove-label Building --add-label "Waiting for you"`), og stop uden PR, hvis opgaven kræver:
 - ændringer i `package.json`, `package-lock.json` eller nye pakker
-- Firebase eller `app/src/services/`
+- Firebase eller en `…Service.js`-fil
 - filer uden for listen ovenfor (fx `.github/`, `factory/`, `scripts/`, `docs/`, `CLAUDE.md`)
 - at slette en quiz, eller noget planen ikke beskriver
 - at planen er uklar eller modsiger data, fx en mulig dublet, hvor planen ikke siger, om den eksisterende quiz skal rettes
@@ -32,7 +32,7 @@ Skriv spørgsmålet som kommentar på issuet, sæt labelen `Waiting for you` (`g
 - Behold filens formatering: 2 mellemrum, korte lister på én linje (`"days": ["Monday"]`).
 
 ## Clean code i app-koden (guidens 6.4)
-- Skærme kun i `src/app/`, genbrugelige dele i `src/components/` (PascalCase), rene funktioner i `src/utils/`, faste værdier i `src/constants/`.
+- Læs `app/src/README.md` først. `src/app/` har kun rutefiler på én linje. Skærme og komponenter ligger i `ui/` (PascalCase), logik i `logic/` med filnavnet `<emne><Ansvar>` (fx `quizCatalog`, `quizFormatting`), aldrig `…Rules`, `…Helpers` eller `…Utils`. Følg README'ens regler for, hvem der må importere hvem.
 - Ét ansvar pr. komponent, beskrivende navne, logik ud af JSX, ingen magiske værdier og data-drevet UI (aldrig `if (quiz.id === "...")`).
 - Props ind, events ud. Ingen død kode eller ubrugte imports.
 - Skriv aldrig kommentarer i koden. Koden skal forklare sig selv med beskrivende navne og små funktioner. Hvis noget kræver en kommentar, så omdøb eller del koden op.

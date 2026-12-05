@@ -141,7 +141,7 @@ Seneste session: 2026-12-05. Omstruktureringen af `app/src` er lavet til og med 
 2. **Test på telefonen:** `npx expo start` i `app/` (kør `npm ci` og `npx expo start -c` første gang efter PR #43: nye pakker gesture-handler, reanimated, worklets og expo-image). Gå alle skærme igennem mod designet. Rettelser laves på en ny branch fra main.
 3. **Omstruktureringen** (planen: `docs/claude/plan-mobile-struktur.md`, trin 7b og 7c står i den). Trin 0–7c ✅. eslint, tjek af afhængigheder og iOS-eksport var uden fejl.
    1. **Simon tester på telefonen** (`npx expo start -c`): listen under "Verificering" i planen. Intet efter trin 7 er testet på telefonen.
-   2. **Trin 8:** `app/src/README.md` og `factory/agent/regler.md` (stier og navne efter trin 7c, ikke planens gamle `…Rules`-navne).
+   2. **Trin 8 ✅:** `app/src/README.md` (kortet og navnereglerne) og `factory/agent/regler.md`.
    3. Kør `clean-code-reviewer` på hele branchen, ret "Skal rettes", og kør emulatortesten (`rules-test`).
    4. PR på "push", merge på "merge". Derefter Simons egne opgaver efter kodemetoden: #8 (login-fejl ud fra fejlkoden) og #41 (fejl ved sletning og fotos).
 4. **Gennemgang med Simon:** flowdiagrammet (skærm → dele → hooks → services) i den nye struktur, én del ad gangen, så han kan forklare koden til eksamen.
