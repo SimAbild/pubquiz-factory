@@ -1,6 +1,7 @@
 import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {MIN_LOGS_FOR_SUGGESTION, SUGGESTION_STATUS} from '@/features/logbook/logic/logbookConstants';
-import {formatStartTime, getQuizTitle, getStreetAddress} from '@/features/quizzes/logic/quizRules';
+import {getQuizTitle, getStreetAddress} from '@/features/quizzes/logic/quizCatalog';
+import {formatStartTime} from '@/features/quizzes/logic/quizFormatting';
 import {formatShortDayList} from '@/shared/logic/dateRules';
 import {TAG_COLORS} from '@/shared/logic/tagColorRules';
 import {COLORS} from '@/shared/logic/themeConstants';

@@ -8,13 +8,8 @@ import {
 } from '@/features/logbook/logic/logRules';
 import {generateNewLogId, saveLogAndRating} from '@/features/logbook/logic/logService';
 import {pickPhotos, uploadLogPhotos} from '@/features/logbook/logic/photoService';
-import {
-    getMostRecentQuizDateOrToday,
-    getQuizById,
-    getRecentQuizDates,
-    sortQuizzesByName,
-} from '@/features/quizzes/logic/quizRules';
-import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
+import {getAllQuizzes, getQuizById, sortQuizzesByName} from '@/features/quizzes/logic/quizCatalog';
+import {getMostRecentQuizDateOrToday, getRecentQuizDates} from '@/features/quizzes/logic/quizSchedule';
 
 const RECENT_QUIZ_DATES_SHOWN = 8;
 const OWN_QUIZ_CHOICE = 'own-quiz';

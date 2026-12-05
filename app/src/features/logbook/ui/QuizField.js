@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {NAME_YOUR_OWN_LABEL} from '@/features/logbook/logic/logbookConstants';
-import {formatQuizNameAndDays} from '@/features/quizzes/logic/quizRules';
+import {formatQuizNameAndDays} from '@/features/quizzes/logic/quizFormatting';
 import {COLORS} from '@/shared/logic/themeConstants';
 import FieldLabel from '@/shared/ui/FieldLabel';
 

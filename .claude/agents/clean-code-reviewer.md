@@ -88,7 +88,7 @@ Kilder: Craig Larman, *Applying UML and Patterns* (3. udg., kap. 9 "Domain Model
 - **Skrivning følger ejeren, visning følger skærmen:** en rating skrives kun af logbook (`logs.js`, i samme batch som loggen) og vises af quizzes (`ratings.js`, `useRatings`, `ratingRules`, Reviews). Det er bevidst og ikke et brud på colocation. Kald det ikke CQRS: appen har én datamodel og én database.
 - **Information Expert i domænet:** en regel, konstant eller skrivning ligger i den del, hvis aggregat ejer dataene (fx `createRating` i `logService.js`). Afgør ejerskab ud fra, hvem der opretter og sletter, ikke ud fra filens eller dokumentets navn. Afhængigheder mellem delene går én vej (Acyclic Dependencies Principle).
 - **Mappetræet skal vise, hvad appen handler om** (Screaming Architecture), og `features/` er vertical slices: lav kobling mellem dele, høj samhørighed inden i en del. `features/` er Simons bevidste valg.
-- **Byttepunkter, der ikke er overflødige:** `features/quizzes/logic/quizService.js` (kataloget skrives af fabrikken og flytter senere til Firestore `quizzes`) og `features/logbook/logic/suggestionService.js` (ML-modellen).
+- **Byttepunkter, der ikke er overflødige:** `features/quizzes/logic/quizCatalog.js` (kataloget skrives af fabrikken og flytter senere til Firestore `quizzes`) og `features/logbook/logic/suggestionService.js` (ML-modellen).
 - **Rapportér:** kode, der skriver til et aggregat uden for sin egen del, afhængigheder mod den forkerte retning, og navne, der bruger et domæneord om noget andet.
 
 ### Simplificering

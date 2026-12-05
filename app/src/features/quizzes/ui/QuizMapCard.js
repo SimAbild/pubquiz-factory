@@ -1,5 +1,6 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {formatStartTime, getQuizTitle} from '@/features/quizzes/logic/quizRules';
+import {getQuizTitle} from '@/features/quizzes/logic/quizCatalog';
+import {formatStartTime} from '@/features/quizzes/logic/quizFormatting';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import Button from '@/shared/ui/Button';
 import TagList from '@/shared/ui/TagList';

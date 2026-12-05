@@ -1,14 +1,10 @@
 import {useState} from 'react';
 import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router} from 'expo-router';
-import {
-    filterQuizzesByTag,
-    formatDaySubtitle,
-    getQuizzesOnDaySortedByTime,
-    getTagDescription,
-    getTagNamesInUse,
-} from '@/features/quizzes/logic/quizRules';
-import {getAllQuizzes, getAllTags} from '@/features/quizzes/logic/quizService';
+import {filterQuizzesByTag, getAllQuizzes} from '@/features/quizzes/logic/quizCatalog';
+import {formatDaySubtitle} from '@/features/quizzes/logic/quizFormatting';
+import {getQuizzesOnDaySortedByTime} from '@/features/quizzes/logic/quizSchedule';
+import {getAllTags, getTagDescription, getTagNamesInUse} from '@/features/quizzes/logic/quizTags';
 import {summarizeRatingsByQuiz} from '@/features/quizzes/logic/ratingRules';
 import useRatings from '@/features/quizzes/logic/useRatings';
 import DayPicker from '@/features/quizzes/ui/DayPicker';

@@ -1,5 +1,6 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
-import {countQuizzesForDay, formatQuizCount} from '@/features/quizzes/logic/quizRules';
+import {formatQuizCount} from '@/features/quizzes/logic/quizFormatting';
+import {countQuizzesForDay} from '@/features/quizzes/logic/quizSchedule';
 import {getShortDayName} from '@/shared/logic/dateRules';
 import {COLORS} from '@/shared/logic/themeConstants';
 import ChipRow from '@/shared/ui/ChipRow';

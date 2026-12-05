@@ -1,7 +1,7 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
-import {formatQuizSubtitle, getQuizById, getQuizTitle} from '@/features/quizzes/logic/quizRules';
-import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
+import {getAllQuizzes, getQuizById, getQuizTitle} from '@/features/quizzes/logic/quizCatalog';
+import {formatQuizSubtitle} from '@/features/quizzes/logic/quizFormatting';
 import {
     formatRatingCount,
     getRatingsForQuizNewestFirst,

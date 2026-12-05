@@ -1,12 +1,11 @@
 import {useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
+import {getQuizTitle} from '@/features/quizzes/logic/quizCatalog';
+import {formatPrice, formatStartTime} from '@/features/quizzes/logic/quizFormatting';
 import {
     countHiddenCalendarQuizzes,
-    formatPrice,
-    formatStartTime,
-    getQuizTitle,
     getQuizzesShownOnCalendarDay,
-} from '@/features/quizzes/logic/quizRules';
+} from '@/features/quizzes/logic/quizSchedule';
 import AverageRatingText from '@/features/quizzes/ui/AverageRatingText';
 import {getShortDayName} from '@/shared/logic/dateRules';
 import {COLORS} from '@/shared/logic/themeConstants';

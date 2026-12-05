@@ -1,5 +1,5 @@
 import {CAMERA_PERMISSION_DENIED_CODE, NAME_YOUR_OWN_LABEL} from '@/features/logbook/logic/logbookConstants';
-import {formatQuizNameAndDays} from '@/features/quizzes/logic/quizRules';
+import {formatQuizNameAndDays} from '@/features/quizzes/logic/quizFormatting';
 import {calculateAverage} from '@/features/quizzes/logic/ratingRules';
 import {TAG_COLORS} from '@/shared/logic/tagColorRules';
 import {NO_VALUE} from '@/shared/logic/themeConstants';

@@ -2,7 +2,7 @@ import {useState} from 'react';
 import {SUGGESTION_STATUS} from '@/features/logbook/logic/logbookConstants';
 import {hasEnoughLogsForSuggestion} from '@/features/logbook/logic/suggestionRules';
 import {fetchSuggestion} from '@/features/logbook/logic/suggestionService';
-import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
+import {getAllQuizzes} from '@/features/quizzes/logic/quizCatalog';
 
 export default function useSuggestionSheet(logs) {
     const [status, setStatus] = useState(SUGGESTION_STATUS.closed);

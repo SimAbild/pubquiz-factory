@@ -4,12 +4,8 @@ import MapView, {Marker} from 'react-native-maps';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {router} from 'expo-router';
 import {openDirectionsInMapsApp} from '@/features/quizzes/logic/externalLinkService';
-import {
-    getQuizById,
-    getQuizzesOnDaySortedByTime,
-    getQuizzesWithLocation,
-} from '@/features/quizzes/logic/quizRules';
-import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
+import {getAllQuizzes, getQuizById, getQuizzesWithLocation} from '@/features/quizzes/logic/quizCatalog';
+import {getQuizzesOnDaySortedByTime} from '@/features/quizzes/logic/quizSchedule';
 import MapDayHeader from '@/features/quizzes/ui/MapDayHeader';
 import QuizMapCard from '@/features/quizzes/ui/QuizMapCard';
 import {getTodayName} from '@/shared/logic/dateRules';

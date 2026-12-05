@@ -1,9 +1,6 @@
 import {StyleSheet, View} from 'react-native';
-import {
-    formatPriceWithNote,
-    formatSignUpDescription,
-    getQuizInfoBoxColors,
-} from '@/features/quizzes/logic/quizRules';
+import {formatPriceWithNote, formatSignUpDescription} from '@/features/quizzes/logic/quizFormatting';
+import {getQuizInfoBoxColors} from '@/features/quizzes/logic/quizTags';
 import InfoBox from '@/shared/ui/InfoBox';
 
 export default function QuizInfoBoxes({quiz}) {

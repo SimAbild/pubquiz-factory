@@ -1,5 +1,5 @@
 import {MAX_RATING} from '@/features/quizzes/logic/quizConstants';
-import {formatCount} from '@/features/quizzes/logic/quizRules';
+import {formatCount} from '@/features/quizzes/logic/quizFormatting';
 import {NO_VALUE} from '@/shared/logic/themeConstants';
 
 export function calculateAverage(numbers) {

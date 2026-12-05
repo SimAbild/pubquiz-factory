@@ -1,5 +1,6 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {formatPrice, formatStartTime, getQuizTitle} from '@/features/quizzes/logic/quizRules';
+import {getQuizTitle} from '@/features/quizzes/logic/quizCatalog';
+import {formatPrice, formatStartTime} from '@/features/quizzes/logic/quizFormatting';
 import AverageRatingText from '@/features/quizzes/ui/AverageRatingText';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';

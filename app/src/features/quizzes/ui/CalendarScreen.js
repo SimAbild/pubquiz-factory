@@ -1,7 +1,7 @@
 import {ScrollView, StyleSheet} from 'react-native';
 import {router} from 'expo-router';
-import {getQuizzesOnDaySortedByTime} from '@/features/quizzes/logic/quizRules';
-import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
+import {getAllQuizzes} from '@/features/quizzes/logic/quizCatalog';
+import {getQuizzesOnDaySortedByTime} from '@/features/quizzes/logic/quizSchedule';
 import {summarizeRatingsByQuiz} from '@/features/quizzes/logic/ratingRules';
 import useRatings from '@/features/quizzes/logic/useRatings';
 import CalendarDayRow from '@/features/quizzes/ui/CalendarDayRow';

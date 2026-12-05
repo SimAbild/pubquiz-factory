@@ -1,6 +1,6 @@
 import {MIN_LOGS_FOR_SUGGESTION} from '@/features/logbook/logic/logbookConstants';
 import {MAX_RATING, MIN_RATING} from '@/features/quizzes/logic/quizConstants';
-import {getQuizById} from '@/features/quizzes/logic/quizRules';
+import {getQuizById} from '@/features/quizzes/logic/quizCatalog';
 import {calculateAverage} from '@/features/quizzes/logic/ratingRules';
 
 const NEUTRAL_PREFERENCE = 0.5;

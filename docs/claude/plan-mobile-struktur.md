@@ -266,6 +266,15 @@ Appen gør stadig præcis det samme. Der flyttes, samles, omdøbes og omskrives 
 
 Desuden: død kode fjernes (#3), og den eneste kommentar i `app/` (linje 1 i `eslint.config.js`) slettes (#4).
 
+## Trin 7b: quizlogikken delt efter ansvar (Simon, 2026-12-05)
+`quizService` og `quizRules` findes ikke længere. Det gælder også, hvor de er nævnt ovenfor. Filnavnet skal forklare ansvaret.
+- `quizCatalog.js`: hvilke quizzer findes (hentning, opslag, filtrering, titel, adresse). Ved F10 flyttes hentningen ud i en `…Service.js`, fordi kun services må importere Firebase.
+- `quizSchedule.js`: hvornår er der quiz (dage, starttider, kalenderens optælling, seneste datoer)
+- `quizTags.js`: tags og farver
+- `quizFormatting.js`: quizdata til tekst
+
+Åbent før trin 8: om samme princip skal bruges på de andre `…Rules`-filer og på `quizConstants` (har kun rating-værdier tilbage).
+
 ## Rækkefølge
 Arbejdet foregår på branchen `mobile-struktur` fra main.
 
