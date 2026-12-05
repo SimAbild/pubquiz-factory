@@ -1,4 +1,4 @@
-import {TAG_COLORS, TAG_COLORS_BY_NAME} from '../constants/tags';
+import {TAG_COLORS, TAG_COLORS_BY_NAME} from '@/constants/tags';
 
 export function getTagColors(tagName) {
     return TAG_COLORS_BY_NAME[tagName] ?? TAG_COLORS.neutral;

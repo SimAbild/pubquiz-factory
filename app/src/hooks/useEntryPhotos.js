@@ -1,6 +1,6 @@
 import {useEffect, useState} from 'react';
-import {listEntryPhotoUrls, pickPhotos, uploadEntryPhotos} from '../services/photos';
-import {getPhotoErrorMessage} from '../utils/logEntry';
+import {listEntryPhotoUrls, pickPhotos, uploadEntryPhotos} from '@/services/photos';
+import {getPhotoErrorMessage} from '@/utils/logEntry';
 
 export default function useEntryPhotos(userId, entryId) {
     const [photoUrls, setPhotoUrls] = useState([]);

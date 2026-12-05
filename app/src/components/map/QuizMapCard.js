@@ -1,10 +1,10 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {COLORS} from '../../constants/colors';
-import {SCREEN_PADDING} from '../../constants/layout';
-import {formatTime} from '../../utils/format';
-import {getQuizTitle} from '../../utils/quizzes';
-import Button from '../shared/Button';
-import TagList from '../shared/TagList';
+import Button from '@/components/shared/Button';
+import TagList from '@/components/shared/TagList';
+import {COLORS} from '@/constants/colors';
+import {SCREEN_PADDING} from '@/constants/layout';
+import {formatTime} from '@/utils/format';
+import {getQuizTitle} from '@/utils/quizzes';
 
 export default function QuizMapCard({quiz, onPressDetails, onPressDirections}) {
     return (

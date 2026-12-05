@@ -1,5 +1,5 @@
-import {WINNING_PLACEMENT} from '../constants/logbook';
-import {calculateAverage} from './ratings';
+import {WINNING_PLACEMENT} from '@/constants/logbook';
+import {calculateAverage} from '@/utils/ratings';
 
 export function calculateLogbookStats(entries) {
     return {

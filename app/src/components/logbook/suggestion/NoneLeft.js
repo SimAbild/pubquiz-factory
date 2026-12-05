@@ -1,6 +1,6 @@
-import Button from '../../shared/Button';
-import SuggestionHeading from './SuggestionHeading';
-import SuggestionMessage from './SuggestionMessage';
+import SuggestionHeading from '@/components/logbook/suggestion/SuggestionHeading';
+import SuggestionMessage from '@/components/logbook/suggestion/SuggestionMessage';
+import Button from '@/components/shared/Button';
 
 export default function NoneLeft({onClose}) {
     return (

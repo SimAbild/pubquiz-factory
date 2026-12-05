@@ -1,22 +1,22 @@
 import {useState} from 'react';
 import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router} from 'expo-router';
-import {COLORS} from '../../constants/colors';
-import {SCREEN_PADDING} from '../../constants/layout';
-import useRatings from '../../hooks/useRatings';
-import {getAllQuizzes, getAllTags} from '../../services/quizzes';
-import {getCurrentWeek, getDateOfDay, getTodayName} from '../../utils/days';
-import {formatDaySubtitle} from '../../utils/format';
-import {filterQuizzesByTag, getQuizzesForDay} from '../../utils/quizzes';
-import {summarizeRatingsByQuiz} from '../../utils/ratings';
-import {getQuizRoute} from '../../utils/routes';
-import {getTagDescription, getTagNamesInUse} from '../../utils/tags';
-import ScreenTitle from '../../components/shared/ScreenTitle';
-import TabScreen from '../../components/shared/TabScreen';
-import DayPicker from '../../components/quizzes/DayPicker';
-import QuizCard from '../../components/quizzes/QuizCard';
-import TagExplanationSheet from '../../components/quizzes/TagExplanationSheet';
-import TagFilter from '../../components/quizzes/TagFilter';
+import DayPicker from '@/components/quizzes/DayPicker';
+import QuizCard from '@/components/quizzes/QuizCard';
+import TagExplanationSheet from '@/components/quizzes/TagExplanationSheet';
+import TagFilter from '@/components/quizzes/TagFilter';
+import ScreenTitle from '@/components/shared/ScreenTitle';
+import TabScreen from '@/components/shared/TabScreen';
+import {COLORS} from '@/constants/colors';
+import {SCREEN_PADDING} from '@/constants/layout';
+import useRatings from '@/hooks/useRatings';
+import {getAllQuizzes, getAllTags} from '@/services/quizzes';
+import {getCurrentWeek, getDateOfDay, getTodayName} from '@/utils/days';
+import {formatDaySubtitle} from '@/utils/format';
+import {filterQuizzesByTag, getQuizzesForDay} from '@/utils/quizzes';
+import {summarizeRatingsByQuiz} from '@/utils/ratings';
+import {getQuizRoute} from '@/utils/routes';
+import {getTagDescription, getTagNamesInUse} from '@/utils/tags';
 
 export default function AllQuizzesScreen() {
     const quizzes = getAllQuizzes();

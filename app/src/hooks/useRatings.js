@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {listenToRatings} from '../services/ratings';
+import {listenToRatings} from '@/services/ratings';
 
 export default function useRatings() {
     const [ratings, setRatings] = useState([]);

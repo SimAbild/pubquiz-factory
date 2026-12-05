@@ -1,8 +1,8 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {COLORS} from '../../constants/colors';
-import {formatAverage} from '../../utils/format';
-import {calculateLogbookStats} from '../../utils/logbookStats';
-import Card from '../shared/Card';
+import Card from '@/components/shared/Card';
+import {COLORS} from '@/constants/colors';
+import {formatAverage} from '@/utils/format';
+import {calculateLogbookStats} from '@/utils/logbookStats';
 
 export default function LogbookStats({entries}) {
     const stats = calculateLogbookStats(entries);

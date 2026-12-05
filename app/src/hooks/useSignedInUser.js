@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {getSignedInUser, listenToSignedInUser} from '../services/auth';
+import {getSignedInUser, listenToSignedInUser} from '@/services/auth';
 
 export default function useSignedInUser() {
     const [user, setUser] = useState(getSignedInUser);

@@ -1,8 +1,8 @@
 import {useState} from 'react';
-import {getAllQuizzes} from '../services/quizzes';
-import {fetchSuggestion} from '../services/suggestions';
-import {SUGGESTION_STATUS} from '../constants/logbook';
-import {hasEnoughEntriesForSuggestion} from '../utils/suggestion';
+import {SUGGESTION_STATUS} from '@/constants/logbook';
+import {getAllQuizzes} from '@/services/quizzes';
+import {fetchSuggestion} from '@/services/suggestions';
+import {hasEnoughEntriesForSuggestion} from '@/utils/suggestion';
 
 export default function useSuggestion(entries) {
     const [status, setStatus] = useState(SUGGESTION_STATUS.closed);

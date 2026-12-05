@@ -1,6 +1,6 @@
 import {useState} from 'react';
-import {AUTH_ERROR_MESSAGES} from '../constants/logbook';
-import {createAccount, logIn} from '../services/auth';
+import {AUTH_ERROR_MESSAGES} from '@/constants/logbook';
+import {createAccount, logIn} from '@/services/auth';
 
 export default function useLoginForm() {
     const [email, setEmail] = useState('');

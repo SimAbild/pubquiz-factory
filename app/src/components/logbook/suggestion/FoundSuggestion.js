@@ -1,11 +1,11 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {COLORS} from '../../../constants/colors';
-import {TAG_COLORS} from '../../../constants/tags';
-import {formatShortDayList, formatTime} from '../../../utils/format';
-import {getQuizTitle, getStreetAddress} from '../../../utils/quizzes';
-import Button from '../../shared/Button';
-import TagList from '../../shared/TagList';
-import SuggestionHeading from './SuggestionHeading';
+import SuggestionHeading from '@/components/logbook/suggestion/SuggestionHeading';
+import Button from '@/components/shared/Button';
+import TagList from '@/components/shared/TagList';
+import {COLORS} from '@/constants/colors';
+import {TAG_COLORS} from '@/constants/tags';
+import {formatShortDayList, formatTime} from '@/utils/format';
+import {getQuizTitle, getStreetAddress} from '@/utils/quizzes';
 
 export default function FoundSuggestion({suggestion, onSeeQuiz, onAnotherOne}) {
     const {quiz, matchPercent} = suggestion;

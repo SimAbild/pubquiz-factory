@@ -1,9 +1,9 @@
 import {StyleSheet, Text} from 'react-native';
-import {COLORS} from '../../../constants/colors';
-import {MIN_ENTRIES_FOR_SUGGESTION} from '../../../constants/logbook';
-import Button from '../../shared/Button';
-import SuggestionHeading from './SuggestionHeading';
-import SuggestionMessage from './SuggestionMessage';
+import SuggestionHeading from '@/components/logbook/suggestion/SuggestionHeading';
+import SuggestionMessage from '@/components/logbook/suggestion/SuggestionMessage';
+import Button from '@/components/shared/Button';
+import {COLORS} from '@/constants/colors';
+import {MIN_ENTRIES_FOR_SUGGESTION} from '@/constants/logbook';
 
 export default function NotEnoughEntries({entryCount, onLogQuiz, onClose}) {
     return (

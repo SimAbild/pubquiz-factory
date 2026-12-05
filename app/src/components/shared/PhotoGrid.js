@@ -1,11 +1,11 @@
 import {useState} from 'react';
 import {Alert, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
-import {COLORS} from '../../constants/colors';
-import {SCREEN_PADDING} from '../../constants/layout';
-import {PHOTO_SOURCES} from '../../constants/logbook';
-import Button from './Button';
-import PhotoThumbnail from './photoGrid/PhotoThumbnail';
-import PhotoViewer from './photoGrid/PhotoViewer';
+import Button from '@/components/shared/Button';
+import PhotoThumbnail from '@/components/shared/photoGrid/PhotoThumbnail';
+import PhotoViewer from '@/components/shared/photoGrid/PhotoViewer';
+import {COLORS} from '@/constants/colors';
+import {SCREEN_PADDING} from '@/constants/layout';
+import {PHOTO_SOURCES} from '@/constants/logbook';
 
 const PHOTOS_PER_ROW = 3;
 const PHOTO_GAP = 8;

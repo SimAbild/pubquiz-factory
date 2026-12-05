@@ -1,7 +1,7 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {COLORS} from '../../constants/colors';
-import {LOGGABLE_FIELDS} from '../../constants/logbook';
-import TagList from '../shared/TagList';
+import TagList from '@/components/shared/TagList';
+import {COLORS} from '@/constants/colors';
+import {LOGGABLE_FIELDS} from '@/constants/logbook';
 
 export default function LoggableFieldsHint() {
     return (

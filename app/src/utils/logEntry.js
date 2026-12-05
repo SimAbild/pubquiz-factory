@@ -1,5 +1,11 @@
-import {MAX_PLACEMENT, MIN_PLACEMENT, PHOTO_ERROR_MESSAGES, SAVE_ERROR_MESSAGES, WINNING_PLACEMENT} from '../constants/logbook';
-import {TAG_COLORS} from '../constants/tags';
+import {
+    MAX_PLACEMENT,
+    MIN_PLACEMENT,
+    PHOTO_ERROR_MESSAGES,
+    SAVE_ERROR_MESSAGES,
+    WINNING_PLACEMENT,
+} from '@/constants/logbook';
+import {TAG_COLORS} from '@/constants/tags';
 
 export function createLogEntry({quiz, ownQuizName, date, placement, teamName, rating, review}) {
     return {

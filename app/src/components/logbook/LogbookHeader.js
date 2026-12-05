@@ -1,8 +1,8 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
-import {COLORS} from '../../constants/colors';
-import {logOut} from '../../services/auth';
-import ScreenTitle from '../shared/ScreenTitle';
-import LogbookStats from './LogbookStats';
+import LogbookStats from '@/components/logbook/LogbookStats';
+import ScreenTitle from '@/components/shared/ScreenTitle';
+import {COLORS} from '@/constants/colors';
+import {logOut} from '@/services/auth';
 
 export default function LogbookHeader({entries}) {
     return (

@@ -1,5 +1,5 @@
-import Button from '../../shared/Button';
-import SuggestionMessage from './SuggestionMessage';
+import SuggestionMessage from '@/components/logbook/suggestion/SuggestionMessage';
+import Button from '@/components/shared/Button';
 
 export default function SuggestionError({onRetry}) {
     return (

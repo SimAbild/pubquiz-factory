@@ -1,4 +1,4 @@
-import {COLORS} from './colors';
+import {COLORS} from '@/constants/colors';
 
 export const STACK_SCREEN_OPTIONS = {
     title: '',

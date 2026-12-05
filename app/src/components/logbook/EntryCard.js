@@ -1,9 +1,9 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {COLORS} from '../../constants/colors';
-import {formatDate, formatPlacement, formatRatingOutOfMax} from '../../utils/format';
-import {getPlacementColors} from '../../utils/logEntry';
-import Card from '../shared/Card';
-import Tag from '../shared/Tag';
+import Card from '@/components/shared/Card';
+import Tag from '@/components/shared/Tag';
+import {COLORS} from '@/constants/colors';
+import {formatDate, formatPlacement, formatRatingOutOfMax} from '@/utils/format';
+import {getPlacementColors} from '@/utils/logEntry';
 
 export default function EntryCard({entry, onPress}) {
     return (

@@ -1,6 +1,6 @@
 import {StyleSheet, Text} from 'react-native';
-import {COLORS} from '../../constants/colors';
-import {formatAverage} from '../../utils/format';
+import {COLORS} from '@/constants/colors';
+import {formatAverage} from '@/utils/format';
 
 export default function RatingSummaryLine({summary, description}) {
     if (summary.count === 0) {

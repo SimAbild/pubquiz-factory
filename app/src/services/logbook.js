@@ -1,6 +1,6 @@
 import {collection, doc, onSnapshot, orderBy, query, writeBatch} from 'firebase/firestore';
-import {db} from './firebase';
-import {deleteEntryPhotos} from './photos';
+import {db} from '@/services/firebase';
+import {deleteEntryPhotos} from '@/services/photos';
 
 export function createLogEntryId(userId) {
     return doc(getEntriesRef(userId)).id;

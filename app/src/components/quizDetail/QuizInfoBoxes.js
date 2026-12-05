@@ -1,9 +1,9 @@
 import {StyleSheet, View} from 'react-native';
-import {TAG_NAMES} from '../../constants/tags';
-import {formatPriceWithNote} from '../../utils/format';
-import {describeSignUp, getPriceColors, getSignUpColors} from '../../utils/quizzes';
-import {getTagColors} from '../../utils/tags';
-import InfoBox from '../shared/InfoBox';
+import InfoBox from '@/components/shared/InfoBox';
+import {TAG_NAMES} from '@/constants/tags';
+import {formatPriceWithNote} from '@/utils/format';
+import {describeSignUp, getPriceColors, getSignUpColors} from '@/utils/quizzes';
+import {getTagColors} from '@/utils/tags';
 
 export default function QuizInfoBoxes({quiz}) {
     return (

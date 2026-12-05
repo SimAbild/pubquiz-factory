@@ -1,7 +1,7 @@
-import {LATE_NIGHT_CUTOFF_HOUR, SIGN_UP_DESCRIPTIONS, SIGN_UP_TAG_NAMES} from '../constants/quizzes';
-import {TAG_NAMES} from '../constants/tags';
-import {getRecentDatesOnDays} from './days';
-import {getTagColors} from './tags';
+import {LATE_NIGHT_CUTOFF_HOUR, SIGN_UP_DESCRIPTIONS, SIGN_UP_TAG_NAMES} from '@/constants/quizzes';
+import {TAG_NAMES} from '@/constants/tags';
+import {getRecentDatesOnDays} from '@/utils/days';
+import {getTagColors} from '@/utils/tags';
 
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;

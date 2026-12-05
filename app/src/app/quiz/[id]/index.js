@@ -1,18 +1,18 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
-import {COLORS} from '../../../constants/colors';
-import {SCREEN_PADDING} from '../../../constants/layout';
-import useRatings from '../../../hooks/useRatings';
-import {getAllQuizzes} from '../../../services/quizzes';
-import {formatCount, formatQuizSubtitle} from '../../../utils/format';
-import {getQuizById, getQuizTitle} from '../../../utils/quizzes';
-import {getRatingsForQuiz, summarizeRatings} from '../../../utils/ratings';
-import {getQuizReviewsRoute} from '../../../utils/routes';
-import RatingSummaryLine from '../../../components/shared/RatingSummaryLine';
-import ScreenTitle from '../../../components/shared/ScreenTitle';
-import TagList from '../../../components/shared/TagList';
-import QuizActionButtons from '../../../components/quizDetail/QuizActionButtons';
-import QuizInfoBoxes from '../../../components/quizDetail/QuizInfoBoxes';
+import QuizActionButtons from '@/components/quizDetail/QuizActionButtons';
+import QuizInfoBoxes from '@/components/quizDetail/QuizInfoBoxes';
+import RatingSummaryLine from '@/components/shared/RatingSummaryLine';
+import ScreenTitle from '@/components/shared/ScreenTitle';
+import TagList from '@/components/shared/TagList';
+import {COLORS} from '@/constants/colors';
+import {SCREEN_PADDING} from '@/constants/layout';
+import useRatings from '@/hooks/useRatings';
+import {getAllQuizzes} from '@/services/quizzes';
+import {formatCount, formatQuizSubtitle} from '@/utils/format';
+import {getQuizById, getQuizTitle} from '@/utils/quizzes';
+import {getRatingsForQuiz, summarizeRatings} from '@/utils/ratings';
+import {getQuizReviewsRoute} from '@/utils/routes';
 
 export default function QuizDetailScreen() {
     const {id} = useLocalSearchParams();

@@ -1,4 +1,4 @@
-import {WEEK_DAYS} from '../constants/days';
+import {WEEK_DAYS} from '@/constants/days';
 
 const JAVASCRIPT_MONDAY_OFFSET = 6;
 const DAYS_IN_WEEK = 7;

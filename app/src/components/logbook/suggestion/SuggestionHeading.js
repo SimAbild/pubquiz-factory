@@ -1,5 +1,5 @@
 import {StyleSheet, Text} from 'react-native';
-import {COLORS} from '../../../constants/colors';
+import {COLORS} from '@/constants/colors';
 
 export default function SuggestionHeading({text}) {
     return <Text style={styles.heading}>✨  {text}</Text>;

@@ -1,8 +1,8 @@
 import {useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
-import {COLORS} from '../../constants/colors';
-import {formatQuizLabel} from '../../utils/format';
-import FieldLabel from '../shared/FieldLabel';
+import FieldLabel from '@/components/shared/FieldLabel';
+import {COLORS} from '@/constants/colors';
+import {formatQuizLabel} from '@/utils/format';
 
 export default function QuizField({quizzes, selectedQuiz, isNamingOwnQuiz, onSelectQuiz, onSelectOwnQuiz}) {
     const [isOpen, setIsOpen] = useState(false);

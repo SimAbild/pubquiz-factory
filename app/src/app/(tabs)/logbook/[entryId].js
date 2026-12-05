@@ -1,15 +1,15 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
-import {COLORS} from '../../../constants/colors';
-import {SCREEN_PADDING} from '../../../constants/layout';
-import useEntryPhotos from '../../../hooks/useEntryPhotos';
-import useLogEntries from '../../../hooks/useLogEntries';
-import useSignedInUser from '../../../hooks/useSignedInUser';
-import {formatDate, formatPlacement, formatRatingOutOfMax} from '../../../utils/format';
-import {getPlacementColors} from '../../../utils/logEntry';
-import InfoBox from '../../../components/shared/InfoBox';
-import ScreenTitle from '../../../components/shared/ScreenTitle';
-import PhotoGrid from '../../../components/shared/PhotoGrid';
+import InfoBox from '@/components/shared/InfoBox';
+import PhotoGrid from '@/components/shared/PhotoGrid';
+import ScreenTitle from '@/components/shared/ScreenTitle';
+import {COLORS} from '@/constants/colors';
+import {SCREEN_PADDING} from '@/constants/layout';
+import useEntryPhotos from '@/hooks/useEntryPhotos';
+import useLogEntries from '@/hooks/useLogEntries';
+import useSignedInUser from '@/hooks/useSignedInUser';
+import {formatDate, formatPlacement, formatRatingOutOfMax} from '@/utils/format';
+import {getPlacementColors} from '@/utils/logEntry';
 
 export default function LogbookEntryScreen() {
     const {entryId} = useLocalSearchParams();

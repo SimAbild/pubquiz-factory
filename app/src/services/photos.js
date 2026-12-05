@@ -1,7 +1,11 @@
 import {deleteObject, getDownloadURL, listAll, ref, uploadBytes} from 'firebase/storage';
-import {launchCameraAsync, launchImageLibraryAsync, requestCameraPermissionsAsync} from 'expo-image-picker';
-import {CAMERA_PERMISSION_DENIED, PHOTO_SOURCES} from '../constants/logbook';
-import {storage} from './firebase';
+import {
+    launchCameraAsync,
+    launchImageLibraryAsync,
+    requestCameraPermissionsAsync,
+} from 'expo-image-picker';
+import {CAMERA_PERMISSION_DENIED, PHOTO_SOURCES} from '@/constants/logbook';
+import {storage} from '@/services/firebase';
 
 const PHOTO_QUALITY = 0.7;
 

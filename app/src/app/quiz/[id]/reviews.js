@@ -1,19 +1,19 @@
 import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
-import {COLORS} from '../../../constants/colors';
-import {SCREEN_PADDING} from '../../../constants/layout';
-import {DELETE_REVIEW_CONFIRMATION} from '../../../constants/logbook';
-import useRatings from '../../../hooks/useRatings';
-import useSignedInUser from '../../../hooks/useSignedInUser';
-import {deleteLogEntry} from '../../../services/logbook';
-import {formatCount} from '../../../utils/format';
-import {getRatingsForQuiz, getReviews, isWrittenBy, summarizeRatings} from '../../../utils/ratings';
-import {getLogQuizRouteForQuiz} from '../../../utils/routes';
-import Button from '../../../components/shared/Button';
-import RatingSummaryLine from '../../../components/shared/RatingSummaryLine';
-import ScreenTitle from '../../../components/shared/ScreenTitle';
-import SwipeToDelete from '../../../components/shared/SwipeToDelete';
-import ReviewCard from '../../../components/reviews/ReviewCard';
+import ReviewCard from '@/components/reviews/ReviewCard';
+import Button from '@/components/shared/Button';
+import RatingSummaryLine from '@/components/shared/RatingSummaryLine';
+import ScreenTitle from '@/components/shared/ScreenTitle';
+import SwipeToDelete from '@/components/shared/SwipeToDelete';
+import {COLORS} from '@/constants/colors';
+import {SCREEN_PADDING} from '@/constants/layout';
+import {DELETE_REVIEW_CONFIRMATION} from '@/constants/logbook';
+import useRatings from '@/hooks/useRatings';
+import useSignedInUser from '@/hooks/useSignedInUser';
+import {deleteLogEntry} from '@/services/logbook';
+import {formatCount} from '@/utils/format';
+import {getRatingsForQuiz, getReviews, isWrittenBy, summarizeRatings} from '@/utils/ratings';
+import {getLogQuizRouteForQuiz} from '@/utils/routes';
 
 export default function ReviewsScreen() {
     const {id} = useLocalSearchParams();

@@ -1,10 +1,10 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {COLORS} from '../../constants/colors';
-import {formatPrice, formatTime} from '../../utils/format';
-import {getQuizTitle} from '../../utils/quizzes';
-import AverageRating from '../shared/AverageRating';
-import Card from '../shared/Card';
-import TagList from '../shared/TagList';
+import AverageRating from '@/components/shared/AverageRating';
+import Card from '@/components/shared/Card';
+import TagList from '@/components/shared/TagList';
+import {COLORS} from '@/constants/colors';
+import {formatPrice, formatTime} from '@/utils/format';
+import {getQuizTitle} from '@/utils/quizzes';
 
 export default function QuizCard({quiz, ratingSummary, onPress, onPressTag}) {
     return (

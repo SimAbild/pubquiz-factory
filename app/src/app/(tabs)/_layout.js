@@ -1,7 +1,7 @@
 import {Tabs} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {COLORS} from '../../constants/colors';
-import {TAB_ICONS} from '../../constants/navigation';
+import {COLORS} from '@/constants/colors';
+import {TAB_ICONS} from '@/constants/navigation';
 
 export default function TabsLayout() {
     return (

@@ -1,9 +1,9 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
-import {COLORS} from '../../constants/colors';
-import {getShortDayName} from '../../utils/days';
-import {formatCount} from '../../utils/format';
-import {countQuizzesForDay} from '../../utils/quizzes';
-import ChipRow from '../shared/ChipRow';
+import ChipRow from '@/components/shared/ChipRow';
+import {COLORS} from '@/constants/colors';
+import {getShortDayName} from '@/utils/days';
+import {formatCount} from '@/utils/format';
+import {countQuizzesForDay} from '@/utils/quizzes';
 
 export default function DayPicker({week, selectedDay, onSelectDay, quizzes}) {
     return (

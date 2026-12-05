@@ -1,21 +1,21 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
-import {COLORS} from '../../constants/colors';
-import {SCREEN_PADDING} from '../../constants/layout';
+import DateField from '@/components/logQuiz/DateField';
+import QuizField from '@/components/logQuiz/QuizField';
+import StarRating from '@/components/logQuiz/StarRating';
+import Button from '@/components/shared/Button';
+import FieldLabel from '@/components/shared/FieldLabel';
+import PhotoGrid from '@/components/shared/PhotoGrid';
+import ScreenTitle from '@/components/shared/ScreenTitle';
+import TextField from '@/components/shared/TextField';
+import {COLORS} from '@/constants/colors';
+import {SCREEN_PADDING} from '@/constants/layout';
 import {
     MAX_PLACEMENT_LENGTH,
     MAX_QUIZ_NAME_LENGTH,
     MAX_REVIEW_LENGTH,
     MAX_TEAM_NAME_LENGTH,
-} from '../../constants/logbook';
-import useLogQuizForm from '../../hooks/useLogQuizForm';
-import Button from '../shared/Button';
-import FieldLabel from '../shared/FieldLabel';
-import PhotoGrid from '../shared/PhotoGrid';
-import ScreenTitle from '../shared/ScreenTitle';
-import TextField from '../shared/TextField';
-import DateField from './DateField';
-import QuizField from './QuizField';
-import StarRating from './StarRating';
+} from '@/constants/logbook';
+import useLogQuizForm from '@/hooks/useLogQuizForm';
 
 export default function LogQuizForm({userId, initialQuizId, onSaved}) {
     const form = useLogQuizForm({userId, initialQuizId, onSaved});

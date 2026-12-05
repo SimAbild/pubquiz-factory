@@ -1,10 +1,10 @@
-import {SUGGESTION_STATUS} from '../../constants/logbook';
-import BottomSheet from '../shared/BottomSheet';
-import FoundSuggestion from './suggestion/FoundSuggestion';
-import LoadingSuggestion from './suggestion/LoadingSuggestion';
-import NoneLeft from './suggestion/NoneLeft';
-import NotEnoughEntries from './suggestion/NotEnoughEntries';
-import SuggestionError from './suggestion/SuggestionError';
+import FoundSuggestion from '@/components/logbook/suggestion/FoundSuggestion';
+import LoadingSuggestion from '@/components/logbook/suggestion/LoadingSuggestion';
+import NoneLeft from '@/components/logbook/suggestion/NoneLeft';
+import NotEnoughEntries from '@/components/logbook/suggestion/NotEnoughEntries';
+import SuggestionError from '@/components/logbook/suggestion/SuggestionError';
+import BottomSheet from '@/components/shared/BottomSheet';
+import {SUGGESTION_STATUS} from '@/constants/logbook';
 
 export default function SuggestionSheet({status, suggestion, entryCount, actions}) {
     return (
