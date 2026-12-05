@@ -12,6 +12,10 @@
 - 2026-12-05: Simon vil have strukturen vurderet ud fra domænemodellen (Larman, DDD). Han lærer bedst af eksempler som "hører review under quiz?" og et diagram.
 - 2026-12-05: Login-fejl ud fra `error.code` i `useLoginForm` laver Simon selv efter PR'en (rapportér ikke som glemt i omstruktureringen).
 
+- 2026-12-05: Simon valgte `ui/` (tegner) og `logic/` (tænker) i hver del og i `shared/` ("dummyproof"). Skærmene ligger i `ui/` som `…Screen.js`, og rutefilerne i `app/` har én linje.
+- 2026-12-05: Ingen `…Repository`-navne og ingen Spring-ordbog i dokumenterne (Simon: "ikke nødvendigt"). Services hedder `…Service.js`.
+- 2026-12-05: Komponentendelser er eksempler, ikke en lukket liste (#107). Stort forbogstav + sidste ord = det, man ser.
+
 ## Fund, der går igen
 - 2026-12-05 (trin 0, første kørsel): temaer at holde øje med næste gang: rating/review blandes (`review.review`), gentagne `formatCount`-tekster, `'—'`/Firestore-stier som magiske strenge, sammensatte `Entry`-navne glemt ved omdøbning.
 - 2026-12-05: Cirkulære imports opstod 2 gange i planen (Suggest-heading, `LOGS_COLLECTION` logs.js↔photos.js). Tjek import-grafen ved hver sammenlægning eller delt konstant.

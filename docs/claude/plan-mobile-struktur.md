@@ -102,8 +102,13 @@ color: green
 
 **Tredje og fjerde kørsel (2026-12-05): systemudvikling og fuld gennemgang.** Agenten lavede en domænemodel (Larman, DDD) og fulgte 5 brugerhandlinger gennem koden. Simon sagde ja til alt undtagen #30 (`Tag` bliver). #28 er trukket tilbage. R-fundene (omskrivning uden ny adfærd) laver Claude i omstruktureringen. A-fundene (#8, #41) er Simons egne opgaver.
 - **Domænet:** User ◆ Log ◆ Rating/Photo. Log er ejeren (aggregate root) og opretter og sletter rating og fotos. Rating peger på Quiz med `quizId`, og Quiz peger på Tag. Et review hører derfor til loggen, ikke til quizzen: **skrivning følger ejeren (logbook), visning følger skærmen (quizzes).**
-- **Filnavne viser rollen (Simon):** "så man kan læse på filen hvad den vil indeholde". Skærmene flytter ud af `app/` til `features/<del>/screens/<Navn>Screen.js` (Simon valgte "i hver del"). En rutefil i `app/` er én linje, der peger på skærmen, som Expo-bloggen anbefaler (*"create a /screens folder, with every route simply returning a screen component"*). Services hedder `…Service.js`, og shared-filerne får rollen i navnet. Se "Filnavne viser rollen" nedenfor.
+- **Filnavne viser rollen (Simon):** "så man kan læse på filen hvad den vil indeholde". Skærmene flytter ud af `app/` til `features/<del>/screens/<Navn>Screen.js` (Simon valgte "i hver del", senere `ui/`, se femte kørsel). En rutefil i `app/` er én linje, der peger på skærmen, som Expo-bloggen anbefaler (*"create a /screens folder, with every route simply returning a screen component"*). Services hedder `…Service.js`, og shared-filerne får rollen i navnet. Se "Filnavne viser rollen" nedenfor.
 - **Navneregel (Simon):** navnet alene skal forklare, hvad funktionen gør. Hellere et langt navn end et uklart. Agenten laver en liste over navne, der ikke opfylder reglen (#42 og frem).
+
+**Femte kørsel (2026-12-05): visning eller logik på ét blik.** Simon: "Det skal være dummyproof og let at forstå om det er en fil med business logik eller med visning skærm". Agenten sammenlignede endelser, `ui/`+`logic/`, Feature-Sliced Design, Clean Architecture, stort/lille forbogstav og Spring Boot-lag.
+- **Simon valgte `ui/` og `logic/`:** hver del og `shared/` får to mapper. `ui/` tegner (skærme og komponenter), og `logic/` tænker (hooks, services, regler og konstanter). Endelserne gælder stadig.
+- **Ingen Spring-omdøbning og ingen Spring-ordbog i dokumenterne** (Simon: "ikke nødvendigt"). `…Service.js` bliver ikke til `…Repository.js`, fordi kun halvdelen af services taler med en database.
+- Ja til #107–#112 (se "Oprydning", punkt 9–12, og navnetabellen).
 
 Agenten køres igen på den færdige branch før PR'en, og ellers når Simon beder om det ("tjek clean code").
 
@@ -112,58 +117,49 @@ Coding-agenten i Actions kan også se `.claude/agents/`. Det er harmløst, fordi
 ## Den nye opbygning
 ```
 src/
-├─ app/                      ADRESSERNE (Expo Router: filnavn = URL). Kun _layout-filer og
-│                            rutefiler på én linje, fx (tabs)/logbook/index.js:
-│                            export {default} from '@/features/logbook/screens/LogbookScreen';
+├─ app/                 ADRESSERNE (Expo Router: filnavn = URL): _layout-filer + rutefiler på én linje
+│                       export {default} from '@/features/logbook/ui/LogbookScreen';
 ├─ features/
-│  ├─ quizzes/               Quizzes, Calendar, Map, quizdetalje, Reviews
-│  │  ├─ screens/            QuizListScreen, CalendarScreen, MapScreen, QuizDetailScreen, QuizReviewsScreen
-│  │  ├─ components/         QuizCard, DayPicker, TagFilter, TagExplanationSheet, CalendarDayRow,
-│  │  │                      MapDayHeader, QuizMapCard, QuizInfoBoxes, QuizActionButtons,
-│  │  │                      ReviewCard, AverageRatingText, RatingSummaryLine
-│  │  ├─ hooks/              useRatings
-│  │  ├─ services/           quizService (kataloget), ratingService (læser ratings), externalLinkService
-│  │  ├─ quizRules.js        quizregler og quiztekster (pris, tid, undertitler, formatQuizCount,
-│  │  │                      formatSignUp, getInfoBoxColors, tag-opslag)
-│  │  ├─ ratingRules.js      utils/ratings + formatAverage + formatRatingOutOfMax + formatRatingCount
-│  │  └─ quizConstants.js    TAG_NAMES + stjerneskalaen 1–5 (kun værdier, som flere filer deler)
-│  ├─ logbook/               Logbook, én log, Log a quiz, Suggest, fotos
-│  │  ├─ screens/            LogbookScreen, LogDetailScreen, LogQuizScreen
-│  │  ├─ components/         LogCard, LogbookHeader (+ stats), LoggableFieldsHint, SuggestionSheet,
-│  │  │                      LogQuizForm, QuizField, DateField (+ picker), StarRatingPicker,
-│  │  │                      PhotoGrid, PhotoViewer, RoundCloseButton
-│  │  ├─ hooks/              useLogs, useLogPhotos, useLogQuizForm, useSuggestionSheet
-│  │  ├─ services/           logService (log + rating i én batch), photoService,
-│  │  │                      suggestionService (byttepunktet til ML-modellen)
-│  │  ├─ logRules.js         utils/logEntry + logbookStats + formatPlacement + getLogById
-│  │  ├─ suggestionRules.js
-│  │  └─ logbookConstants.js MIN_LOGS_FOR_SUGGESTION, PHOTO_SOURCES, CAMERA_PERMISSION_DENIED, SUGGESTION_STATUS
-│  └─ account/               login
-│     ├─ components/         LoginForm
-│     ├─ hooks/              useLoginForm, useSignedInUser
-│     └─ services/           authService
-├─ shared/                   byggeklodser og opslag, som flere dele bruger. Importerer aldrig fra features/
-│  ├─ components/            Button, Card, Chip, ChipRow, FieldLabel, TextField, InfoBox, BottomSheet,
-│  │                         ScreenTitle, TabScreenSafeArea, Tag, TagList, SwipeToDeleteRow
-│  ├─ services/              firebaseService (forbindelsen + databasestierne)
-│  ├─ themeConstants.js      farver, SCREEN_PADDING og NO_VALUE ('—')
-│  ├─ navigationConstants.js STACK_SCREEN_OPTIONS (header-indstillingerne)
-│  ├─ routeRules.js          stierne mellem skærmene (getQuizRoute, getLogRoute …)
-│  ├─ tagColorRules.js       tagfarverne og getTagColors
-│  └─ dateRules.js           dage og datoer + dato- og dagstekster fra format.js
-└─ README.md                 kortet: træet, domænemodellen, reglerne, navnene og den røde tråd
+│  ├─ quizzes/          Quizzes, Calendar, Map, quizdetalje, Reviews
+│  │  ├─ ui/            TEGNER: QuizListScreen, CalendarScreen, MapScreen, QuizDetailScreen,
+│  │  │                 QuizReviewsScreen, QuizCard, DayPicker, TagFilterChips, TagExplanationSheet,
+│  │  │                 CalendarDayRow, MapDayHeader, QuizMapCard, QuizInfoBoxes, QuizActionButtons,
+│  │  │                 ReviewCard, AverageRatingText, RatingSummaryLine
+│  │  └─ logic/         TÆNKER: useRatings, quizService (kataloget), ratingService (læser ratings),
+│  │                    externalLinkService, quizRules, ratingRules, quizConstants
+│  ├─ logbook/          Logbook, én log, Log a quiz, Suggest, fotos
+│  │  ├─ ui/            TEGNER: LogbookScreen, LogDetailScreen, LogQuizScreen, LogCard,
+│  │  │                 LogbookHeader (+ stats), LoggableFieldsHint, SuggestionSheet, LogQuizForm,
+│  │  │                 QuizField, DateField (+ picker), StarRatingPicker, PhotoGrid, PhotoViewer,
+│  │  │                 RoundCloseButton
+│  │  └─ logic/         TÆNKER: useLogs, useLogPhotos, useLogQuizForm, useSuggestionSheet,
+│  │                    logService (log + rating i én batch), photoService,
+│  │                    suggestionService (byttepunktet til ML-modellen), logRules,
+│  │                    suggestionRules, logbookConstants
+│  └─ account/          login
+│     ├─ ui/            TEGNER: LoginForm
+│     └─ logic/         TÆNKER: useLoginForm, useSignedInUser, authService
+├─ shared/              byggeklodser og opslag, som flere dele bruger. Importerer aldrig fra features/
+│  ├─ ui/               TEGNER: Button, Card, Chip, ChipRow, FieldLabel, TextField, InfoBox,
+│  │                    BottomSheet, ScreenTitle, TabScreenSafeArea, Tag, TagList, SwipeToDeleteRow
+│  └─ logic/            TÆNKER: themeConstants (farver, SCREEN_PADDING, NO_VALUE),
+│                       navigationConstants (STACK_SCREEN_OPTIONS), routeRules (stierne),
+│                       tagColorRules, dateRules, firebaseService (forbindelsen + databasestierne)
+└─ README.md            kortet: træet, domænemodellen, reglerne, navnene og den røde tråd
 ```
+**Til eksamen:** "`ui/` tegner, `logic/` tænker." Endelserne siger, hvad slags fil det er: `…Screen`, komponenter med stort forbogstav, `use…` (hook), `…Service` (taler med omverdenen), `…Rules` (rene regler), `…Constants` (faste værdier).
 - **Logbook:** 1 mappe i stedet for 8.
 - **Filer:** cirka 90 → 82 plus `README.md` (8 nye skærmfiler og `navigationConstants`, mens rutefilerne bliver til én linje).
 - **Imports:** de korte stier `@/…` erstatter `../../../`. `app/jsconfig.json` indeholder `{"compilerOptions": {"paths": {"@/*": ["./src/*"]}}}` (trin 1). Expo SDK 58 læser den automatisk (`tsconfigPaths` er slået til som standard), og ESLint læser den gennem `import/resolver typescript` i `eslint.config.js`. Eksempel: `import Button from '@/shared/components/Button'`.
 
 ## Regler for, hvem der må bruge hvem
-1. `app/` indeholder kun `_layout`-filer og rutefiler på én linje, der peger på en skærm i `features/*/screens/`.
-2. **En skærm må bruge alle dele** (den sætter delene sammen). Fx sletter `QuizReviewsScreen` (quizzes) en log med `logService` (logbook), og `LogbookScreen` viser `LoginForm` (account).
-3. Alt under skærmene (components, hooks, services, regler) i en del må bruge `shared/` og en anden dels hooks, services, regler og konstanter, men **aldrig en anden dels components**. Logbook henter fx quizzerne fra `quizzes/services`, og `StarRating` bruger `RATING_VALUES` fra `quizConstants`.
-4. `shared/` bruger aldrig `features/`.
-5. Kun `services/`-mapper importerer Firebase, billedvælgeren og kort-apps (som i dag).
-6. **Under skærmene afhænger delene kun af hinanden i én retning** (#32): logbook må bruge quizzes og account. quizzes og account bruger aldrig en anden del. Det er samme retning som pilene i domænemodellen (Log → Quiz) og forhindrer imports i ring (Acyclic Dependencies Principle, Martin, *Clean Architecture* kap. 14).
+1. `app/` indeholder kun `_layout`-filer og rutefiler på én linje, der peger på en `…Screen` i `features/*/ui/`.
+2. **`ui/` tegner kun:** vise, skjule og reagere på tryk. Alt, der regner noget ud om quizzer, logs eller ratings, ligger i `logic/` (#108). `useState`, der kun styrer udseendet (en liste er åben, et foto vises), må gerne stå i `ui/`.
+3. **`logic/` importerer aldrig fra `ui/` og indeholder ingen JSX.**
+4. **En skærm (`ui/…Screen.js`) må bruge alle dele**, fordi den sætter delene sammen. Fx sletter `QuizReviewsScreen` (quizzes) en log med `logService` (logbook), og `LogbookScreen` viser `LoginForm` (account). Resten af en del må bruge `shared/` og en anden dels `logic/`, men aldrig en anden dels `ui/`.
+5. **Under skærmene afhænger delene kun af hinanden i én retning** (#32): logbook må bruge quizzes og account. quizzes og account bruger aldrig en anden del. Det er samme retning som pilene i domænemodellen (Log → Quiz) og forhindrer imports i ring (Acyclic Dependencies Principle, Martin, *Clean Architecture* kap. 14).
+6. `shared/` bruger aldrig `features/`.
+7. Kun `…Service.js`-filer importerer Firebase, `expo-image-picker` og `Linking`.
 
 ## Navneregler
 Reglerne skrives ind i `src/README.md` i trin 8. Den bliver den eneste kilde til navnereglerne, og agenten læser dem dér.
@@ -175,8 +171,9 @@ Reglerne skrives ind i `src/README.md` i trin 8. Den bliver den eneste kilde til
 | **Filnavn** | **viser filens rolle**, så man kan læse på navnet, hvad filen indeholder (Simon) | se rækkerne herunder |
 | Del-mappe | engelsk, som delen hedder i appen | `features/logbook` |
 | Rute (`app/`) | Expo Routers navn (filnavn = URL), én linje | `(tabs)/logbook/index.js` |
-| Skærm | `<Navn>Screen.js` i `features/<del>/screens/` | `LogbookScreen.js`, `QuizDetailScreen.js` |
-| Komponent | PascalCase, filnavn = komponentnavn, slutter med sin type (`Card`, `Sheet`, `Form`, `Field`, `Picker`, `Button`, `Header`, `Row`, `Text`) | `LogCard.js`, `CalendarDayRow.js` |
+| Mappe | `ui/` = tegner (skærme og komponenter), `logic/` = tænker (hooks, services, regler, konstanter) | `features/logbook/ui/`, `features/logbook/logic/` |
+| Skærm | `<Navn>Screen.js` i `ui/` | `LogbookScreen.js`, `QuizDetailScreen.js` |
+| Komponent | stort forbogstav, filnavn = komponentnavn, sidste ord = det, man ser i designet (#107). Eksempler: `Card`, `Sheet`, `Form`, `Field`, `Picker`, `Button`, `Header`, `Row`, `Grid`, `Chips` | `LogCard.js`, `CalendarDayRow.js`, `PhotoGrid.js` |
 | Hook | `use` + det, den giver | `useLogs`, `useLogQuizForm` |
 | Service | `<emne>Service.js`: det eneste lag, der taler med omverdenen (Firebase, kamera, kort-app) | `logService.js`: `listenToLogs`, `saveLogAndRating` |
 | Regler | `<emne>Rules.js`, rene funktioner uden React: beregner, sorterer, validerer og laver tekst | `quizRules.js` |
@@ -191,7 +188,7 @@ Reglerne skrives ind i `src/README.md` i trin 8. Den bliver den eneste kilde til
 - **En rating (med review) skrives kun gennem loggen (logbook) og vises på quizsiderne (quizzes).** Feltet `rating` er stjernerne 1–5 i både log og rating-dokument (#29).
 - **tag**
 
-Firestore- og Storage-stierne hedder fortsat `entries`, så gemte data og reglerne virker uden deploy. Alle databasestier står ét sted, i `shared/services/firebase.js`: `USERS_COLLECTION = 'users'`, `LOGS_COLLECTION = 'entries'` og `RATINGS_COLLECTION = 'ratings'` (#27). `logs.js`, `photos.js` og `ratings.js` importerer dem derfra (de henter allerede `db`/`storage` dér). Så importerer `photos.js` ikke fra `logs.js` (det ville være en ring), og logbook henter ikke noget fra quizzes' service.
+Firestore- og Storage-stierne hedder fortsat `entries`, så gemte data og reglerne virker uden deploy. Alle databasestier står ét sted, i `shared/logic/firebaseService.js`: `USERS_COLLECTION = 'users'`, `LOGS_COLLECTION = 'entries'` og `RATINGS_COLLECTION = 'ratings'` (#27). `logs.js`, `photos.js` og `ratings.js` importerer dem derfra (de henter allerede `db`/`storage` dér). Så importerer `photos.js` ikke fra `logs.js` (det ville være en ring), og logbook henter ikke noget fra quizzes' service.
 
 **Omdøbninger fra entry til log.** Reglen: **alle navne med Entry/entries bliver til Log/logs**, også variabler, props, komponenter, hooks, funktioner, konstanter og nøgler. Eksempler:
 - `EntryCard` → `LogCard`, `useLogEntries` → `useLogs`, `useEntryPhotos` → `useLogPhotos`
@@ -201,7 +198,7 @@ Firestore- og Storage-stierne hedder fortsat `entries`, så gemte data og regler
 - `logbook/[entryId].js` → `[logId].js`, og `<Stack.Screen name="[entryId]" />` i `logbook/_layout.js` → `name="[logId]"`
 - brugerteksten "refused the entry" → "refused the log", og "Could not save log entry" i `useLogQuizForm` → "Could not save log"
 
-**Trin 6 starter med stierne:** de tre konstanter lægges i `shared/services/firebase.js`, og `logbook.js`, `photos.js` og `ratings.js` bruger dem. Så står `'entries'` kun ét sted, også i Storage-stien i `photos.js`, der i dag er en template-streng (`` `users/${userId}/entries/${entryId}/photos` ``). Ellers ville omdøbningen ændre stien til `logs/`, og de gemte fotos kunne ikke findes.
+**Trin 6 starter med stierne:** de tre konstanter lægges i `shared/logic/firebaseService.js`, og `logbook.js`, `photos.js` og `ratings.js` bruger dem. Så står `'entries'` kun ét sted, også i Storage-stien i `photos.js`, der i dag er en template-streng (`` `users/${userId}/entries/${entryId}/photos` ``). Ellers ville omdøbningen ændre stien til `logs/`, og de gemte fotos kunne ikke findes.
 
 Derefter springer scriptet over: `Object.entries`, `Object.fromEntries`, `secureTextEntry` og `LOGS_COLLECTION = 'entries'`. Efter trin 6 må `grep -rni entr src` kun vise de fire.
 
@@ -211,7 +208,7 @@ Derefter springer scriptet over: `Object.entries`, `Object.fromEntries`, `secure
 - i `quiz/[id]/reviews.js`: `reviews` → `ratingsWithReview`, `handleDeleteReview(review)` → `handleDeleteReview(rating)`
 
 ## Filnavne viser rollen
-**Skærme** (indholdet flytter fra `app/` til `features/`, og rutefilen bliver til én linje):
+**Skærme** (indholdet flytter fra `app/` til `features/<del>/ui/`, og rutefilen bliver til én linje):
 - quizzes: `(tabs)/index.js` → `QuizListScreen`, `(tabs)/calendar.js` → `CalendarScreen`, `(tabs)/map.js` → `MapScreen`, `quiz/[id]/index.js` → `QuizDetailScreen`, `quiz/[id]/reviews.js` → `QuizReviewsScreen`
 - logbook: `(tabs)/logbook/index.js` → `LogbookScreen`, `(tabs)/logbook/[logId].js` → `LogDetailScreen`, `log-quiz.js` → `LogQuizScreen`
 - `_layout.js`-filerne bliver i `app/`. `TAB_ICONS` flytter ind i `(tabs)/_layout.js` (#31).
@@ -220,7 +217,7 @@ Derefter springer scriptet over: `Object.entries`, `Object.fromEntries`, `secure
 
 **shared:** `theme.js` → `themeConstants.js`, `tagColors.js` → `tagColorRules.js`, `navigation.js` deles i `navigationConstants.js` (`STACK_SCREEN_OPTIONS`) og `routeRules.js` (stierne).
 
-**Komponenter uden type i navnet:** `TabScreen` → `TabScreenSafeArea` (den lægger skærmen inden for telefonens kanter og er ikke en skærm), `SwipeToDelete` → `SwipeToDeleteRow`, `CalendarDay` → `CalendarDayRow`, `AverageRating` → `AverageRatingText`, `StarRating` → `StarRatingPicker` (#54).
+**Komponenter uden type i navnet:** `TabScreen` → `TabScreenSafeArea` (den lægger skærmen inden for telefonens kanter og er ikke en skærm), `SwipeToDelete` → `SwipeToDeleteRow`, `CalendarDay` → `CalendarDayRow`, `AverageRating` → `AverageRatingText`, `StarRating` → `StarRatingPicker` (#54), `TagFilter` → `TagFilterChips` (#112).
 
 Hooks hedder fortsat `use…` (Reacts egen regel, og ESLint genkender hooks på det).
 
@@ -255,13 +252,17 @@ Appen gør stadig præcis det samme. Der flyttes, samles, omdøbes og omskrives 
    - `formatQuizCount(count)` i quizRules erstatter de 3 steder med `formatCount(…, 'quiz', 'quizzes')`.
    - `formatRatingCount(count)` i ratingRules erstatter de 2 steder med `'rating', 'ratings'`.
    - `AverageRating` bruger `NO_VALUE` i stedet for sit eget `'—'`.
-2. **Loggen skriver sin rating (#27, erstatter #6):** `createRating` og `getRatingRef` bliver i `logs.js`, fordi loggen gemmer sin rating i samme batch (Log er ejeren). `quizzes/services/ratings.js` læser kun (`listenToRatings`). Databasestierne står i `shared/services/firebase.js` (se Ordliste).
+2. **Loggen skriver sin rating (#27, erstatter #6):** `createRating` og `getRatingRef` bliver i `logs.js`, fordi loggen gemmer sin rating i samme batch (Log er ejeren). `quizzes/logic/ratingService.js` læser kun (`listenToRatings`). Databasestierne står i `shared/logic/firebaseService.js` (se Ordliste).
 3. **Færre parametre (#9):** `uploadLogPhotos` laver mappens ref én gang og kalder `uploadLogPhoto(photosRef, imageUri, index)` med 3 parametre i stedet for 4.
 4. **Reglen hos sit emne (#10):** `getLogById(logs, logId)` i logRules erstatter `entries.find(...)` i skærmen `[logId].js`, ligesom `getQuizById`.
 5. **Signaturen viser, hvad der bruges (#11):** `deleteLog(userId, {id, quizId})`. Reviews-skærmen sender et rating-dokument, og det virker, fordi rating og log har samme id.
 6. **Én tilstand for quizvalget (#34, R):** `selectedQuizId` og `isNamingOwnQuiz` i `useLogQuizForm` sættes altid sammen. De bliver til én `quizChoice` (`null`, et quiz-id eller `OWN_QUIZ`), og `isNamingOwnQuiz` og `selectedQuiz` beregnes ud fra den.
 7. **Farverne til infoboksene ét sted (#37, R):** `getInfoBoxColors(quiz)` i quizRules giver `{price, deal, prize, signUp}` og erstatter `getPriceColors`, `getSignUpColors` og de to `getTagColors(TAG_NAMES.x)` i `QuizInfoBoxes`.
 8. **Navne og tekster (#38, #39, #40):** `describeSignUp` → `formatSignUp`. `'Name your own'` (to gange i `QuizField`) bliver til `OWN_QUIZ_LABEL`. Prop'en `photoUrls` på `PhotoGrid` → `photoUris`, fordi Log a quiz sender lokale filer.
+9. **Dropdown-teksten er en regel (#109, R):** `getDropdownText` i `QuizField` → `formatQuizDropdownText` i `logRules`, og `useLogQuizForm` giver teksten tilbage. `NAME_YOUR_OWN_LABEL` flytter til `logbookConstants`, fordi to filer så bruger den.
+10. **Kalenderens optælling er en regel (#110, R):** `getQuizzesShownOnCalendarDay(quizzes, isExpanded)` og `countHiddenCalendarQuizzes(quizzes)` i `quizRules`. `QUIZZES_SHOWN_PER_CALENDAR_DAY` flytter med (ændrer #31). `isExpanded` bliver i `CalendarDayRow`, fordi det kun styrer udseendet.
+11. **Formularen udleder ikke selv (#111, R):** `useLogQuizForm` giver `selectedQuizDays` tilbage, så `LogQuizForm` ikke skriver `form.selectedQuiz?.days ?? []`.
+12. **`TagFilter` → `TagFilterChips` (#112, F).**
 
 Desuden: død kode fjernes (#3), og den eneste kommentar i `app/` (linje 1 i `eslint.config.js`) slettes (#4).
 
@@ -276,15 +277,15 @@ Claude laver flytningerne med et Node-script i scratchpad. Scriptet:
 Der kommer ét commit pr. trin, så hvert trin kan ses for sig:
 0. Clean code-agenten (`.claude/agents/clean-code-reviewer.md`). Den køres med det samme, og planen rettes efter rapporten (se trin 0).
 1. `jsconfig.json` med `@/`, og kommentaren i `eslint.config.js` slettes.
-2. `shared/`. **2b:** shared-filerne og -komponenterne får rollen i navnet.
-3. `features/quizzes/` med skærmene og `…Service`-navnene.
-4. `features/account/`.
-5. `features/logbook/` med skærmene, `…Service`-navnene, de sammenlagte Suggest- og fotofiler og `RoundCloseButton`.
+2. `shared/`. **2b:** shared-filerne og -komponenterne får rollen i navnet. **2c:** `shared/ui/` og `shared/logic/`.
+3. `features/quizzes/ui/` og `logic/` med skærmene og `…Service`-navnene (inkl. #110 og #112).
+4. `features/account/ui/` og `logic/`.
+5. `features/logbook/ui/` og `logic/` med skærmene, `…Service`-navnene, #109, #111, de sammenlagte Suggest- og fotofiler og `RoundCloseButton`.
 6. Stierne i konstanter først, derefter omdøbningen fra entry til log, inkl. ruten `[logId]`, og fra review til rating, hvor det er et rating-dokument.
 7. `format.js` og konstanterne deles (#31), oprydningen fra agentens rapport laves, og de gamle mapper `components/`, `hooks/`, `services/`, `utils/` og `constants/` slettes.
-8. `src/README.md` (kortet: træet, domænemodellen, de 5 regler for afhængigheder, navnereglerne og **den røde tråd, én linje pr. brugerhandling** (#33), fx "Log a quiz: `app/log-quiz.js` → `LogQuizForm` → `useLogQuizForm` → `logs.js` (log + rating i én batch) + `photos.js` · regler: logRules") og opdatering af `factory/agent/regler.md`:
-   - linje 18: mapper for UI → `app/src/app/`, `app/src/features/*/components/`, `app/src/shared/components/` og `*Rules.js`/`*Constants.js`
-   - linje 23: aldrig nogen `services/`-mappe
+8. `src/README.md` (kortet: træet, domænemodellen, de 5 regler for afhængigheder, navnereglerne , sætningen "`ui/` tegner, `logic/` tænker" og **den røde tråd, én linje pr. brugerhandling** (#33), fx "Log a quiz: `app/log-quiz.js` → `LogQuizForm` → `useLogQuizForm` → `logs.js` (log + rating i én batch) + `photos.js` · regler: logRules") og opdatering af `factory/agent/regler.md`:
+   - linje 18: mapper for UI → `app/src/app/`, `app/src/features/*/ui/`, `app/src/shared/ui/` og `*Rules.js`/`*Constants.js`
+   - linje 23: aldrig nogen `…Service.js`-fil
    - linje 35: den nye opbygning og navnereglerne
 
 Derefter:
@@ -292,8 +293,8 @@ Derefter:
 - PR'en oprettes først, når Simon siger "push". Den merges, når han siger "merge".
 - Simons egne opgaver bagefter (kodemetoden), begge ligesom `getSaveErrorMessage`:
   - #8: login-fejl ud fra fejlkoden i `useLoginForm`
-  - #41: fejl ud fra fejlkoden ved sletning (`SwipeToDelete`) og fotos (`useLogPhotos`), og et pladsholder-billede, når et foto ikke kan vises
-- Når han siger "push noterne", opdateres CLAUDE.md: afsnittet om opbygningen, navnereglerne, stien til `services/suggestions.js`, `STACK_SCREEN_OPTIONS` i `shared/navigation.js`, og "én fil pr. tilstand" udgår. Hukommelsen `flere-filer-clean-code` opdateres også.
+  - #41: fejl ud fra fejlkoden ved sletning (`SwipeToDeleteRow`) og fotos (`useLogPhotos`), og et pladsholder-billede, når et foto ikke kan vises
+- Når han siger "push noterne", opdateres CLAUDE.md: afsnittet om opbygningen, navnereglerne, stien til `features/logbook/logic/suggestionService.js`, `STACK_SCREEN_OPTIONS` i `shared/logic/navigationConstants.js`, og "én fil pr. tilstand" udgår. Hukommelsen `flere-filer-clean-code` opdateres også.
 
 ## Verificering
 **Agenten:** filen indlæses (agenten kan kaldes som `clean-code-reviewer`), og den første rapport er vist til Simon, før trin 1 begynder. Før PR'en skal den give "0 fund" under "Skal rettes".
@@ -304,11 +305,12 @@ Derefter:
 
 **Tjekscript (scratchpad), der skal give 0 fund:**
 - ingen imports fra de gamle mapper
-- Firebase, `expo-image-picker` og `Linking` kun i `services/`-mapper
-- ingen del importerer en anden dels `components/`
+- Firebase, `expo-image-picker` og `Linking` kun i `…Service.js`-filer
+- ingen JSX i `logic/`, og `logic/` importerer aldrig fra `ui/`
+- ingen del importerer en anden dels `ui/` (undtagen skærme)
 - `shared/` importerer intet fra `features/`
 - `quizzes/` og `account/` importerer intet fra andre dele, undtagen fra skærmene (#32)
-- hver rutefil i `app/` (undtagen `_layout`) er én linje, der peger på en skærm
+- hver rutefil i `app/` (undtagen `_layout`) er én linje, der peger på en `…Screen` i `features/*/ui/`
 
 **Emulatortest:** `rules-test` køres igen med de nye stier, så det er bekræftet, at gem og slet virker med de omdøbte funktioner:
 - en log med fotos
