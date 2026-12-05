@@ -297,3 +297,76 @@ Derefter:
 - én log: tilføj et foto og vis det i fuld skærm
 - Log a quiz: fotos, krydset og gem
 - Suggest
+
+## Bilag: navneliste efter Simons navneregel (agentens #42–106, venter på Simons ja)
+Laves i trin 6 sammen med omdøbningen fra entry til log. Testen: kan man læse navnet alene og sige, hvad koden gør og giver tilbage, også når den gemmer, sletter eller uploader? #46 er Claudes rettelse af agentens `handleDeleteLogBehindReview`.
+
+| # | Nu (efter planens omdøbning) | Nyt navn | Fil | Hvorfor |
+|---|---|---|---|---|
+| 42 | `selectedDay`, parametre `day`, `getNeighbourDay` | `selectedDayName`, `dayName`, `getNeighbourDayName` | `app/(tabs)/index.js` m.fl. | `day` ligner en dato |
+| 43 | `LogScreen` | `LogDetailScreen` | `app/(tabs)/logbook/[logId].js` | viser én log, som QuizDetailScreen |
+| 44 | `suggestion` (fra `useSuggestion`) | `suggestionSheet` | `app/(tabs)/logbook/index.js` | er arkets tilstand |
+| 45 | `actions.close/.logQuiz/.seeQuiz/.showAnother/.retry` | `onClose`, `onLogQuiz`, `onSeeQuiz`, `onShowAnotherSuggestion`, `onRetrySuggestion` | `app/(tabs)/logbook/index.js` | funktions-props starter med `on` |
+| 46 | `handleDeleteReview(rating)` | `handleDeleteReviewAndItsLog(rating)` | `app/quiz/[id]/reviews.js` | sletter hele loggen |
+| 47 | `hiddenCount` | `hiddenQuizCount` | `CalendarDay.js` | siger, hvad der tælles |
+| 48 | `quizDates`, `hasQuizDates` | `recentQuizDates`, `hasRecentQuizDates` | `DateField.js`, `useLogQuizForm` | de seneste datoer |
+| 49 | `handleChange` | `handleChangeDate` | `DatePicker.js` | siger, hvad der ændres |
+| 50 | `form` | `logQuizForm`, `loginForm` | `LogQuizForm.js`, `LoginForm.js` | `form` siger intet |
+| 51 | `isOpen`, `handleToggleList` | `isQuizListOpen`, `handleToggleQuizList` | `QuizField.js` | siger, hvilken liste |
+| 52 | `hasChoice` | `hasChosenQuiz` | `QuizField.js` | siger, hvad der er valgt |
+| 53 | `getDropdownText` | `formatQuizDropdownText` | `QuizField.js` | laver tekst |
+| 54 | `StarRating` | `StarRatingPicker` | `StarRating.js` | er et valg, som DayPicker |
+| 55 | `isFilled(value, rating)` | `isStarFilled(starValue, rating)` | `StarRating.js` | siger, at det er stjerner |
+| 56 | `onAnotherOne` | `onShowAnotherSuggestion` | `FoundSuggestion.js` | samme navn som hookens |
+| 57 | `NoneLeft`, `noneLeft` | `NoSuggestionsLeft`, `noSuggestionsLeft` | `NoneLeft.js` | siger, hvad der mangler |
+| 58 | `NotEnoughLogs`, `notEnoughLogs` | `NotEnoughLogsForSuggestion`, `notEnoughLogsForSuggestion` | `NotEnoughEntries.js` | siger, hvad det ikke rækker til |
+| 59 | `PREVIOUS_DAY`, `NEXT_DAY` | `PREVIOUS_DAY_STEP`, `NEXT_DAY_STEP` | `MapDayHeader.js` | er et skridt (-1/+1) |
+| 60 | `getInfoBoxColors` | `getQuizInfoBoxColors` | `QuizInfoBoxes.js` | matcher komponenten |
+| 61 | `VARIANTS` | `VARIANT_STYLES` | `Button.js` | styles pr. variant |
+| 62 | `shownPhotoUrl` | `fullScreenPhotoUri` | `PhotoGrid.js` | fotoet i fuld skærm |
+| 63 | `confirmation` (prop) | `confirmationTexts` | `SwipeToDelete.js` | titel og tekst |
+| 64 | `deleteRow` | `deleteRowOrShowError` | `SwipeToDelete.js` | viser også fejlboksen |
+| 65 | `WEEK_DAYS` | `WEEK_DAY_NAMES` | `dateRules.js` | er navne |
+| 66 | `CAMERA_PERMISSION_DENIED` | `CAMERA_PERMISSION_DENIED_CODE` | `logbookConstants` | er en fejlkode |
+| 67 | `MAX_PLACEMENT_LENGTH` | `MAX_PLACEMENT_DIGITS` | `LogQuizForm.js` | antal cifre |
+| 68 | `addPhotos` (useLogPhotos) | `pickAndUploadPhotos` | `useLogPhotos.js` | uploader med det samme |
+| 69 | `OWN_QUIZ` | `OWN_QUIZ_CHOICE` | `useLogQuizForm.js` | en værdi af `quizChoice` |
+| 70 | `OWN_QUIZ_LABEL` | `NAME_YOUR_OWN_LABEL` | `QuizField.js` | samme ord som i appen |
+| 71 | `selectQuiz` | `selectQuizAndLatestDate` | `useLogQuizForm.js` | sætter også datoen |
+| 72 | `selectOwnQuiz` | `selectNameYourOwn` | `useLogQuizForm.js` | samme ord som i appen |
+| 73 | `addPhotos` (useLogQuizForm) | `pickAndAddPhotos` | `useLogQuizForm.js` | viser kun fotoene først |
+| 74 | `removePhoto` | `removePickedPhoto` | `useLogQuizForm.js` | sletter intet gemt |
+| 75 | `saveLogWithPhotos` | `uploadPhotosAndSaveLog` | `useLogQuizForm.js` | fotos først, så loggen |
+| 76 | `save` | `validateAndSaveLog` | `useLogQuizForm.js` | validerer også |
+| 77 | `switchMode` | `toggleCreatingAccount` | `useLoginForm.js` | siger, hvilke tilstande |
+| 78 | `submit` | `logInOrCreateAccount` | `useLoginForm.js` | siger, hvad der sendes |
+| 79 | `useSuggestion` | `useSuggestionSheet` | `useSuggestion.js` | styrer arket |
+| 80 | `suggestion` (felt i hooken) | `foundSuggestion` | `useSuggestion.js` | kun sat, når et forslag er fundet |
+| 81 | `showSuggestion` | `fetchAndShowSuggestion` | `useSuggestion.js` | henter også |
+| 82 | `openDirections` | `openDirectionsInMapsApp` | `externalLinks.js` | åbner kort-appen |
+| 83 | `createLogId` | `generateNewLogId` | `logs.js` | gemmer intet |
+| 84 | `saveLog` | `saveLogAndRating` | `logs.js` | gemmer også ratingen |
+| 85 | `deleteLog` | `deleteLogWithRatingAndPhotos` | `logs.js` | sletter også rating og fotos |
+| 86 | `createRating` | `buildRatingFromLog` | `logs.js` | gemmer intet |
+| 87 | `toLog` | `convertDocumentToLog` | `logs.js` | siger, hvad den laver om |
+| 88 | `result` | `pickerResult` | `photos.js` | `result` siger intet |
+| 89 | `takePhotoWithCamera` | `askPermissionAndTakePhoto` | `photos.js` | beder også om adgang |
+| 90 | `quizzesData`, `tagsData` | `quizzesJson`, `tagsJson` | `quizzes.js` | siger kilden |
+| 91 | `toRating` | `convertDocumentToRating` | `ratings.js` | som #87 |
+| 92 | `getCurrentWeek` | `getDaysOfCurrentWeek` | `dateRules.js` | dagsnavn og dato pr. dag |
+| 93 | `formatTime` | `formatStartTime` | `quizRules` | kun starttiden |
+| 94 | `formatAverage` | `formatAverageRating` | `ratingRules` | gennemsnit af hvad |
+| 95 | `formatQuizLabel` | `formatQuizNameAndDays` | `quizRules` | "Basement · Monday" |
+| 96 | `createLog` | `buildLogFromFormFields` | `logRules` | gemmer intet |
+| 97 | `validateLog` | `getLogValidationError` | `logRules` | giver fejltekst eller null |
+| 98 | `getQuizzesForDay` | `getQuizzesOnDaySortedByTime` | `quizRules` | sorterer også |
+| 99 | `getDestination` | `getDirectionsDestination` | `quizRules` | til kortvejledningen |
+| 100 | `getLatestQuizDate` | `getMostRecentQuizDateOrToday` | `quizRules` | falder tilbage til i dag |
+| 101 | `formatSignUp` | `formatSignUpDescription` | `quizRules` | det er beskrivelsen |
+| 102 | `getEveningMinutes` | `getSortableStartMinutes` | `quizRules` | efter midnat sorteres sidst |
+| 103 | `getRatingsForQuiz` | `getRatingsForQuizNewestFirst` | `ratingRules` | sorterer også |
+| 104 | `findBestMatch` | `findBestSuggestion` | `suggestionRules` | giver en Suggestion |
+| 105 | `toPreference` | `convertAverageRatingToPreference` | `suggestionRules` | siger, hvad den laver om |
+| 106 | `calculateMatch` | `calculateMatchScore` | `suggestionRules` | tal fra 0 til 1 |
+
+Bevidst uændret, selvom de er korte: `useLogs` og `useRatings` (de levende lister, ingen skrivning), `pickPhotos(source)` (gemmer intet) og `getQuizTitle` ("title" er designets ord).
