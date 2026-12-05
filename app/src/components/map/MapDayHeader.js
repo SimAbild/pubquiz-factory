@@ -1,8 +1,8 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import Card from '@/shared/components/Card';
-import {getNeighbourDay} from '@/shared/dateRules';
-import {COLORS} from '@/shared/themeConstants';
+import {getNeighbourDay} from '@/shared/logic/dateRules';
+import {COLORS} from '@/shared/logic/themeConstants';
+import Card from '@/shared/ui/Card';
 import {formatCount} from '@/utils/format';
 
 const PREVIOUS_DAY = -1;

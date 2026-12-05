@@ -1,10 +1,10 @@
 import {StyleSheet, Text, View} from 'react-native';
 import DatePicker from '@/components/logQuiz/DatePicker';
-import Chip from '@/shared/components/Chip';
-import ChipRow from '@/shared/components/ChipRow';
-import FieldLabel from '@/shared/components/FieldLabel';
-import {isSameDay} from '@/shared/dateRules';
-import {COLORS} from '@/shared/themeConstants';
+import {isSameDay} from '@/shared/logic/dateRules';
+import {COLORS} from '@/shared/logic/themeConstants';
+import Chip from '@/shared/ui/Chip';
+import ChipRow from '@/shared/ui/ChipRow';
+import FieldLabel from '@/shared/ui/FieldLabel';
 import {formatPluralDayList, formatWeekdayAndDate} from '@/utils/format';
 
 export default function DateField({date, quizDates, quizDays, onChangeDate}) {

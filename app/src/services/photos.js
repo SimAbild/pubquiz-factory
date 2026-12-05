@@ -5,7 +5,7 @@ import {
     requestCameraPermissionsAsync,
 } from 'expo-image-picker';
 import {CAMERA_PERMISSION_DENIED, PHOTO_SOURCES} from '@/constants/logbook';
-import {storage} from '@/shared/services/firebaseService';
+import {storage} from '@/shared/logic/firebaseService';
 
 const PHOTO_QUALITY = 0.7;
 

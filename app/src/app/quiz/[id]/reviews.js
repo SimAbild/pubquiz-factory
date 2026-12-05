@@ -6,11 +6,11 @@ import {DELETE_REVIEW_CONFIRMATION} from '@/constants/logbook';
 import useRatings from '@/hooks/useRatings';
 import useSignedInUser from '@/hooks/useSignedInUser';
 import {deleteLogEntry} from '@/services/logbook';
-import Button from '@/shared/components/Button';
-import ScreenTitle from '@/shared/components/ScreenTitle';
-import SwipeToDeleteRow from '@/shared/components/SwipeToDeleteRow';
-import {getLogQuizRouteForQuiz} from '@/shared/routeRules';
-import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
+import {getLogQuizRouteForQuiz} from '@/shared/logic/routeRules';
+import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
+import Button from '@/shared/ui/Button';
+import ScreenTitle from '@/shared/ui/ScreenTitle';
+import SwipeToDeleteRow from '@/shared/ui/SwipeToDeleteRow';
 import {formatCount} from '@/utils/format';
 import {getRatingsForQuiz, getReviews, isWrittenBy, summarizeRatings} from '@/utils/ratings';
 

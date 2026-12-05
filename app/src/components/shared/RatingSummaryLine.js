@@ -1,5 +1,5 @@
 import {StyleSheet, Text} from 'react-native';
-import {COLORS} from '@/shared/themeConstants';
+import {COLORS} from '@/shared/logic/themeConstants';
 import {formatAverage} from '@/utils/format';
 
 export default function RatingSummaryLine({summary, description}) {

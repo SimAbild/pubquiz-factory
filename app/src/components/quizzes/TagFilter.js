@@ -1,5 +1,5 @@
-import Chip from '@/shared/components/Chip';
-import ChipRow from '@/shared/components/ChipRow';
+import Chip from '@/shared/ui/Chip';
+import ChipRow from '@/shared/ui/ChipRow';
 
 export default function TagFilter({tagNames, selectedTag, onSelectTag}) {
     return (

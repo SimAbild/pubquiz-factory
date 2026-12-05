@@ -1,5 +1,5 @@
 import {StyleSheet, View} from 'react-native';
-import Tag from '@/shared/components/Tag';
+import Tag from '@/shared/ui/Tag';
 
 export default function TagList({tags, onPressTag}) {
     return (

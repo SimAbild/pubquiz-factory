@@ -1,6 +1,6 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {RATING_VALUES} from '@/constants/logbook';
-import {COLORS} from '@/shared/themeConstants';
+import {COLORS} from '@/shared/logic/themeConstants';
 
 export default function StarRating({rating, onChangeRating}) {
     return (

@@ -10,12 +10,12 @@ import useLogEntries from '@/hooks/useLogEntries';
 import useSignedInUser from '@/hooks/useSignedInUser';
 import useSuggestion from '@/hooks/useSuggestion';
 import {deleteLogEntry} from '@/services/logbook';
-import Button from '@/shared/components/Button';
-import ScreenTitle from '@/shared/components/ScreenTitle';
-import SwipeToDeleteRow from '@/shared/components/SwipeToDeleteRow';
-import TabScreenSafeArea from '@/shared/components/TabScreenSafeArea';
-import {getLogbookEntryRoute, getQuizRoute, LOG_QUIZ_ROUTE} from '@/shared/routeRules';
-import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
+import {getLogbookEntryRoute, getQuizRoute, LOG_QUIZ_ROUTE} from '@/shared/logic/routeRules';
+import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
+import Button from '@/shared/ui/Button';
+import ScreenTitle from '@/shared/ui/ScreenTitle';
+import SwipeToDeleteRow from '@/shared/ui/SwipeToDeleteRow';
+import TabScreenSafeArea from '@/shared/ui/TabScreenSafeArea';
 
 export default function LogbookScreen() {
     const user = useSignedInUser();

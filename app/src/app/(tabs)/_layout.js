@@ -1,6 +1,6 @@
 import {Tabs} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {COLORS} from '@/shared/themeConstants';
+import {COLORS} from '@/shared/logic/themeConstants';
 
 const TAB_ICONS = {
     index: 'list',

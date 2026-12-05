@@ -3,7 +3,7 @@ import {router, useLocalSearchParams} from 'expo-router';
 import LoginForm from '@/components/logbook/LoginForm';
 import LogQuizForm from '@/components/logQuiz/LogQuizForm';
 import useSignedInUser from '@/hooks/useSignedInUser';
-import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
+import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 
 export default function LogQuizScreen() {
     const user = useSignedInUser();

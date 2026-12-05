@@ -10,11 +10,11 @@ import {
     MAX_TEAM_NAME_LENGTH,
 } from '@/constants/logbook';
 import useLogQuizForm from '@/hooks/useLogQuizForm';
-import Button from '@/shared/components/Button';
-import FieldLabel from '@/shared/components/FieldLabel';
-import ScreenTitle from '@/shared/components/ScreenTitle';
-import TextField from '@/shared/components/TextField';
-import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
+import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
+import Button from '@/shared/ui/Button';
+import FieldLabel from '@/shared/ui/FieldLabel';
+import ScreenTitle from '@/shared/ui/ScreenTitle';
+import TextField from '@/shared/ui/TextField';
 
 export default function LogQuizForm({userId, initialQuizId, onSaved}) {
     const form = useLogQuizForm({userId, initialQuizId, onSaved});

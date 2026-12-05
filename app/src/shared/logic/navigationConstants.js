@@ -1,4 +1,4 @@
-import {COLORS} from '@/shared/themeConstants';
+import {COLORS} from '@/shared/logic/themeConstants';
 
 export const STACK_SCREEN_OPTIONS = {
     title: '',

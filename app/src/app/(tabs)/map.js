@@ -8,9 +8,9 @@ import QuizMapCard from '@/components/map/QuizMapCard';
 import {COPENHAGEN_REGION} from '@/constants/map';
 import {openDirections} from '@/services/externalLinks';
 import {getAllQuizzes} from '@/services/quizzes';
-import {getTodayName} from '@/shared/dateRules';
-import {getQuizRoute} from '@/shared/routeRules';
-import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
+import {getTodayName} from '@/shared/logic/dateRules';
+import {getQuizRoute} from '@/shared/logic/routeRules';
+import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import {getQuizById, getQuizzesForDay, getQuizzesWithLocation} from '@/utils/quizzes';
 
 const MARKER_PRESS_ACTION = 'marker-press';

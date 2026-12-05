@@ -1,7 +1,7 @@
 import {LATE_NIGHT_CUTOFF_HOUR, SIGN_UP_DESCRIPTIONS, SIGN_UP_TAG_NAMES} from '@/constants/quizzes';
 import {TAG_NAMES} from '@/constants/tags';
-import {getRecentDatesOnDays} from '@/shared/dateRules';
-import {getTagColors} from '@/shared/tagColorRules';
+import {getRecentDatesOnDays} from '@/shared/logic/dateRules';
+import {getTagColors} from '@/shared/logic/tagColorRules';
 
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;

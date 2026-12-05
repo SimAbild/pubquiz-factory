@@ -1,6 +1,6 @@
 import {StyleSheet, View} from 'react-native';
 import {openDirections, openWebsite} from '@/services/externalLinks';
-import Button from '@/shared/components/Button';
+import Button from '@/shared/ui/Button';
 
 export default function QuizActionButtons({quiz, onPressReviews}) {
     return (

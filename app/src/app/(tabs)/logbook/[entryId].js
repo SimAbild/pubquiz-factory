@@ -4,9 +4,9 @@ import PhotoGrid from '@/components/shared/PhotoGrid';
 import useEntryPhotos from '@/hooks/useEntryPhotos';
 import useLogEntries from '@/hooks/useLogEntries';
 import useSignedInUser from '@/hooks/useSignedInUser';
-import InfoBox from '@/shared/components/InfoBox';
-import ScreenTitle from '@/shared/components/ScreenTitle';
-import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
+import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
+import InfoBox from '@/shared/ui/InfoBox';
+import ScreenTitle from '@/shared/ui/ScreenTitle';
 import {formatDate, formatPlacement, formatRatingOutOfMax} from '@/utils/format';
 import {getPlacementColors} from '@/utils/logEntry';
 

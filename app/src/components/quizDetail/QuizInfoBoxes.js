@@ -1,7 +1,7 @@
 import {StyleSheet, View} from 'react-native';
 import {TAG_NAMES} from '@/constants/tags';
-import InfoBox from '@/shared/components/InfoBox';
-import {getTagColors} from '@/shared/tagColorRules';
+import {getTagColors} from '@/shared/logic/tagColorRules';
+import InfoBox from '@/shared/ui/InfoBox';
 import {formatPriceWithNote} from '@/utils/format';
 import {describeSignUp, getPriceColors, getSignUpColors} from '@/utils/quizzes';
 

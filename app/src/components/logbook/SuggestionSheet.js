@@ -4,7 +4,7 @@ import NoneLeft from '@/components/logbook/suggestion/NoneLeft';
 import NotEnoughEntries from '@/components/logbook/suggestion/NotEnoughEntries';
 import SuggestionError from '@/components/logbook/suggestion/SuggestionError';
 import {SUGGESTION_STATUS} from '@/constants/logbook';
-import BottomSheet from '@/shared/components/BottomSheet';
+import BottomSheet from '@/shared/ui/BottomSheet';
 
 export default function SuggestionSheet({status, suggestion, entryCount, actions}) {
     return (
