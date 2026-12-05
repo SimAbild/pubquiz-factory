@@ -44,10 +44,12 @@ Kilde: Expos guide [Expo app folder structure best practices](https://expo.dev/b
 ### Afhængigheder (Low Coupling)
 - Flowet går altid nedad: skærm → skærmens dele → hooks → services. Rene regler (`…Rules.js`) og faste værdier (`…Constants.js`) må bruges fra alle lag.
 - Kun `services/`-mapper må importere Firebase (`firebase/…`), `expo-image-picker` og `Linking`.
-- Når appen har `features/`: en del må bruge `shared/` og en anden dels hooks, services og regler, men aldrig en anden dels `components/`. `shared/` importerer aldrig fra `features/`.
+- Når appen har `features/`: en del må bruge `shared/` og en anden dels hooks, services, regler og konstanter, men aldrig en anden dels `components/`. `shared/` importerer aldrig fra `features/`.
+- Delene afhænger kun af hinanden i én retning, som pilene i domænemodellen: logbook → quizzes og account, aldrig omvendt. Tjek retningen, før du foreslår en flytning eller en delt konstant.
 - En formulars tilstand og gem-logik ligger i en hook. Komponenten tegner kun felterne.
 
 ### Navne
+- **Simons grundregel: navnet alene skal forklare, hvad funktionen gør. Hellere et langt navn end et uklart.** Testen: kan man læse navnet uden at se koden og sige, hvad den gør, og hvad den giver tilbage? Brug verbum + det, den arbejder på, og nævn en skjult virkning (gemmer, sletter, uploader). Korte verber uden objekt (`submit`, `save`, `select`, `toX`) er et fund. Gør ikke navne lange bare for at gøre dem lange: `useLogs`, `getQuizById` og `formatPrice` siger allerede det hele.
 - Navne afslører hensigten, og ét begreb har ét ord i hele koden (ordlisten står i README'en). Blandes to ord for samme ting (fx `entry` og `log`), er det et fund.
 - Faste mønstre: `use…` = hook, `handle…` = kører ved tryk, `on…` = prop, der modtager en funktion, `is…`/`has…`/`can…` = sand/falsk, `listenTo…` = Firestore-lytter, `format…` = laver tekst, `get…`/`calculate…`/`find…` = beregner, `…Field` = label + felt, `…Sheet` = ark nedefra.
 - Komponentnavne peger på noget i designet (`SuggestionSheet`, `LogCard`), ikke på noget generelt (`FormField`, `Item`, `Data`).
@@ -71,7 +73,20 @@ Kilde: Robert C. Martin, *Clean Code*, og skills `clean-code` og `solid-principl
 - **Low Coupling:** afhængighedsreglerne ovenfor.
 - **Information Expert:** en regel ligger hos sit emne (alt rent om quizzer i quizzernes regelfil).
 - **Pure Fabrication:** services er tekniske hjælpere, der skjuler Firebase for resten af appen.
-- **Protected Variations:** `services/suggestions.js` (`fetchSuggestion`, allerede async) er det bevidste byttepunkt til ML-modellen. Det er ikke en overflødig wrapper.
+- **Protected Variations:** `suggestions.js` (`fetchSuggestion`, allerede async) er det bevidste byttepunkt til ML-modellen. Det er ikke en overflødig wrapper.
+
+### Systemudvikling og domænemodel
+Kilder: Craig Larman, *Applying UML and Patterns* (3. udg., kap. 9 "Domain Models" og [16.13 "Composition Over Aggregation"](https://www.informit.com/articles/article.aspx?p=1398623&seqNum=14)), Eric Evans, *Domain-Driven Design* (via Fowler: [DDD Aggregate](https://martinfowler.com/bliki/DDD_Aggregate.html), [Bounded Context](https://martinfowler.com/bliki/BoundedContext.html)), Vaughn Vernon, [Effective Aggregate Design](https://www.dddcommunity.org/wp-content/uploads/files/pdf_articles/Vernon_2011_2.pdf), Robert C. Martin, [Screaming Architecture](https://blog.cleancoder.com/uncle-bob/2011/09/30/Screaming-Architecture.html) og [Acyclic Dependencies Principle](https://en.wikipedia.org/wiki/Acyclic_dependencies_principle) (*Clean Architecture*, kap. 14), Jimmy Bogard, [Vertical Slice Architecture](https://www.jimmybogard.com/vertical-slice-architecture/).
+- **Domænemodel:** konceptuelle klasser med attributter, associationer og multiplicitet. Appens klasser: User, Quiz, Tag, Log, Rating (stjerner + review-tekst), Photo og Suggestion. User ◆ Log ◆ Rating og Photo. Rating → Quiz (`quizId`), Quiz → Tag, Log → Quiz (0..1, ingen ved "Name your own"), og Suggestion beregnes ud fra logs.
+- **Komposition handler om livscyklus:** delen tilhører én helhed, kan ikke findes uden den, og helheden opretter og sletter den. Aggregering bruges ikke (Larman: "don't bother to use aggregation"). Resten er almindelige associationer.
+- **At noget ikke kan eksistere uden en anden ting, gør ikke den anden ting til ejer.** En rating kræver en quiz (multiplicitet 1), men det er loggen, der opretter og sletter den.
+- **Aggregate:** data, der oprettes, ændres og slettes sammen i én transaktion. Udefra går man kun gennem roden, og andre aggregater refereres med id. I appen er Log roden for Rating og Photo (samme id, `writeBatch`, `firestore.rules`), User ejer logbogen, og Quiz og Tag er katalogdata, der refereres med id og navn.
+- **Bounded context = en del i `features/`:** quizzes (kataloget og de offentlige ratings), logbook (logs, fotos og Suggest) og account (login). Ordlisten i `src/README.md` er ubiquitous language: samme ord i appen, koden og domænemodellen.
+- **Skrivning følger ejeren, visning følger skærmen:** en rating skrives kun af logbook (`logs.js`, i samme batch som loggen) og vises af quizzes (`ratings.js`, `useRatings`, `ratingRules`, Reviews). Det er bevidst og ikke et brud på colocation. Kald det ikke CQRS: appen har én datamodel og én database.
+- **Information Expert i domænet:** en regel, konstant eller skrivning ligger i den del, hvis aggregat ejer dataene (fx `createRating` i `logs.js`). Afgør ejerskab ud fra, hvem der opretter og sletter, ikke ud fra filens eller dokumentets navn. Afhængigheder mellem delene går én vej (Acyclic Dependencies Principle).
+- **Mappetræet skal vise, hvad appen handler om** (Screaming Architecture), og `features/` er vertical slices: lav kobling mellem dele, høj samhørighed inden i en del. `features/` er Simons bevidste valg.
+- **Byttepunkter, der ikke er overflødige:** `features/quizzes/services/quizzes.js` (kataloget skrives af fabrikken og flytter senere til Firestore `quizzes`) og `features/logbook/services/suggestions.js` (ML-modellen).
+- **Rapportér:** kode, der skriver til et aggregat uden for sin egen del, afhængigheder mod den forkerte retning, og navne, der bruger et domæneord om noget andet.
 
 ### Simplificering
 - Ingen abstraktion, der kun bruges ét sted, medmindre den er et bevidst byttepunkt.
