@@ -3,39 +3,39 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {NAME_YOUR_OWN_LABEL} from '@/features/logbook/logic/logbookConstants';
 import {COLORS} from '@/shared/logic/themeConstants';
 import FieldLabel from '@/shared/ui/FieldLabel';
-import {formatQuizLabel} from '@/utils/format';
+import {formatQuizNameAndDays} from '@/utils/format';
 
 export default function QuizField({quizzes, selectedQuiz, isNamingOwnQuiz, dropdownText, onSelectQuiz, onSelectOwnQuiz}) {
-    const [isOpen, setIsOpen] = useState(false);
-    const hasChoice = Boolean(selectedQuiz) || isNamingOwnQuiz;
+    const [isQuizListOpen, setIsQuizListOpen] = useState(false);
+    const hasChosenQuiz = Boolean(selectedQuiz) || isNamingOwnQuiz;
 
-    function handleToggleList() {
-        setIsOpen(!isOpen);
+    function handleToggleQuizList() {
+        setIsQuizListOpen(!isQuizListOpen);
     }
 
     function handleSelectQuiz(quizId) {
         onSelectQuiz(quizId);
-        setIsOpen(false);
+        setIsQuizListOpen(false);
     }
 
     function handleSelectOwnQuiz() {
         onSelectOwnQuiz();
-        setIsOpen(false);
+        setIsQuizListOpen(false);
     }
 
     return (
         <View style={styles.field}>
             <FieldLabel text="Quiz" />
-            <Pressable style={styles.dropdown} onPress={handleToggleList}>
-                <Text style={hasChoice ? styles.choice : styles.placeholder}>{dropdownText}</Text>
-                <Text style={styles.arrow}>{isOpen ? '▲' : '▼'}</Text>
+            <Pressable style={styles.dropdown} onPress={handleToggleQuizList}>
+                <Text style={hasChosenQuiz ? styles.choice : styles.placeholder}>{dropdownText}</Text>
+                <Text style={styles.arrow}>{isQuizListOpen ? '▲' : '▼'}</Text>
             </Pressable>
 
-            {isOpen && (
+            {isQuizListOpen && (
                 <View style={styles.list}>
                     {quizzes.map((quiz) => (
                         <Pressable key={quiz.id} style={styles.option} onPress={() => handleSelectQuiz(quiz.id)}>
-                            <Text style={styles.optionText}>{formatQuizLabel(quiz)}</Text>
+                            <Text style={styles.optionText}>{formatQuizNameAndDays(quiz)}</Text>
                         </Pressable>
                     ))}
                     <Pressable style={styles.option} onPress={handleSelectOwnQuiz}>

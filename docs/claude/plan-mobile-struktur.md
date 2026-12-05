@@ -326,7 +326,7 @@ Derefter:
 - Suggest
 
 ## Bilag: navneliste efter Simons navneregel (agentens #42–106)
-**Simon sagde ja (2026-12-05) til #83, #86 og #96** og til mønsteret `build…` (laver et objekt, gemmer intet) / `save…` (gemmer i databasen). #47 er lavet sammen med #110 i trin 3. Resten venter på Simons ja.
+**Simon sagde ja (2026-12-05) til hele listen** og til mønsteret `build…` (laver et objekt, gemmer intet) / `save…` (gemmer i databasen). Listen er lavet i trin 6 (#47 allerede i trin 3). #60 og #69 laves i trin 7, fordi `getInfoBoxColors` og `OWN_QUIZ` først opstår dér. #70 var allerede opfyldt med `NAME_YOUR_OWN_LABEL`.
 
 Laves i trin 6 sammen med omdøbningen fra entry til log. Testen: kan man læse navnet alene og sige, hvad koden gør og giver tilbage, også når den gemmer, sletter eller uploader? #46 er Claudes rettelse af agentens `handleDeleteLogBehindReview`.
 

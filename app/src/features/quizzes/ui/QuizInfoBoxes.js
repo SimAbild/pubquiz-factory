@@ -1,6 +1,6 @@
 import {StyleSheet, View} from 'react-native';
 import {TAG_NAMES} from '@/features/quizzes/logic/quizConstants';
-import {describeSignUp, getPriceColors, getSignUpColors} from '@/features/quizzes/logic/quizRules';
+import {formatSignUpDescription, getPriceColors, getSignUpColors} from '@/features/quizzes/logic/quizRules';
 import {getTagColors} from '@/shared/logic/tagColorRules';
 import InfoBox from '@/shared/ui/InfoBox';
 import {formatPriceWithNote} from '@/utils/format';
@@ -26,7 +26,7 @@ export default function QuizInfoBoxes({quiz}) {
                 )}
             </View>
             {quiz.prize && <InfoBox label="Prizes" value={quiz.prize} colors={getTagColors(TAG_NAMES.prize)} />}
-            <InfoBox label="Sign-up" value={describeSignUp(quiz)} colors={getSignUpColors(quiz)} />
+            <InfoBox label="Sign-up" value={formatSignUpDescription(quiz)} colors={getSignUpColors(quiz)} />
         </View>
     );
 }

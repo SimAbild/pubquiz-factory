@@ -1,10 +1,10 @@
-import quizzesData from '../../../../data/quizzes.json';
-import tagsData from '../../../../data/tags.json';
+import quizzesJson from '../../../../data/quizzes.json';
+import tagsJson from '../../../../data/tags.json';
 
 export function getAllQuizzes() {
-    return quizzesData;
+    return quizzesJson;
 }
 
 export function getAllTags() {
-    return tagsData;
+    return tagsJson;
 }

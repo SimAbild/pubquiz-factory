@@ -4,7 +4,7 @@ import {calculateLogbookStats} from '@/features/logbook/logic/logRules';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
-import {formatAverage} from '@/utils/format';
+import {formatAverageRating} from '@/utils/format';
 
 export default function LogbookHeader({logs}) {
     const stats = calculateLogbookStats(logs);
@@ -22,7 +22,7 @@ export default function LogbookHeader({logs}) {
             <View style={styles.stats}>
                 <StatTile value={stats.quizCount} label="Quizzes" />
                 <StatTile value={stats.winCount} label="Wins" />
-                <StatTile value={formatAverage(stats.averageRating)} label="Avg rating" />
+                <StatTile value={formatAverageRating(stats.averageRating)} label="Avg rating" />
             </View>
         </View>
     );

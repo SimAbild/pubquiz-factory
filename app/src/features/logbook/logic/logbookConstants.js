@@ -4,13 +4,13 @@ export const NAME_YOUR_OWN_LABEL = 'Name your own';
 
 export const PHOTO_SOURCES = {camera: 'camera', library: 'library'};
 
-export const CAMERA_PERMISSION_DENIED = 'camera-permission-denied';
+export const CAMERA_PERMISSION_DENIED_CODE = 'camera-permission-denied';
 
 export const SUGGESTION_STATUS = {
     closed: 'closed',
-    notEnoughLogs: 'notEnoughLogs',
+    notEnoughLogsForSuggestion: 'notEnoughLogsForSuggestion',
     loading: 'loading',
     found: 'found',
-    noneLeft: 'noneLeft',
+    noSuggestionsLeft: 'noSuggestionsLeft',
     error: 'error',
 };

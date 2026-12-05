@@ -1,15 +1,15 @@
 import {useRef, useState} from 'react';
 import {
-    createLog,
+    buildLogFromFormFields,
     formatQuizDropdownText,
     getPhotoErrorMessage,
     getSaveErrorMessage,
-    validateLog,
+    getLogValidationError,
 } from '@/features/logbook/logic/logRules';
-import {createLogId, saveLog} from '@/features/logbook/logic/logService';
+import {generateNewLogId, saveLogAndRating} from '@/features/logbook/logic/logService';
 import {pickPhotos, uploadLogPhotos} from '@/features/logbook/logic/photoService';
 import {
-    getLatestQuizDate,
+    getMostRecentQuizDateOrToday,
     getQuizById,
     getRecentQuizDates,
     sortQuizzesByName,
@@ -25,7 +25,7 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
     const [isNamingOwnQuiz, setIsNamingOwnQuiz] = useState(false);
     const [fields, setFields] = useState(() => ({
         ...EMPTY_FIELDS,
-        date: getLatestQuizDate(getQuizById(quizzes, initialQuizId)),
+        date: getMostRecentQuizDateOrToday(getQuizById(quizzes, initialQuizId)),
     }));
     const [photoUris, setPhotoUris] = useState([]);
     const [error, setError] = useState(null);
@@ -33,7 +33,7 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
     const logIdRef = useRef(null);
 
     const selectedQuiz = getQuizById(quizzes, selectedQuizId);
-    const quizDates = getRecentQuizDates(selectedQuiz, RECENT_QUIZ_DATES_SHOWN);
+    const recentQuizDates = getRecentQuizDates(selectedQuiz, RECENT_QUIZ_DATES_SHOWN);
     const selectedQuizDays = selectedQuiz?.days ?? [];
     const quizDropdownText = formatQuizDropdownText(selectedQuiz, isNamingOwnQuiz);
 
@@ -41,18 +41,18 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         setFields((currentFields) => ({...currentFields, [fieldName]: value}));
     }
 
-    function selectQuiz(quizId) {
+    function selectQuizAndLatestDate(quizId) {
         setSelectedQuizId(quizId);
         setIsNamingOwnQuiz(false);
-        changeField('date', getLatestQuizDate(getQuizById(quizzes, quizId)));
+        changeField('date', getMostRecentQuizDateOrToday(getQuizById(quizzes, quizId)));
     }
 
-    function selectOwnQuiz() {
+    function selectNameYourOwn() {
         setSelectedQuizId(null);
         setIsNamingOwnQuiz(true);
     }
 
-    async function addPhotos(source) {
+    async function pickAndAddPhotos(source) {
         try {
             const imageUris = await pickPhotos(source);
             setPhotoUris((currentUris) => [...currentUris, ...imageUris]);
@@ -62,19 +62,19 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         }
     }
 
-    function removePhoto(photoUri) {
+    function removePickedPhoto(photoUri) {
         setPhotoUris((currentUris) => currentUris.filter((uri) => uri !== photoUri));
     }
 
-    async function saveLogWithPhotos(log) {
-        logIdRef.current ??= createLogId(userId);
+    async function uploadPhotosAndSaveLog(log) {
+        logIdRef.current ??= generateNewLogId(userId);
         await uploadLogPhotos(userId, logIdRef.current, photoUris);
-        await saveLog(userId, logIdRef.current, log);
+        await saveLogAndRating(userId, logIdRef.current, log);
     }
 
-    async function save() {
-        const log = createLog({quiz: selectedQuiz, ...fields});
-        const validationError = validateLog(log);
+    async function validateAndSaveLog() {
+        const log = buildLogFromFormFields({quiz: selectedQuiz, ...fields});
+        const validationError = getLogValidationError(log);
         if (validationError) {
             setError(validationError);
             return;
@@ -83,7 +83,7 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         setError(null);
         setIsSaving(true);
         try {
-            await saveLogWithPhotos(log);
+            await uploadPhotosAndSaveLog(log);
             onSaved();
         } catch (saveError) {
             console.warn('Could not save log', saveError);
@@ -97,16 +97,16 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         selectedQuiz,
         selectedQuizDays,
         quizDropdownText,
-        quizDates,
+        recentQuizDates,
         isNamingOwnQuiz,
         fields,
         changeField,
-        selectQuiz,
-        selectOwnQuiz,
+        selectQuizAndLatestDate,
+        selectNameYourOwn,
         photoUris,
-        addPhotos,
-        removePhoto,
-        save,
+        pickAndAddPhotos,
+        removePickedPhoto,
+        validateAndSaveLog,
         error,
         isSaving,
     };

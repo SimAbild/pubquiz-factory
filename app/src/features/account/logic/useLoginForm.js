@@ -12,12 +12,12 @@ export default function useLoginForm() {
     const [error, setError] = useState(null);
     const [isCreatingAccount, setIsCreatingAccount] = useState(false);
 
-    function switchMode() {
+    function toggleCreatingAccount() {
         setIsCreatingAccount(!isCreatingAccount);
         setError(null);
     }
 
-    async function submit() {
+    async function logInOrCreateAccount() {
         const authenticate = isCreatingAccount ? createAccount : logIn;
         setError(null);
         try {
@@ -28,5 +28,5 @@ export default function useLoginForm() {
         }
     }
 
-    return {email, setEmail, password, setPassword, error, isCreatingAccount, switchMode, submit};
+    return {email, setEmail, password, setPassword, error, isCreatingAccount, toggleCreatingAccount, logInOrCreateAccount};
 }

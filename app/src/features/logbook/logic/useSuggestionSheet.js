@@ -4,21 +4,21 @@ import {hasEnoughLogsForSuggestion} from '@/features/logbook/logic/suggestionRul
 import {fetchSuggestion} from '@/features/logbook/logic/suggestionService';
 import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
 
-export default function useSuggestion(logs) {
+export default function useSuggestionSheet(logs) {
     const [status, setStatus] = useState(SUGGESTION_STATUS.closed);
-    const [suggestion, setSuggestion] = useState(null);
+    const [foundSuggestion, setFoundSuggestion] = useState(null);
     const [skippedQuizIds, setSkippedQuizIds] = useState([]);
 
-    async function showSuggestion(quizIdsToSkip) {
+    async function fetchAndShowSuggestion(quizIdsToSkip) {
         if (!hasEnoughLogsForSuggestion(logs)) {
-            setStatus(SUGGESTION_STATUS.notEnoughLogs);
+            setStatus(SUGGESTION_STATUS.notEnoughLogsForSuggestion);
             return;
         }
         setStatus(SUGGESTION_STATUS.loading);
         try {
             const bestMatch = await fetchSuggestion({logs, quizzes: getAllQuizzes(), skippedQuizIds: quizIdsToSkip});
-            setSuggestion(bestMatch);
-            setStatus(bestMatch ? SUGGESTION_STATUS.found : SUGGESTION_STATUS.noneLeft);
+            setFoundSuggestion(bestMatch);
+            setStatus(bestMatch ? SUGGESTION_STATUS.found : SUGGESTION_STATUS.noSuggestionsLeft);
         } catch (suggestionError) {
             console.warn('Could not get a suggestion', suggestionError);
             setStatus(SUGGESTION_STATUS.error);
@@ -27,22 +27,22 @@ export default function useSuggestion(logs) {
 
     function openSuggestion() {
         setSkippedQuizIds([]);
-        showSuggestion([]);
+        fetchAndShowSuggestion([]);
     }
 
     function showAnotherSuggestion() {
-        const quizIdsToSkip = [...skippedQuizIds, suggestion.quiz.id];
+        const quizIdsToSkip = [...skippedQuizIds, foundSuggestion.quiz.id];
         setSkippedQuizIds(quizIdsToSkip);
-        showSuggestion(quizIdsToSkip);
+        fetchAndShowSuggestion(quizIdsToSkip);
     }
 
     function retrySuggestion() {
-        showSuggestion(skippedQuizIds);
+        fetchAndShowSuggestion(skippedQuizIds);
     }
 
     function closeSuggestion() {
         setStatus(SUGGESTION_STATUS.closed);
     }
 
-    return {status, suggestion, openSuggestion, showAnotherSuggestion, retrySuggestion, closeSuggestion};
+    return {status, foundSuggestion, openSuggestion, showAnotherSuggestion, retrySuggestion, closeSuggestion};
 }

@@ -7,14 +7,14 @@ import ChipRow from '@/shared/ui/ChipRow';
 import FieldLabel from '@/shared/ui/FieldLabel';
 import {formatDate, formatPluralDayList, formatWeekdayAndDate} from '@/utils/format';
 
-export default function DateField({date, quizDates, quizDays, onChangeDate}) {
-    const hasQuizDates = quizDates.length > 0;
+export default function DateField({date, recentQuizDates, quizDays, onChangeDate}) {
+    const hasRecentQuizDates = recentQuizDates.length > 0;
     return (
         <View style={styles.field}>
             <FieldLabel text="Date" />
-            {hasQuizDates ? (
+            {hasRecentQuizDates ? (
                 <ChipRow>
-                    {quizDates.map((quizDate) => (
+                    {recentQuizDates.map((quizDate) => (
                         <Chip
                             key={quizDate.toDateString()}
                             label={formatWeekdayAndDate(quizDate)}
@@ -26,20 +26,20 @@ export default function DateField({date, quizDates, quizDays, onChangeDate}) {
             ) : (
                 <DatePicker date={date} onChangeDate={onChangeDate} />
             )}
-            {hasQuizDates && <Text style={styles.hint}>The quiz runs on {formatPluralDayList(quizDays)}.</Text>}
+            {hasRecentQuizDates && <Text style={styles.hint}>The quiz runs on {formatPluralDayList(quizDays)}.</Text>}
         </View>
     );
 }
 
 function DatePicker({date, onChangeDate}) {
-    function handleChange(event, selectedDate) {
+    function handleChangeDate(event, selectedDate) {
         if (selectedDate) {
             onChangeDate(selectedDate);
         }
     }
 
     function handleOpenAndroidPicker() {
-        DateTimePickerAndroid.open({value: date, mode: 'date', maximumDate: new Date(), onChange: handleChange});
+        DateTimePickerAndroid.open({value: date, mode: 'date', maximumDate: new Date(), onChange: handleChangeDate});
     }
 
     if (Platform.OS === 'android') {
@@ -57,7 +57,7 @@ function DatePicker({date, onChangeDate}) {
             mode="date"
             display="compact"
             maximumDate={new Date()}
-            onChange={handleChange}
+            onChange={handleChangeDate}
         />
     );
 }

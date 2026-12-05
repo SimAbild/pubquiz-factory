@@ -39,7 +39,7 @@ export default function LogDetailScreen() {
                 photoUrls={photos.photoUrls}
                 isUploading={photos.isUploading}
                 error={photos.error}
-                onAddPhotos={photos.addPhotos}
+                onAddPhotos={photos.pickAndUploadPhotos}
             />
         </ScrollView>
     );

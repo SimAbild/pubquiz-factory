@@ -8,7 +8,7 @@ import {
 import AverageRatingText from '@/features/quizzes/ui/AverageRatingText';
 import {getShortDayName} from '@/shared/logic/dateRules';
 import {COLORS} from '@/shared/logic/themeConstants';
-import {formatPrice, formatTime} from '@/utils/format';
+import {formatPrice, formatStartTime} from '@/utils/format';
 
 export default function CalendarDayRow({dayName, date, quizzes, ratingSummaries, isToday, onPressQuiz}) {
     const [isExpanded, setIsExpanded] = useState(false);
@@ -25,7 +25,7 @@ export default function CalendarDayRow({dayName, date, quizzes, ratingSummaries,
                 {quizzes.length === 0 && <Text style={styles.empty}>No quizzes added yet</Text>}
                 {quizzesShown.map((quiz) => (
                     <Pressable key={quiz.id} style={styles.quizRow} onPress={() => onPressQuiz(quiz.id)}>
-                        <Text style={styles.time}>{formatTime(quiz.startTime)}</Text>
+                        <Text style={styles.time}>{formatStartTime(quiz.startTime)}</Text>
                         <Text style={styles.title} numberOfLines={1}>{getQuizTitle(quiz)}</Text>
                         <AverageRatingText summary={ratingSummaries[quiz.id]} />
                         <Text style={styles.price}>{formatPrice(quiz.priceDkk)}</Text>

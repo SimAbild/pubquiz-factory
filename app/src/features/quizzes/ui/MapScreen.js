@@ -3,10 +3,10 @@ import {StyleSheet, View} from 'react-native';
 import MapView, {Marker} from 'react-native-maps';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {router} from 'expo-router';
-import {openDirections} from '@/features/quizzes/logic/externalLinkService';
+import {openDirectionsInMapsApp} from '@/features/quizzes/logic/externalLinkService';
 import {
     getQuizById,
-    getQuizzesForDay,
+    getQuizzesOnDaySortedByTime,
     getQuizzesWithLocation,
 } from '@/features/quizzes/logic/quizRules';
 import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
@@ -27,14 +27,14 @@ const COPENHAGEN_REGION = {
 
 export default function MapScreen() {
     const quizzes = getAllQuizzes();
-    const [selectedDay, setSelectedDay] = useState(getTodayName());
+    const [selectedDayName, setSelectedDayName] = useState(getTodayName());
     const [selectedQuizId, setSelectedQuizId] = useState(null);
 
-    const quizzesOnMap = getQuizzesWithLocation(getQuizzesForDay(quizzes, selectedDay));
+    const quizzesOnMap = getQuizzesWithLocation(getQuizzesOnDaySortedByTime(quizzes, selectedDayName));
     const selectedQuiz = getQuizById(quizzesOnMap, selectedQuizId);
 
-    function handleChangeDay(day) {
-        setSelectedDay(day);
+    function handleChangeDay(dayName) {
+        setSelectedDayName(dayName);
         setSelectedQuizId(null);
     }
 
@@ -60,13 +60,13 @@ export default function MapScreen() {
                 })}
             </MapView>
             <SafeAreaView edges={['top']} style={styles.header}>
-                <MapDayHeader day={selectedDay} quizCount={quizzesOnMap.length} onChangeDay={handleChangeDay} />
+                <MapDayHeader dayName={selectedDayName} quizCount={quizzesOnMap.length} onChangeDay={handleChangeDay} />
             </SafeAreaView>
             {selectedQuiz && (
                 <QuizMapCard
                     quiz={selectedQuiz}
                     onPressDetails={() => router.push(getQuizRoute(selectedQuiz.id))}
-                    onPressDirections={() => openDirections(selectedQuiz)}
+                    onPressDirections={() => openDirectionsInMapsApp(selectedQuiz)}
                 />
             )}
         </View>

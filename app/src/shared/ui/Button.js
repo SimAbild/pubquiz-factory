@@ -5,7 +5,7 @@ import {COLORS} from '@/shared/logic/themeConstants';
 const ICON_SIZE = 16;
 
 export default function Button({title, onPress, variant = 'primary', iconName, isDisabled = false, style}) {
-    const variantStyles = VARIANTS[variant];
+    const variantStyles = VARIANT_STYLES[variant];
     return (
         <Pressable
             style={[styles.button, variantStyles.button, isDisabled && styles.disabled, style]}
@@ -33,7 +33,7 @@ const styles = StyleSheet.create({
     disabled: {opacity: 0.6},
 });
 
-const VARIANTS = {
+const VARIANT_STYLES = {
     primary: StyleSheet.create({
         button: {backgroundColor: COLORS.primary, borderColor: COLORS.primary},
         text: {color: COLORS.onPrimary},

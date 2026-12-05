@@ -22,7 +22,7 @@ export function formatPriceWithNote(quiz) {
     return quiz.priceNote ? `${price} ${quiz.priceNote}` : price;
 }
 
-export function formatTime(startTime) {
+export function formatStartTime(startTime) {
     return startTime ?? NO_VALUE;
 }
 
@@ -53,7 +53,7 @@ export function formatDaySubtitle(dayName, date, quizCount) {
     return `${dayName} ${formatDayAndMonth(date)} · ${formatCount(quizCount, 'quiz', 'quizzes')}`;
 }
 
-export function formatQuizLabel(quiz) {
+export function formatQuizNameAndDays(quiz) {
     return `${quiz.name} · ${quiz.days.join(', ')}`;
 }
 
@@ -66,7 +66,7 @@ export function formatWeekdayAndDate(date) {
 }
 
 export function formatPluralDayList(days) {
-    return formatDayList(days.map((day) => `${day}s`));
+    return formatDayList(days.map((dayName) => `${dayName}s`));
 }
 
 export function formatDayAndMonth(date) {
@@ -88,7 +88,7 @@ export function formatRatingOutOfMax(rating) {
     return `${rating} / ${MAX_RATING} ★`;
 }
 
-export function formatAverage(average) {
+export function formatAverageRating(average) {
     return average === null ? NO_VALUE : average.toFixed(1);
 }
 

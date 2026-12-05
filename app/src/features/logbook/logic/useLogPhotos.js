@@ -23,7 +23,7 @@ export default function useLogPhotos(userId, logId) {
         };
     }, [userId, logId]);
 
-    async function addPhotos(source) {
+    async function pickAndUploadPhotos(source) {
         setError(null);
         try {
             const imageUris = await pickPhotos(source);
@@ -41,5 +41,5 @@ export default function useLogPhotos(userId, logId) {
         }
     }
 
-    return {photoUrls, isUploading, error, addPhotos};
+    return {photoUrls, isUploading, error, pickAndUploadPhotos};
 }

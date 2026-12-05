@@ -6,25 +6,25 @@ import {COLORS} from '@/shared/logic/themeConstants';
 import BottomSheet from '@/shared/ui/BottomSheet';
 import Button from '@/shared/ui/Button';
 import TagList from '@/shared/ui/TagList';
-import {formatShortDayList, formatTime} from '@/utils/format';
+import {formatShortDayList, formatStartTime} from '@/utils/format';
 
-export default function SuggestionSheet({status, suggestion, logCount, actions}) {
+export default function SuggestionSheet({status, foundSuggestion, logCount, actions}) {
     return (
-        <BottomSheet isVisible={status !== SUGGESTION_STATUS.closed} onClose={actions.close}>
-            {status === SUGGESTION_STATUS.notEnoughLogs && (
-                <NotEnoughLogs logCount={logCount} onLogQuiz={actions.logQuiz} onClose={actions.close} />
+        <BottomSheet isVisible={status !== SUGGESTION_STATUS.closed} onClose={actions.onClose}>
+            {status === SUGGESTION_STATUS.notEnoughLogsForSuggestion && (
+                <NotEnoughLogsForSuggestion logCount={logCount} onLogQuiz={actions.onLogQuiz} onClose={actions.onClose} />
             )}
             {status === SUGGESTION_STATUS.loading && <LoadingSuggestion />}
             {status === SUGGESTION_STATUS.found && (
-                <FoundSuggestion suggestion={suggestion} onSeeQuiz={actions.seeQuiz} onAnotherOne={actions.showAnother} />
+                <FoundSuggestion suggestion={foundSuggestion} onSeeQuiz={actions.onSeeQuiz} onShowAnotherSuggestion={actions.onShowAnotherSuggestion} />
             )}
-            {status === SUGGESTION_STATUS.noneLeft && <NoneLeft onClose={actions.close} />}
-            {status === SUGGESTION_STATUS.error && <SuggestionError onRetry={actions.retry} />}
+            {status === SUGGESTION_STATUS.noSuggestionsLeft && <NoSuggestionsLeft onClose={actions.onClose} />}
+            {status === SUGGESTION_STATUS.error && <SuggestionError onRetry={actions.onRetrySuggestion} />}
         </BottomSheet>
     );
 }
 
-function NotEnoughLogs({logCount, onLogQuiz, onClose}) {
+function NotEnoughLogsForSuggestion({logCount, onLogQuiz, onClose}) {
     return (
         <>
             <SuggestionHeading text="Suggest" />
@@ -45,7 +45,7 @@ function LoadingSuggestion() {
     );
 }
 
-function FoundSuggestion({suggestion, onSeeQuiz, onAnotherOne}) {
+function FoundSuggestion({suggestion, onSeeQuiz, onShowAnotherSuggestion}) {
     const {quiz, matchPercent} = suggestion;
     const streetAddress = getStreetAddress(quiz);
     return (
@@ -54,19 +54,19 @@ function FoundSuggestion({suggestion, onSeeQuiz, onAnotherOne}) {
             <View style={styles.quiz}>
                 <Text style={styles.quizTitle}>{getQuizTitle(quiz)}</Text>
                 <Text style={styles.quizDetails}>
-                    {formatShortDayList(quiz.days)} {formatTime(quiz.startTime)}
+                    {formatShortDayList(quiz.days)} {formatStartTime(quiz.startTime)}
                     {streetAddress && ` · ${streetAddress}`}
                 </Text>
             </View>
             <TagList tags={quiz.tags} />
             <Text style={styles.match}>{matchPercent}% match</Text>
             <Button title="See quiz" onPress={() => onSeeQuiz(quiz.id)} />
-            <Button title="Another one" variant="accent" onPress={onAnotherOne} />
+            <Button title="Another one" variant="accent" onPress={onShowAnotherSuggestion} />
         </>
     );
 }
 
-function NoneLeft({onClose}) {
+function NoSuggestionsLeft({onClose}) {
     return (
         <>
             <SuggestionHeading text="Suggest" />

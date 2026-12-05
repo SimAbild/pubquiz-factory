@@ -1,25 +1,25 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {getNeighbourDay} from '@/shared/logic/dateRules';
+import {getNeighbourDayName} from '@/shared/logic/dateRules';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 import {formatCount} from '@/utils/format';
 
-const PREVIOUS_DAY = -1;
-const NEXT_DAY = 1;
+const PREVIOUS_DAY_STEP = -1;
+const NEXT_DAY_STEP = 1;
 const ARROW_SIZE = 20;
 
-export default function MapDayHeader({day, quizCount, onChangeDay}) {
+export default function MapDayHeader({dayName, quizCount, onChangeDay}) {
     return (
         <Card style={styles.header}>
-            <Pressable onPress={() => onChangeDay(getNeighbourDay(day, PREVIOUS_DAY))} accessibilityLabel="Previous day">
+            <Pressable onPress={() => onChangeDay(getNeighbourDayName(dayName, PREVIOUS_DAY_STEP))} accessibilityLabel="Previous day">
                 <Ionicons name="chevron-back" size={ARROW_SIZE} color={COLORS.primary} />
             </Pressable>
             <View style={styles.texts}>
-                <Text style={styles.day}>{day}</Text>
+                <Text style={styles.day}>{dayName}</Text>
                 <Text style={styles.count}>{formatCount(quizCount, 'quiz', 'quizzes')} on the map</Text>
             </View>
-            <Pressable onPress={() => onChangeDay(getNeighbourDay(day, NEXT_DAY))} accessibilityLabel="Next day">
+            <Pressable onPress={() => onChangeDay(getNeighbourDayName(dayName, NEXT_DAY_STEP))} accessibilityLabel="Next day">
                 <Ionicons name="chevron-forward" size={ARROW_SIZE} color={COLORS.primary} />
             </Pressable>
         </Card>

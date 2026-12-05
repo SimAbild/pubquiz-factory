@@ -2,7 +2,7 @@ import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import {getQuizById, getQuizTitle} from '@/features/quizzes/logic/quizRules';
 import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
-import {getRatingsForQuiz, summarizeRatings} from '@/features/quizzes/logic/ratingRules';
+import {getRatingsForQuizNewestFirst, summarizeRatings} from '@/features/quizzes/logic/ratingRules';
 import useRatings from '@/features/quizzes/logic/useRatings';
 import QuizActionButtons from '@/features/quizzes/ui/QuizActionButtons';
 import QuizInfoBoxes from '@/features/quizzes/ui/QuizInfoBoxes';
@@ -22,7 +22,7 @@ export default function QuizDetailScreen() {
         return <Text style={styles.notFound}>Quiz not found</Text>;
     }
 
-    const ratingSummary = summarizeRatings(getRatingsForQuiz(ratings, quiz.id));
+    const ratingSummary = summarizeRatings(getRatingsForQuizNewestFirst(ratings, quiz.id));
 
     return (
         <View style={styles.screen}>

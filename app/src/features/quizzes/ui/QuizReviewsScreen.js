@@ -1,9 +1,9 @@
 import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import useSignedInUser from '@/features/account/logic/useSignedInUser';
-import {deleteLog} from '@/features/logbook/logic/logService';
+import {deleteLogWithRatingAndPhotos} from '@/features/logbook/logic/logService';
 import {
-    getRatingsForQuiz,
+    getRatingsForQuizNewestFirst,
     getRatingsWithReview,
     isWrittenBy,
     summarizeRatings,
@@ -27,12 +27,12 @@ export default function QuizReviewsScreen() {
     const {id} = useLocalSearchParams();
     const ratings = useRatings();
     const user = useSignedInUser();
-    const quizRatings = getRatingsForQuiz(ratings, id);
+    const quizRatings = getRatingsForQuizNewestFirst(ratings, id);
     const ratingsWithReview = getRatingsWithReview(quizRatings);
     const ratingSummary = summarizeRatings(quizRatings);
 
-    function handleDeleteReview(rating) {
-        return deleteLog(user.uid, rating);
+    function handleDeleteReviewAndItsLog(rating) {
+        return deleteLogWithRatingAndPhotos(user.uid, rating);
     }
 
     function renderReview({item}) {
@@ -41,7 +41,7 @@ export default function QuizReviewsScreen() {
             return reviewCard;
         }
         return (
-            <SwipeToDeleteRow confirmation={DELETE_REVIEW_CONFIRMATION} onDelete={() => handleDeleteReview(item)}>
+            <SwipeToDeleteRow confirmationTexts={DELETE_REVIEW_CONFIRMATION} onDelete={() => handleDeleteReviewAndItsLog(item)}>
                 {reviewCard}
             </SwipeToDeleteRow>
         );

@@ -1,6 +1,6 @@
 import {StyleSheet, Text} from 'react-native';
 import {COLORS} from '@/shared/logic/themeConstants';
-import {formatAverage} from '@/utils/format';
+import {formatAverageRating} from '@/utils/format';
 
 export default function RatingSummaryLine({summary, description}) {
     if (summary.count === 0) {
@@ -8,7 +8,7 @@ export default function RatingSummaryLine({summary, description}) {
     }
     return (
         <Text style={styles.description}>
-            <Text style={styles.average}>★ {formatAverage(summary.average)}</Text> · {description}
+            <Text style={styles.average}>★ {formatAverageRating(summary.average)}</Text> · {description}
         </Text>
     );
 }

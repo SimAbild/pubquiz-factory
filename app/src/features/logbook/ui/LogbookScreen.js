@@ -2,9 +2,9 @@ import {FlatList, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {router} from 'expo-router';
 import useSignedInUser from '@/features/account/logic/useSignedInUser';
 import LoginForm from '@/features/account/ui/LoginForm';
-import {deleteLog} from '@/features/logbook/logic/logService';
+import {deleteLogWithRatingAndPhotos} from '@/features/logbook/logic/logService';
 import useLogs from '@/features/logbook/logic/useLogs';
-import useSuggestion from '@/features/logbook/logic/useSuggestion';
+import useSuggestionSheet from '@/features/logbook/logic/useSuggestionSheet';
 import LogCard from '@/features/logbook/ui/LogCard';
 import LogbookHeader from '@/features/logbook/ui/LogbookHeader';
 import LoggableFieldsHint from '@/features/logbook/ui/LoggableFieldsHint';
@@ -24,20 +24,20 @@ const DELETE_LOG_CONFIRMATION = {
 export default function LogbookScreen() {
     const user = useSignedInUser();
     const logs = useLogs(user?.uid);
-    const suggestion = useSuggestion(logs);
+    const suggestionSheet = useSuggestionSheet(logs);
 
     function handleLogQuiz() {
-        suggestion.closeSuggestion();
+        suggestionSheet.closeSuggestion();
         router.push(LOG_QUIZ_ROUTE);
     }
 
     function handleSeeQuiz(quizId) {
-        suggestion.closeSuggestion();
+        suggestionSheet.closeSuggestion();
         router.push(getQuizRoute(quizId));
     }
 
     function handleDeleteLog(log) {
-        return deleteLog(user.uid, log);
+        return deleteLogWithRatingAndPhotos(user.uid, log);
     }
 
     if (!user) {
@@ -60,26 +60,26 @@ export default function LogbookScreen() {
                 contentContainerStyle={styles.content}
                 ListHeaderComponent={<LogbookHeader logs={logs} />}
                 renderItem={({item}) => (
-                    <SwipeToDeleteRow confirmation={DELETE_LOG_CONFIRMATION} onDelete={() => handleDeleteLog(item)}>
+                    <SwipeToDeleteRow confirmationTexts={DELETE_LOG_CONFIRMATION} onDelete={() => handleDeleteLog(item)}>
                         <LogCard log={item} onPress={() => router.push(getLogRoute(item.id))} />
                     </SwipeToDeleteRow>
                 )}
                 ListEmptyComponent={<Text style={styles.empty}>No quiz nights yet. Log your first one below.</Text>}
             />
             <View style={styles.actions}>
-                <Button title="✨ Suggest" variant="accent" onPress={suggestion.openSuggestion} style={styles.suggestButton} />
+                <Button title="✨ Suggest" variant="accent" onPress={suggestionSheet.openSuggestion} style={styles.suggestButton} />
                 <Button title="+ Log a quiz" onPress={handleLogQuiz} style={styles.logQuizButton} />
             </View>
             <SuggestionSheet
-                status={suggestion.status}
-                suggestion={suggestion.suggestion}
+                status={suggestionSheet.status}
+                foundSuggestion={suggestionSheet.foundSuggestion}
                 logCount={logs.length}
                 actions={{
-                    close: suggestion.closeSuggestion,
-                    logQuiz: handleLogQuiz,
-                    seeQuiz: handleSeeQuiz,
-                    showAnother: suggestion.showAnotherSuggestion,
-                    retry: suggestion.retrySuggestion,
+                    onClose: suggestionSheet.closeSuggestion,
+                    onLogQuiz: handleLogQuiz,
+                    onSeeQuiz: handleSeeQuiz,
+                    onShowAnotherSuggestion: suggestionSheet.showAnotherSuggestion,
+                    onRetrySuggestion: suggestionSheet.retrySuggestion,
                 }}
             />
         </TabScreenSafeArea>

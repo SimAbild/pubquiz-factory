@@ -4,19 +4,19 @@ import {
     launchImageLibraryAsync,
     requestCameraPermissionsAsync,
 } from 'expo-image-picker';
-import {CAMERA_PERMISSION_DENIED, PHOTO_SOURCES} from '@/features/logbook/logic/logbookConstants';
+import {CAMERA_PERMISSION_DENIED_CODE, PHOTO_SOURCES} from '@/features/logbook/logic/logbookConstants';
 import {LOGS_COLLECTION, storage, USERS_COLLECTION} from '@/shared/logic/firebaseService';
 
 const PHOTO_QUALITY = 0.7;
 
 const PHOTO_PICKERS = {
-    [PHOTO_SOURCES.camera]: takePhotoWithCamera,
+    [PHOTO_SOURCES.camera]: askPermissionAndTakePhoto,
     [PHOTO_SOURCES.library]: choosePhotosFromLibrary,
 };
 
 export async function pickPhotos(source) {
-    const result = await PHOTO_PICKERS[source]();
-    return result.canceled ? [] : result.assets.map((asset) => asset.uri);
+    const pickerResult = await PHOTO_PICKERS[source]();
+    return pickerResult.canceled ? [] : pickerResult.assets.map((asset) => asset.uri);
 }
 
 export function uploadLogPhotos(userId, logId, imageUris) {
@@ -33,10 +33,10 @@ export async function deleteLogPhotos(userId, logId) {
     await Promise.all(items.map(deleteObject));
 }
 
-async function takePhotoWithCamera() {
+async function askPermissionAndTakePhoto() {
     const permission = await requestCameraPermissionsAsync();
     if (!permission.granted) {
-        throw Object.assign(new Error('Camera access was denied'), {code: CAMERA_PERMISSION_DENIED});
+        throw Object.assign(new Error('Camera access was denied'), {code: CAMERA_PERMISSION_DENIED_CODE});
     }
     return launchCameraAsync({mediaTypes: ['images'], quality: PHOTO_QUALITY});
 }

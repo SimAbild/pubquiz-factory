@@ -20,8 +20,8 @@ const CREATE_ACCOUNT_TEXTS = {
 };
 
 export default function LoginForm() {
-    const form = useLoginForm();
-    const texts = form.isCreatingAccount ? CREATE_ACCOUNT_TEXTS : LOG_IN_TEXTS;
+    const loginForm = useLoginForm();
+    const texts = loginForm.isCreatingAccount ? CREATE_ACCOUNT_TEXTS : LOG_IN_TEXTS;
 
     return (
         <Card style={styles.form}>
@@ -29,21 +29,21 @@ export default function LoginForm() {
             <TextField
                 label="Email"
                 placeholder="you@example.com"
-                value={form.email}
-                onChangeText={form.setEmail}
+                value={loginForm.email}
+                onChangeText={loginForm.setEmail}
                 autoCapitalize="none"
                 keyboardType="email-address"
             />
             <TextField
                 label="Password"
                 placeholder="At least 6 characters"
-                value={form.password}
-                onChangeText={form.setPassword}
+                value={loginForm.password}
+                onChangeText={loginForm.setPassword}
                 secureTextEntry
             />
-            {form.error && <Text style={styles.error}>{form.error}</Text>}
-            <Button title={texts.buttonTitle} onPress={form.submit} />
-            <Pressable onPress={form.switchMode}>
+            {loginForm.error && <Text style={styles.error}>{loginForm.error}</Text>}
+            <Button title={texts.buttonTitle} onPress={loginForm.logInOrCreateAccount} />
+            <Pressable onPress={loginForm.toggleCreatingAccount}>
                 <Text style={styles.switchText}>
                     {texts.switchQuestion}
                     <Text style={styles.switchLink}>{texts.switchLink}</Text>

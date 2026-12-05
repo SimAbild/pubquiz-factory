@@ -2,20 +2,20 @@ import {collection, doc, onSnapshot, orderBy, query, writeBatch} from 'firebase/
 import {deleteLogPhotos} from '@/features/logbook/logic/photoService';
 import {db, LOGS_COLLECTION, RATINGS_COLLECTION, USERS_COLLECTION} from '@/shared/logic/firebaseService';
 
-export function createLogId(userId) {
+export function generateNewLogId(userId) {
     return doc(getLogsRef(userId)).id;
 }
 
-export async function saveLog(userId, logId, log) {
+export async function saveLogAndRating(userId, logId, log) {
     const batch = writeBatch(db);
     batch.set(getLogRef(userId, logId), log);
     if (log.quizId !== null) {
-        batch.set(getRatingRef(logId), createRating(userId, log));
+        batch.set(getRatingRef(logId), buildRatingFromLog(userId, log));
     }
     await batch.commit();
 }
 
-export async function deleteLog(userId, log) {
+export async function deleteLogWithRatingAndPhotos(userId, log) {
     await deleteLogPhotos(userId, log.id);
     const batch = writeBatch(db);
     batch.delete(getLogRef(userId, log.id));
@@ -27,7 +27,7 @@ export async function deleteLog(userId, log) {
 
 export function listenToLogs(userId, onChange) {
     const newestFirst = query(getLogsRef(userId), orderBy('date', 'desc'));
-    return onSnapshot(newestFirst, (snapshot) => onChange(snapshot.docs.map(toLog)));
+    return onSnapshot(newestFirst, (snapshot) => onChange(snapshot.docs.map(convertDocumentToLog)));
 }
 
 function getLogsRef(userId) {
@@ -42,7 +42,7 @@ function getRatingRef(logId) {
     return doc(db, RATINGS_COLLECTION, logId);
 }
 
-function createRating(userId, log) {
+function buildRatingFromLog(userId, log) {
     return {
         quizId: log.quizId,
         userId: userId,
@@ -53,7 +53,7 @@ function createRating(userId, log) {
     };
 }
 
-function toLog(logDocument) {
+function convertDocumentToLog(logDocument) {
     const log = logDocument.data();
     return {...log, id: logDocument.id, date: log.date.toDate()};
 }

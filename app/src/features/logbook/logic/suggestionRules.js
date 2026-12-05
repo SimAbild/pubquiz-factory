@@ -10,14 +10,14 @@ export function hasEnoughLogsForSuggestion(logs) {
     return logs.length >= MIN_LOGS_FOR_SUGGESTION;
 }
 
-export function findBestMatch({logs, quizzes, skippedQuizIds}) {
+export function findBestSuggestion({logs, quizzes, skippedQuizIds}) {
     const candidates = getUntriedQuizzes(logs, quizzes, skippedQuizIds);
     if (candidates.length === 0) {
         return null;
     }
     const tagPreferences = calculateTagPreferences(logs, quizzes);
     return candidates
-        .map((quiz) => ({quiz, matchPercent: Math.round(calculateMatch(quiz, tagPreferences) * PERCENT)}))
+        .map((quiz) => ({quiz, matchPercent: Math.round(calculateMatchScore(quiz, tagPreferences) * PERCENT)}))
         .reduce((best, current) => (current.matchPercent > best.matchPercent ? current : best));
 }
 
@@ -36,15 +36,15 @@ function calculateTagPreferences(logs, quizzes) {
         }
     }
     return Object.fromEntries(
-        Object.entries(ratingsByTag).map(([tag, ratings]) => [tag, toPreference(calculateAverage(ratings))]),
+        Object.entries(ratingsByTag).map(([tag, ratings]) => [tag, convertAverageRatingToPreference(calculateAverage(ratings))]),
     );
 }
 
-function toPreference(averageRating) {
+function convertAverageRatingToPreference(averageRating) {
     return (averageRating - MIN_RATING) / (MAX_RATING - MIN_RATING);
 }
 
-function calculateMatch(quiz, tagPreferences) {
+function calculateMatchScore(quiz, tagPreferences) {
     if (quiz.tags.length === 0) {
         return NEUTRAL_PREFERENCE;
     }

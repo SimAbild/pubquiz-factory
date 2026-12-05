@@ -20,7 +20,7 @@ export function summarizeRatingsByQuiz(ratings) {
     );
 }
 
-export function getRatingsForQuiz(ratings, quizId) {
+export function getRatingsForQuizNewestFirst(ratings, quizId) {
     return ratings
         .filter((rating) => rating.quizId === quizId)
         .sort((first, second) => second.date - first.date);

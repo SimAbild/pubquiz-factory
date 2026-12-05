@@ -5,11 +5,11 @@ import {COLORS} from '@/shared/logic/themeConstants';
 import ChipRow from '@/shared/ui/ChipRow';
 import {formatCount} from '@/utils/format';
 
-export default function DayPicker({week, selectedDay, onSelectDay, quizzes}) {
+export default function DayPicker({week, selectedDayName, onSelectDay, quizzes}) {
     return (
         <ChipRow>
             {week.map(({dayName, date}) => {
-                const isSelected = dayName === selectedDay;
+                const isSelected = dayName === selectedDayName;
                 return (
                     <Pressable
                         key={dayName}

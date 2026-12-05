@@ -10,14 +10,14 @@ import FieldLabel from '@/shared/ui/FieldLabel';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
 import TextField from '@/shared/ui/TextField';
 
-const MAX_PLACEMENT_LENGTH = 3;
+const MAX_PLACEMENT_DIGITS = 3;
 const MAX_QUIZ_NAME_LENGTH = 100;
 const MAX_TEAM_NAME_LENGTH = 60;
 const MAX_REVIEW_LENGTH = 1000;
 
 export default function LogQuizForm({userId, initialQuizId, onSaved}) {
-    const form = useLogQuizForm({userId, initialQuizId, onSaved});
-    const {fields, changeField} = form;
+    const logQuizForm = useLogQuizForm({userId, initialQuizId, onSaved});
+    const {fields, changeField} = logQuizForm;
 
     return (
         <ScrollView
@@ -28,14 +28,14 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
         >
             <ScreenTitle title="Log a quiz" />
             <QuizField
-                quizzes={form.quizzes}
-                selectedQuiz={form.selectedQuiz}
-                isNamingOwnQuiz={form.isNamingOwnQuiz}
-                dropdownText={form.quizDropdownText}
-                onSelectQuiz={form.selectQuiz}
-                onSelectOwnQuiz={form.selectOwnQuiz}
+                quizzes={logQuizForm.quizzes}
+                selectedQuiz={logQuizForm.selectedQuiz}
+                isNamingOwnQuiz={logQuizForm.isNamingOwnQuiz}
+                dropdownText={logQuizForm.quizDropdownText}
+                onSelectQuiz={logQuizForm.selectQuizAndLatestDate}
+                onSelectOwnQuiz={logQuizForm.selectNameYourOwn}
             />
-            {form.isNamingOwnQuiz && (
+            {logQuizForm.isNamingOwnQuiz && (
                 <TextField
                     label="Quiz name"
                     placeholder="Which quiz was it?"
@@ -46,8 +46,8 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
             )}
             <DateField
                 date={fields.date}
-                quizDates={form.quizDates}
-                quizDays={form.selectedQuizDays}
+                recentQuizDates={logQuizForm.recentQuizDates}
+                quizDays={logQuizForm.selectedQuizDays}
                 onChangeDate={(date) => changeField('date', date)}
             />
             <View style={styles.row}>
@@ -57,7 +57,7 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
                     value={fields.placement}
                     onChangeText={(placement) => changeField('placement', placement)}
                     keyboardType="number-pad"
-                    maxLength={MAX_PLACEMENT_LENGTH}
+                    maxLength={MAX_PLACEMENT_DIGITS}
                     style={styles.halfWidth}
                 />
                 <TextField
@@ -72,7 +72,7 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
             <View style={styles.field}>
                 <FieldLabel text="Rating" />
                 <StarRatingPicker rating={fields.rating} onChangeRating={(rating) => changeField('rating', rating)} />
-                {!form.isNamingOwnQuiz && <Text style={styles.hint}>Your rating counts towards the quiz’s average.</Text>}
+                {!logQuizForm.isNamingOwnQuiz && <Text style={styles.hint}>Your rating counts towards the quiz’s average.</Text>}
             </View>
             <TextField
                 label="Review (optional)"
@@ -84,13 +84,13 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
                 inputStyle={styles.reviewInput}
             />
             <PhotoGrid
-                photoUrls={form.photoUris}
-                isUploading={form.isSaving}
-                onAddPhotos={form.addPhotos}
-                onRemovePhoto={form.removePhoto}
+                photoUrls={logQuizForm.photoUris}
+                isUploading={logQuizForm.isSaving}
+                onAddPhotos={logQuizForm.pickAndAddPhotos}
+                onRemovePhoto={logQuizForm.removePickedPhoto}
             />
-            {form.error && <Text style={styles.error}>{form.error}</Text>}
-            <Button title={form.isSaving ? 'Saving…' : 'Save to logbook'} onPress={form.save} isDisabled={form.isSaving} />
+            {logQuizForm.error && <Text style={styles.error}>{logQuizForm.error}</Text>}
+            <Button title={logQuizForm.isSaving ? 'Saving…' : 'Save to logbook'} onPress={logQuizForm.validateAndSaveLog} isDisabled={logQuizForm.isSaving} />
         </ScrollView>
     );
 }

@@ -33,12 +33,12 @@ const SIGN_UP_TAG_NAMES = {
     'tickets': 'Tickets',
 };
 
-export function getQuizzesForDay(quizzes, day) {
-    return sortQuizzesByStartTime(filterQuizzesByDay(quizzes, day));
+export function getQuizzesOnDaySortedByTime(quizzes, dayName) {
+    return sortQuizzesByStartTime(filterQuizzesByDay(quizzes, dayName));
 }
 
-export function countQuizzesForDay(quizzes, day) {
-    return filterQuizzesByDay(quizzes, day).length;
+export function countQuizzesForDay(quizzes, dayName) {
+    return filterQuizzesByDay(quizzes, dayName).length;
 }
 
 export function getQuizzesShownOnCalendarDay(quizzes, isExpanded) {
@@ -73,7 +73,7 @@ export function getStreetAddress(quiz) {
     return quiz.address ? quiz.address.split(',')[0] : null;
 }
 
-export function getDestination(quiz) {
+export function getDirectionsDestination(quiz) {
     if (hasLocation(quiz)) {
         return `${quiz.latitude},${quiz.longitude}`;
     }
@@ -84,11 +84,11 @@ export function getRecentQuizDates(quiz, count) {
     return quiz ? getRecentDatesOnDays(quiz.days, count) : [];
 }
 
-export function getLatestQuizDate(quiz) {
+export function getMostRecentQuizDateOrToday(quiz) {
     return getRecentQuizDates(quiz, 1)[0] ?? new Date();
 }
 
-export function describeSignUp(quiz) {
+export function formatSignUpDescription(quiz) {
     return SIGN_UP_DESCRIPTIONS[quiz.signUpType] ?? SIGN_UP_DESCRIPTIONS.unknown;
 }
 
@@ -110,8 +110,8 @@ export function getTagNamesInUse(tags, quizzes) {
         .filter((tagName) => quizzes.some((quiz) => quiz.tags.includes(tagName)));
 }
 
-function filterQuizzesByDay(quizzes, day) {
-    return quizzes.filter((quiz) => quiz.days.includes(day));
+function filterQuizzesByDay(quizzes, dayName) {
+    return quizzes.filter((quiz) => quiz.days.includes(dayName));
 }
 
 function hasLocation(quiz) {
@@ -119,10 +119,10 @@ function hasLocation(quiz) {
 }
 
 function sortQuizzesByStartTime(quizzes) {
-    return [...quizzes].sort((first, second) => getEveningMinutes(first.startTime) - getEveningMinutes(second.startTime));
+    return [...quizzes].sort((first, second) => getSortableStartMinutes(first.startTime) - getSortableStartMinutes(second.startTime));
 }
 
-function getEveningMinutes(startTime) {
+function getSortableStartMinutes(startTime) {
     if (startTime === null) {
         return Number.MAX_SAFE_INTEGER;
     }

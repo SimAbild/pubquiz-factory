@@ -3,14 +3,14 @@ import {getQuizTitle} from '@/features/quizzes/logic/quizRules';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import Button from '@/shared/ui/Button';
 import TagList from '@/shared/ui/TagList';
-import {formatTime} from '@/utils/format';
+import {formatStartTime} from '@/utils/format';
 
 export default function QuizMapCard({quiz, onPressDetails, onPressDirections}) {
     return (
         <View style={styles.card}>
             <View style={styles.titleRow}>
                 <Text style={styles.title}>{getQuizTitle(quiz)}</Text>
-                <Text style={styles.time}>{formatTime(quiz.startTime)}</Text>
+                <Text style={styles.time}>{formatStartTime(quiz.startTime)}</Text>
             </View>
             <TagList tags={quiz.tags} />
             <View style={styles.buttons}>

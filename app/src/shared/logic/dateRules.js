@@ -1,7 +1,7 @@
 const JAVASCRIPT_MONDAY_OFFSET = 6;
 const DAYS_IN_WEEK = 7;
 
-const WEEK_DAYS = [
+const WEEK_DAY_NAMES = [
     'Monday',
     'Tuesday',
     'Wednesday',
@@ -16,26 +16,26 @@ export function getTodayName() {
 }
 
 export function getDayName(date) {
-    return WEEK_DAYS[getMondayBasedDayIndex(date)];
+    return WEEK_DAY_NAMES[getMondayBasedDayIndex(date)];
 }
 
-export function getShortDayName(day) {
-    return day.slice(0, 3);
+export function getShortDayName(dayName) {
+    return dayName.slice(0, 3);
 }
 
-export function getCurrentWeek() {
+export function getDaysOfCurrentWeek() {
     const today = new Date();
     const monday = addDays(today, -getMondayBasedDayIndex(today));
-    return WEEK_DAYS.map((dayName, index) => ({dayName, date: addDays(monday, index)}));
+    return WEEK_DAY_NAMES.map((dayName, index) => ({dayName, date: addDays(monday, index)}));
 }
 
 export function getDateOfDay(week, dayName) {
     return week.find((weekDay) => weekDay.dayName === dayName).date;
 }
 
-export function getNeighbourDay(day, step) {
-    const dayIndex = WEEK_DAYS.indexOf(day);
-    return WEEK_DAYS[(dayIndex + step + DAYS_IN_WEEK) % DAYS_IN_WEEK];
+export function getNeighbourDayName(dayName, step) {
+    const dayIndex = WEEK_DAY_NAMES.indexOf(dayName);
+    return WEEK_DAY_NAMES[(dayIndex + step + DAYS_IN_WEEK) % DAYS_IN_WEEK];
 }
 
 export function getRecentDatesOnDays(dayNames, count) {

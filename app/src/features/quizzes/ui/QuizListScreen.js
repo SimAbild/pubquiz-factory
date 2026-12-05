@@ -3,7 +3,7 @@ import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router} from 'expo-router';
 import {
     filterQuizzesByTag,
-    getQuizzesForDay,
+    getQuizzesOnDaySortedByTime,
     getTagDescription,
     getTagNamesInUse,
 } from '@/features/quizzes/logic/quizRules';
@@ -14,7 +14,7 @@ import DayPicker from '@/features/quizzes/ui/DayPicker';
 import QuizCard from '@/features/quizzes/ui/QuizCard';
 import TagExplanationSheet from '@/features/quizzes/ui/TagExplanationSheet';
 import TagFilterChips from '@/features/quizzes/ui/TagFilterChips';
-import {getCurrentWeek, getDateOfDay, getTodayName} from '@/shared/logic/dateRules';
+import {getDaysOfCurrentWeek, getDateOfDay, getTodayName} from '@/shared/logic/dateRules';
 import {getQuizRoute} from '@/shared/logic/routeRules';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
@@ -24,15 +24,15 @@ import {formatDaySubtitle} from '@/utils/format';
 export default function QuizListScreen() {
     const quizzes = getAllQuizzes();
     const tags = getAllTags();
-    const week = getCurrentWeek();
+    const week = getDaysOfCurrentWeek();
     const ratings = useRatings();
-    const [selectedDay, setSelectedDay] = useState(getTodayName());
+    const [selectedDayName, setSelectedDayName] = useState(getTodayName());
     const [selectedTag, setSelectedTag] = useState(null);
     const [explainedTag, setExplainedTag] = useState(null);
 
     const ratingSummaries = summarizeRatingsByQuiz(ratings);
-    const quizzesShown = filterQuizzesByTag(getQuizzesForDay(quizzes, selectedDay), selectedTag);
-    const subtitle = formatDaySubtitle(selectedDay, getDateOfDay(week, selectedDay), quizzesShown.length);
+    const quizzesShown = filterQuizzesByTag(getQuizzesOnDaySortedByTime(quizzes, selectedDayName), selectedTag);
+    const subtitle = formatDaySubtitle(selectedDayName, getDateOfDay(week, selectedDayName), quizzesShown.length);
 
     return (
         <TabScreenSafeArea>
@@ -43,7 +43,7 @@ export default function QuizListScreen() {
                 ListHeaderComponent={
                     <View style={styles.header}>
                         <ScreenTitle title="Quizzes" subtitle={subtitle} />
-                        <DayPicker week={week} selectedDay={selectedDay} onSelectDay={setSelectedDay} quizzes={quizzes} />
+                        <DayPicker week={week} selectedDayName={selectedDayName} onSelectDay={setSelectedDayName} quizzes={quizzes} />
                         <TagFilterChips tagNames={getTagNamesInUse(tags, quizzes)} selectedTag={selectedTag} onSelectTag={setSelectedTag} />
                     </View>
                 }

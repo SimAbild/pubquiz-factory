@@ -4,7 +4,7 @@ import AverageRatingText from '@/features/quizzes/ui/AverageRatingText';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 import TagList from '@/shared/ui/TagList';
-import {formatPrice, formatTime} from '@/utils/format';
+import {formatPrice, formatStartTime} from '@/utils/format';
 
 export default function QuizCard({quiz, ratingSummary, onPress, onPressTag}) {
     return (
@@ -14,7 +14,7 @@ export default function QuizCard({quiz, ratingSummary, onPress, onPressTag}) {
                     <Text style={styles.title}>{getQuizTitle(quiz)}</Text>
                     {ratingSummary && <AverageRatingText summary={ratingSummary} isCountShown />}
                 </View>
-                <Text style={styles.time}>{formatTime(quiz.startTime)}</Text>
+                <Text style={styles.time}>{formatStartTime(quiz.startTime)}</Text>
             </View>
             <View style={styles.row}>
                 <View style={styles.tags}>

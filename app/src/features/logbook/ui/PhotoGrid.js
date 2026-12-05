@@ -15,7 +15,7 @@ const REMOVE_BUTTON_INSET = 6;
 export default function PhotoGrid({photoUrls, isUploading, error, onAddPhotos, onRemovePhoto}) {
     const {width: screenWidth} = useWindowDimensions();
     const photoSize = getPhotoSize(screenWidth);
-    const [shownPhotoUrl, setShownPhotoUrl] = useState(null);
+    const [fullScreenPhotoUri, setFullScreenPhotoUri] = useState(null);
 
     function handleAddPhotos() {
         Alert.alert('Add photos', undefined, [
@@ -45,12 +45,12 @@ export default function PhotoGrid({photoUrls, isUploading, error, onAddPhotos, o
                         key={photoUrl}
                         photoUrl={photoUrl}
                         size={photoSize}
-                        onPress={() => setShownPhotoUrl(photoUrl)}
+                        onPress={() => setFullScreenPhotoUri(photoUrl)}
                         onRemove={onRemovePhoto ? () => onRemovePhoto(photoUrl) : undefined}
                     />
                 ))}
             </View>
-            <PhotoViewer photoUrl={shownPhotoUrl} onClose={() => setShownPhotoUrl(null)} />
+            <PhotoViewer photoUrl={fullScreenPhotoUri} onClose={() => setFullScreenPhotoUri(null)} />
         </View>
     );
 }

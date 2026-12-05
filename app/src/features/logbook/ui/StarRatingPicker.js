@@ -5,15 +5,15 @@ import {COLORS} from '@/shared/logic/themeConstants';
 export default function StarRatingPicker({rating, onChangeRating}) {
     return (
         <View style={styles.row}>
-            {RATING_VALUES.map((value) => (
+            {RATING_VALUES.map((starValue) => (
                 <Pressable
-                    key={value}
+                    key={starValue}
                     style={styles.star}
-                    onPress={() => onChangeRating(value)}
-                    accessibilityLabel={`${value} of ${RATING_VALUES.length} stars`}
+                    onPress={() => onChangeRating(starValue)}
+                    accessibilityLabel={`${starValue} of ${RATING_VALUES.length} stars`}
                 >
-                    <Text style={isFilled(value, rating) ? styles.filledStar : styles.emptyStar}>
-                        {isFilled(value, rating) ? '★' : '☆'}
+                    <Text style={isStarFilled(starValue, rating) ? styles.filledStar : styles.emptyStar}>
+                        {isStarFilled(starValue, rating) ? '★' : '☆'}
                     </Text>
                 </Pressable>
             ))}
@@ -21,8 +21,8 @@ export default function StarRatingPicker({rating, onChangeRating}) {
     );
 }
 
-function isFilled(value, rating) {
-    return rating !== null && value <= rating;
+function isStarFilled(starValue, rating) {
+    return rating !== null && starValue <= rating;
 }
 
 const styles = StyleSheet.create({

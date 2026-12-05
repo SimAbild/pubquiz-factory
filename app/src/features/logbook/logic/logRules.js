@@ -1,7 +1,7 @@
-import {CAMERA_PERMISSION_DENIED, NAME_YOUR_OWN_LABEL} from '@/features/logbook/logic/logbookConstants';
+import {CAMERA_PERMISSION_DENIED_CODE, NAME_YOUR_OWN_LABEL} from '@/features/logbook/logic/logbookConstants';
 import {calculateAverage} from '@/features/quizzes/logic/ratingRules';
 import {TAG_COLORS} from '@/shared/logic/tagColorRules';
-import {formatQuizLabel} from '@/utils/format';
+import {formatQuizNameAndDays} from '@/utils/format';
 
 const WINNING_PLACEMENT = 1;
 const MIN_PLACEMENT = 1;
@@ -13,10 +13,10 @@ const SAVE_ERROR_MESSAGES = {
 };
 
 const PHOTO_ERROR_MESSAGES = {
-    [CAMERA_PERMISSION_DENIED]: 'Allow camera access in Settings to take photos.',
+    [CAMERA_PERMISSION_DENIED_CODE]: 'Allow camera access in Settings to take photos.',
 };
 
-export function createLog({quiz, ownQuizName, date, placement, teamName, rating, review}) {
+export function buildLogFromFormFields({quiz, ownQuizName, date, placement, teamName, rating, review}) {
     return {
         quizId: quiz ? quiz.id : null,
         quizName: quiz ? quiz.name : ownQuizName.trim(),
@@ -28,7 +28,7 @@ export function createLog({quiz, ownQuizName, date, placement, teamName, rating,
     };
 }
 
-export function validateLog(log) {
+export function getLogValidationError(log) {
     if (log.quizName === '') {
         return 'Choose a quiz or write its name';
     }
@@ -69,7 +69,7 @@ export function formatQuizDropdownText(selectedQuiz, isNamingOwnQuiz) {
         return NAME_YOUR_OWN_LABEL;
     }
     if (selectedQuiz) {
-        return formatQuizLabel(selectedQuiz);
+        return formatQuizNameAndDays(selectedQuiz);
     }
     return 'Choose a quiz';
 }

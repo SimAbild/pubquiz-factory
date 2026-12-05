@@ -8,14 +8,14 @@ const DELETE_ACTION_WIDTH = 88;
 const DELETE_ICON_SIZE = 26;
 const DELETE_ERROR_MESSAGE = 'Could not delete. Try again.';
 
-export default function SwipeToDeleteRow({confirmation, onDelete, children}) {
+export default function SwipeToDeleteRow({confirmationTexts, onDelete, children}) {
     const swipeableRef = useRef(null);
 
     function closeRow() {
         swipeableRef.current?.close();
     }
 
-    async function deleteRow() {
+    async function deleteRowOrShowError() {
         try {
             await onDelete();
         } catch (deleteError) {
@@ -26,9 +26,9 @@ export default function SwipeToDeleteRow({confirmation, onDelete, children}) {
     }
 
     function handleSwipeOpen() {
-        Alert.alert(confirmation.title, confirmation.message, [
+        Alert.alert(confirmationTexts.title, confirmationTexts.message, [
             {text: 'Cancel', style: 'cancel', onPress: closeRow},
-            {text: 'Yes, delete', style: 'destructive', onPress: deleteRow},
+            {text: 'Yes, delete', style: 'destructive', onPress: deleteRowOrShowError},
         ]);
     }
 
