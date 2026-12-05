@@ -1,18 +1,21 @@
 import {StyleSheet, View} from 'react-native';
-import {TAG_NAMES} from '@/features/quizzes/logic/quizConstants';
-import {formatSignUpDescription, getPriceColors, getSignUpColors} from '@/features/quizzes/logic/quizRules';
-import {getTagColors} from '@/shared/logic/tagColorRules';
+import {
+    formatPriceWithNote,
+    formatSignUpDescription,
+    getQuizInfoBoxColors,
+} from '@/features/quizzes/logic/quizRules';
 import InfoBox from '@/shared/ui/InfoBox';
-import {formatPriceWithNote} from '@/utils/format';
 
 export default function QuizInfoBoxes({quiz}) {
+    const colors = getQuizInfoBoxColors(quiz);
+
     return (
         <View style={styles.boxes}>
             <View style={styles.row}>
                 <InfoBox
                     label="Price"
                     value={formatPriceWithNote(quiz)}
-                    colors={getPriceColors(quiz)}
+                    colors={colors.price}
                     isLarge
                     style={styles.halfWidth}
                 />
@@ -20,13 +23,13 @@ export default function QuizInfoBoxes({quiz}) {
                     <InfoBox
                         label="Deal for everyone"
                         value={quiz.deal}
-                        colors={getTagColors(TAG_NAMES.deal)}
+                        colors={colors.deal}
                         style={styles.halfWidth}
                     />
                 )}
             </View>
-            {quiz.prize && <InfoBox label="Prizes" value={quiz.prize} colors={getTagColors(TAG_NAMES.prize)} />}
-            <InfoBox label="Sign-up" value={formatSignUpDescription(quiz)} colors={getSignUpColors(quiz)} />
+            {quiz.prize && <InfoBox label="Prizes" value={quiz.prize} colors={colors.prize} />}
+            <InfoBox label="Sign-up" value={formatSignUpDescription(quiz)} colors={colors.signUp} />
         </View>
     );
 }

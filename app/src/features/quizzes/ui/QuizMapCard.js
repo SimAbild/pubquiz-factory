@@ -1,9 +1,8 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {getQuizTitle} from '@/features/quizzes/logic/quizRules';
+import {formatStartTime, getQuizTitle} from '@/features/quizzes/logic/quizRules';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import Button from '@/shared/ui/Button';
 import TagList from '@/shared/ui/TagList';
-import {formatStartTime} from '@/utils/format';
 
 export default function QuizMapCard({quiz, onPressDetails, onPressDirections}) {
     return (

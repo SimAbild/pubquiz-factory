@@ -1,6 +1,6 @@
 import {StyleSheet, Text} from 'react-native';
+import {formatAverageRating} from '@/features/quizzes/logic/ratingRules';
 import {COLORS} from '@/shared/logic/themeConstants';
-import {formatAverageRating} from '@/utils/format';
 
 export default function RatingSummaryLine({summary, description}) {
     if (summary.count === 0) {

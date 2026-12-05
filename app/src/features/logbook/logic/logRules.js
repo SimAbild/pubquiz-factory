@@ -1,11 +1,14 @@
 import {CAMERA_PERMISSION_DENIED_CODE, NAME_YOUR_OWN_LABEL} from '@/features/logbook/logic/logbookConstants';
+import {formatQuizNameAndDays} from '@/features/quizzes/logic/quizRules';
 import {calculateAverage} from '@/features/quizzes/logic/ratingRules';
 import {TAG_COLORS} from '@/shared/logic/tagColorRules';
-import {formatQuizNameAndDays} from '@/utils/format';
+import {NO_VALUE} from '@/shared/logic/themeConstants';
 
 const WINNING_PLACEMENT = 1;
 const MIN_PLACEMENT = 1;
 const MAX_PLACEMENT = 200;
+const ORDINAL_SUFFIXES = {1: 'st', 2: 'nd', 3: 'rd'};
+const TEENS_WITH_TH = [11, 12, 13];
 
 const SAVE_ERROR_MESSAGES = {
     'permission-denied': 'The logbook refused the log (permission-denied). Try logging out and in again.',
@@ -56,6 +59,14 @@ export function getPlacementColors(placement) {
     return placement === WINNING_PLACEMENT ? TAG_COLORS.yellow : TAG_COLORS.neutral;
 }
 
+export function getLogById(logs, logId) {
+    return logs.find((log) => log.id === logId);
+}
+
+export function formatPlacement(placement) {
+    return placement === null ? NO_VALUE : formatOrdinal(placement);
+}
+
 export function calculateLogbookStats(logs) {
     return {
         quizCount: logs.length,
@@ -72,6 +83,11 @@ export function formatQuizDropdownText(selectedQuiz, isNamingOwnQuiz) {
         return formatQuizNameAndDays(selectedQuiz);
     }
     return 'Choose a quiz';
+}
+
+function formatOrdinal(number) {
+    const suffix = TEENS_WITH_TH.includes(number % 100) ? 'th' : ORDINAL_SUFFIXES[number % 10] ?? 'th';
+    return `${number}${suffix}`;
 }
 
 function isValidPlacement(placement) {

@@ -17,12 +17,12 @@ import {
 import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
 
 const RECENT_QUIZ_DATES_SHOWN = 8;
+const OWN_QUIZ_CHOICE = 'own-quiz';
 const EMPTY_FIELDS = {ownQuizName: '', placement: '', teamName: '', rating: null, review: ''};
 
 export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
     const quizzes = sortQuizzesByName(getAllQuizzes());
-    const [selectedQuizId, setSelectedQuizId] = useState(initialQuizId);
-    const [isNamingOwnQuiz, setIsNamingOwnQuiz] = useState(false);
+    const [quizChoice, setQuizChoice] = useState(initialQuizId ?? null);
     const [fields, setFields] = useState(() => ({
         ...EMPTY_FIELDS,
         date: getMostRecentQuizDateOrToday(getQuizById(quizzes, initialQuizId)),
@@ -32,7 +32,8 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
     const [isSaving, setIsSaving] = useState(false);
     const logIdRef = useRef(null);
 
-    const selectedQuiz = getQuizById(quizzes, selectedQuizId);
+    const isNamingOwnQuiz = quizChoice === OWN_QUIZ_CHOICE;
+    const selectedQuiz = getQuizById(quizzes, quizChoice);
     const recentQuizDates = getRecentQuizDates(selectedQuiz, RECENT_QUIZ_DATES_SHOWN);
     const selectedQuizDays = selectedQuiz?.days ?? [];
     const quizDropdownText = formatQuizDropdownText(selectedQuiz, isNamingOwnQuiz);
@@ -42,14 +43,12 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
     }
 
     function selectQuizAndLatestDate(quizId) {
-        setSelectedQuizId(quizId);
-        setIsNamingOwnQuiz(false);
+        setQuizChoice(quizId);
         changeField('date', getMostRecentQuizDateOrToday(getQuizById(quizzes, quizId)));
     }
 
     function selectNameYourOwn() {
-        setSelectedQuizId(null);
-        setIsNamingOwnQuiz(true);
+        setQuizChoice(OWN_QUIZ_CHOICE);
     }
 
     async function pickAndAddPhotos(source) {

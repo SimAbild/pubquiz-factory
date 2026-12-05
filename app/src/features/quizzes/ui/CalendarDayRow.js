@@ -2,13 +2,14 @@ import {useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {
     countHiddenCalendarQuizzes,
+    formatPrice,
+    formatStartTime,
     getQuizTitle,
     getQuizzesShownOnCalendarDay,
 } from '@/features/quizzes/logic/quizRules';
 import AverageRatingText from '@/features/quizzes/ui/AverageRatingText';
 import {getShortDayName} from '@/shared/logic/dateRules';
 import {COLORS} from '@/shared/logic/themeConstants';
-import {formatPrice, formatStartTime} from '@/utils/format';
 
 export default function CalendarDayRow({dayName, date, quizzes, ratingSummaries, isToday, onPressQuiz}) {
     const [isExpanded, setIsExpanded] = useState(false);

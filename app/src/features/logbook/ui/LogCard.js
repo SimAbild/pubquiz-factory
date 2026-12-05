@@ -1,9 +1,10 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {getPlacementColors} from '@/features/logbook/logic/logRules';
+import {formatPlacement, getPlacementColors} from '@/features/logbook/logic/logRules';
+import {formatRatingOutOfMax} from '@/features/quizzes/logic/ratingRules';
+import {formatDate} from '@/shared/logic/dateRules';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 import Tag from '@/shared/ui/Tag';
-import {formatDate, formatPlacement, formatRatingOutOfMax} from '@/utils/format';
 
 export default function LogCard({log, onPress}) {
     return (

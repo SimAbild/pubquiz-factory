@@ -1,7 +1,8 @@
 import {StyleSheet, Text, View} from 'react-native';
+import {formatRatingOutOfMax} from '@/features/quizzes/logic/ratingRules';
+import {formatDate} from '@/shared/logic/dateRules';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
-import {formatDate, formatRatingOutOfMax} from '@/utils/format';
 
 export default function ReviewCard({rating}) {
     return (

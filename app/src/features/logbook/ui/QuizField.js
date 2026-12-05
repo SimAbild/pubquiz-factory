@@ -1,9 +1,9 @@
 import {useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {NAME_YOUR_OWN_LABEL} from '@/features/logbook/logic/logbookConstants';
+import {formatQuizNameAndDays} from '@/features/quizzes/logic/quizRules';
 import {COLORS} from '@/shared/logic/themeConstants';
 import FieldLabel from '@/shared/ui/FieldLabel';
-import {formatQuizNameAndDays} from '@/utils/format';
 
 export default function QuizField({quizzes, selectedQuiz, isNamingOwnQuiz, dropdownText, onSelectQuiz, onSelectOwnQuiz}) {
     const [isQuizListOpen, setIsQuizListOpen] = useState(false);

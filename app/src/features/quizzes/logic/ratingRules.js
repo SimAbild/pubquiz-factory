@@ -1,3 +1,7 @@
+import {MAX_RATING} from '@/features/quizzes/logic/quizConstants';
+import {formatCount} from '@/features/quizzes/logic/quizRules';
+import {NO_VALUE} from '@/shared/logic/themeConstants';
+
 export function calculateAverage(numbers) {
     if (numbers.length === 0) {
         return null;
@@ -28,6 +32,18 @@ export function getRatingsForQuizNewestFirst(ratings, quizId) {
 
 export function getRatingsWithReview(ratings) {
     return ratings.filter((rating) => rating.review !== null);
+}
+
+export function formatAverageRating(average) {
+    return average === null ? NO_VALUE : average.toFixed(1);
+}
+
+export function formatRatingOutOfMax(rating) {
+    return `${rating} / ${MAX_RATING} ★`;
+}
+
+export function formatRatingCount(count) {
+    return formatCount(count, 'rating', 'ratings');
 }
 
 function groupRatingsByQuiz(ratings) {

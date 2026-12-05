@@ -20,7 +20,8 @@ export async function pickPhotos(source) {
 }
 
 export function uploadLogPhotos(userId, logId, imageUris) {
-    return Promise.all(imageUris.map((imageUri, index) => uploadLogPhoto(userId, logId, imageUri, index)));
+    const photosRef = getLogPhotosRef(userId, logId);
+    return Promise.all(imageUris.map((imageUri, index) => uploadLogPhoto(photosRef, imageUri, index)));
 }
 
 export async function listLogPhotoUrls(userId, logId) {
@@ -45,10 +46,10 @@ function choosePhotosFromLibrary() {
     return launchImageLibraryAsync({mediaTypes: ['images'], quality: PHOTO_QUALITY, allowsMultipleSelection: true});
 }
 
-async function uploadLogPhoto(userId, logId, imageUri, index) {
+async function uploadLogPhoto(photosRef, imageUri, index) {
     const response = await fetch(imageUri);
     const image = await response.blob();
-    const photoRef = ref(getLogPhotosRef(userId, logId), `${Date.now()}-${index}.jpg`);
+    const photoRef = ref(photosRef, `${Date.now()}-${index}.jpg`);
     await uploadBytes(photoRef, image, {contentType: 'image/jpeg'});
     return getDownloadURL(photoRef);
 }

@@ -84,7 +84,7 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
                 inputStyle={styles.reviewInput}
             />
             <PhotoGrid
-                photoUrls={logQuizForm.photoUris}
+                photoUris={logQuizForm.photoUris}
                 isUploading={logQuizForm.isSaving}
                 onAddPhotos={logQuizForm.pickAndAddPhotos}
                 onRemovePhoto={logQuizForm.removePickedPhoto}

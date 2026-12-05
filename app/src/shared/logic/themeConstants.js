@@ -18,3 +18,4 @@ export const COLORS = {
 };
 
 export const SCREEN_PADDING = 20;
+export const NO_VALUE = '—';

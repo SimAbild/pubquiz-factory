@@ -3,6 +3,7 @@ import {router, useLocalSearchParams} from 'expo-router';
 import useSignedInUser from '@/features/account/logic/useSignedInUser';
 import {deleteLogWithRatingAndPhotos} from '@/features/logbook/logic/logService';
 import {
+    formatRatingCount,
     getRatingsForQuizNewestFirst,
     getRatingsWithReview,
     isWrittenBy,
@@ -16,7 +17,6 @@ import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import Button from '@/shared/ui/Button';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
 import SwipeToDeleteRow from '@/shared/ui/SwipeToDeleteRow';
-import {formatCount} from '@/utils/format';
 
 const DELETE_REVIEW_CONFIRMATION = {
     title: 'Delete your review?',
@@ -58,7 +58,7 @@ export default function QuizReviewsScreen() {
                         <ScreenTitle title="Reviews" />
                         <RatingSummaryLine
                             summary={ratingSummary}
-                            description={`${formatCount(ratingSummary.count, 'rating', 'ratings')}, ${ratingsWithReview.length} with a review`}
+                            description={`${formatRatingCount(ratingSummary.count)}, ${ratingsWithReview.length} with a review`}
                         />
                     </View>
                 }

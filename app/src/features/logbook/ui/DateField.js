@@ -1,11 +1,10 @@
 import {Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import DateTimePicker, {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
-import {isSameDay} from '@/shared/logic/dateRules';
+import {formatDate, formatPluralDayList, formatWeekdayAndDate, isSameDay} from '@/shared/logic/dateRules';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Chip from '@/shared/ui/Chip';
 import ChipRow from '@/shared/ui/ChipRow';
 import FieldLabel from '@/shared/ui/FieldLabel';
-import {formatDate, formatPluralDayList, formatWeekdayAndDate} from '@/utils/format';
 
 export default function DateField({date, recentQuizDates, quizDays, onChangeDate}) {
     const hasRecentQuizDates = recentQuizDates.length > 0;

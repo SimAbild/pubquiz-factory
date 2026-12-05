@@ -7,16 +7,16 @@ import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 
 const CLOSE_BUTTON_SIZE = 36;
 
-export default function PhotoViewer({photoUrl, onClose}) {
+export default function PhotoViewer({photoUri, onClose}) {
     const {width, height} = useWindowDimensions();
     const insets = useSafeAreaInsets();
-    const isVisible = photoUrl !== null;
+    const isVisible = photoUri !== null;
 
     return (
         <Modal visible={isVisible} animationType="fade" onRequestClose={onClose} statusBarTranslucent>
             <View style={styles.screen}>
                 {isVisible && <StatusBar style="light" />}
-                {isVisible && <Image source={{uri: photoUrl}} style={{width, height}} contentFit="contain" />}
+                {isVisible && <Image source={{uri: photoUri}} style={{width, height}} contentFit="contain" />}
                 <RoundCloseButton
                     size={CLOSE_BUTTON_SIZE}
                     onPress={onClose}

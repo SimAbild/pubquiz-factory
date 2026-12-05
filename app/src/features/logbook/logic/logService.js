@@ -15,12 +15,12 @@ export async function saveLogAndRating(userId, logId, log) {
     await batch.commit();
 }
 
-export async function deleteLogWithRatingAndPhotos(userId, log) {
-    await deleteLogPhotos(userId, log.id);
+export async function deleteLogWithRatingAndPhotos(userId, {id, quizId}) {
+    await deleteLogPhotos(userId, id);
     const batch = writeBatch(db);
-    batch.delete(getLogRef(userId, log.id));
-    if (log.quizId !== null) {
-        batch.delete(getRatingRef(log.id));
+    batch.delete(getLogRef(userId, id));
+    if (quizId !== null) {
+        batch.delete(getRatingRef(id));
     }
     await batch.commit();
 }

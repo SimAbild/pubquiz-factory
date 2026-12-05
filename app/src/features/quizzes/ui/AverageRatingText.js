@@ -1,10 +1,10 @@
 import {StyleSheet, Text} from 'react-native';
-import {COLORS} from '@/shared/logic/themeConstants';
-import {formatAverageRating} from '@/utils/format';
+import {formatAverageRating} from '@/features/quizzes/logic/ratingRules';
+import {COLORS, NO_VALUE} from '@/shared/logic/themeConstants';
 
 export default function AverageRatingText({summary, isCountShown = false}) {
     if (!summary) {
-        return <Text style={styles.noRating}>—</Text>;
+        return <Text style={styles.noRating}>{NO_VALUE}</Text>;
     }
     const count = isCountShown ? ` (${summary.count})` : '';
     return <Text style={styles.rating}>★ {formatAverageRating(summary.average)}{count}</Text>;

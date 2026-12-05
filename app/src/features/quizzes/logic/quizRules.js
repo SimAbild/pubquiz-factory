@@ -1,13 +1,14 @@
 import {TAG_NAMES} from '@/features/quizzes/logic/quizConstants';
-import {getRecentDatesOnDays} from '@/shared/logic/dateRules';
+import {formatDayAndMonth, formatDayList, getRecentDatesOnDays} from '@/shared/logic/dateRules';
 import {getTagColors} from '@/shared/logic/tagColorRules';
+import {NO_VALUE} from '@/shared/logic/themeConstants';
 
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
 
 const LATE_NIGHT_CUTOFF_HOUR = 6;
 const QUIZZES_SHOWN_PER_CALENDAR_DAY = 4;
-export const UNNAMED_QUIZ_TITLE = 'Quiz Night';
+const UNNAMED_QUIZ_TITLE = 'Quiz Night';
 
 const SIGN_UP_DESCRIPTIONS = {
     'online': 'Sign up online',
@@ -88,16 +89,57 @@ export function getMostRecentQuizDateOrToday(quiz) {
     return getRecentQuizDates(quiz, 1)[0] ?? new Date();
 }
 
+export function formatPrice(priceDkk) {
+    if (priceDkk === null) {
+        return NO_VALUE;
+    }
+    if (priceDkk === 0) {
+        return 'Free';
+    }
+    return `${priceDkk} kr`;
+}
+
+export function formatPriceWithNote(quiz) {
+    const price = formatPrice(quiz.priceDkk);
+    return quiz.priceNote ? `${price} ${quiz.priceNote}` : price;
+}
+
+export function formatStartTime(startTime) {
+    return startTime ?? NO_VALUE;
+}
+
+export function formatQuizSubtitle(quiz) {
+    const quizTitle = quiz.name === quiz.venue ? UNNAMED_QUIZ_TITLE : quiz.name;
+    return `${quizTitle} · ${formatDayList(quiz.days)}, ${formatTimeRange(quiz.startTime, quiz.endTime)}`;
+}
+
+export function formatDaySubtitle(dayName, date, quizCount) {
+    return `${dayName} ${formatDayAndMonth(date)} · ${formatQuizCount(quizCount)}`;
+}
+
+export function formatQuizNameAndDays(quiz) {
+    return `${quiz.name} · ${quiz.days.join(', ')}`;
+}
+
+export function formatCount(count, singular, plural) {
+    return `${count} ${count === 1 ? singular : plural}`;
+}
+
+export function formatQuizCount(count) {
+    return formatCount(count, 'quiz', 'quizzes');
+}
+
 export function formatSignUpDescription(quiz) {
     return SIGN_UP_DESCRIPTIONS[quiz.signUpType] ?? SIGN_UP_DESCRIPTIONS.unknown;
 }
 
-export function getPriceColors(quiz) {
-    return quiz.priceDkk === 0 ? getTagColors(TAG_NAMES.free) : undefined;
-}
-
-export function getSignUpColors(quiz) {
-    return getTagColors(SIGN_UP_TAG_NAMES[quiz.signUpType]);
+export function getQuizInfoBoxColors(quiz) {
+    return {
+        price: quiz.priceDkk === 0 ? getTagColors(TAG_NAMES.free) : undefined,
+        deal: getTagColors(TAG_NAMES.deal),
+        prize: getTagColors(TAG_NAMES.prize),
+        signUp: getTagColors(SIGN_UP_TAG_NAMES[quiz.signUpType]),
+    };
 }
 
 export function getTagDescription(tags, tagName) {
@@ -108,6 +150,13 @@ export function getTagNamesInUse(tags, quizzes) {
     return tags
         .map((tag) => tag.name)
         .filter((tagName) => quizzes.some((quiz) => quiz.tags.includes(tagName)));
+}
+
+function formatTimeRange(startTime, endTime) {
+    if (startTime === null) {
+        return 'time unknown';
+    }
+    return endTime === null ? startTime : `${startTime}–${endTime}`;
 }
 
 function filterQuizzesByDay(quizzes, dayName) {

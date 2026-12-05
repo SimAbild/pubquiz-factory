@@ -1,21 +1,22 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import useSignedInUser from '@/features/account/logic/useSignedInUser';
-import {getPlacementColors} from '@/features/logbook/logic/logRules';
+import {formatPlacement, getLogById, getPlacementColors} from '@/features/logbook/logic/logRules';
 import useLogPhotos from '@/features/logbook/logic/useLogPhotos';
 import useLogs from '@/features/logbook/logic/useLogs';
 import PhotoGrid from '@/features/logbook/ui/PhotoGrid';
+import {formatRatingOutOfMax} from '@/features/quizzes/logic/ratingRules';
+import {formatDate} from '@/shared/logic/dateRules';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import InfoBox from '@/shared/ui/InfoBox';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
-import {formatDate, formatPlacement, formatRatingOutOfMax} from '@/utils/format';
 
 export default function LogDetailScreen() {
     const {logId} = useLocalSearchParams();
     const user = useSignedInUser();
     const logs = useLogs(user?.uid);
     const photos = useLogPhotos(user?.uid, logId);
-    const log = logs.find((log) => log.id === logId);
+    const log = getLogById(logs, logId);
 
     if (!log) {
         return <Text style={styles.loading}>Loading…</Text>;
@@ -36,7 +37,7 @@ export default function LogDetailScreen() {
             </View>
             {log.review && <InfoBox label="Your review" value={log.review} />}
             <PhotoGrid
-                photoUrls={photos.photoUrls}
+                photoUris={photos.photoUrls}
                 isUploading={photos.isUploading}
                 error={photos.error}
                 onAddPhotos={photos.pickAndUploadPhotos}

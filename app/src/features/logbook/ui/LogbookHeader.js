@@ -1,10 +1,10 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {logOut} from '@/features/account/logic/authService';
 import {calculateLogbookStats} from '@/features/logbook/logic/logRules';
+import {formatAverageRating} from '@/features/quizzes/logic/ratingRules';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
-import {formatAverageRating} from '@/utils/format';
 
 export default function LogbookHeader({logs}) {
     const stats = calculateLogbookStats(logs);

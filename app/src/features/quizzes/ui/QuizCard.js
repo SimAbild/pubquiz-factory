@@ -1,10 +1,9 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {getQuizTitle} from '@/features/quizzes/logic/quizRules';
+import {formatPrice, formatStartTime, getQuizTitle} from '@/features/quizzes/logic/quizRules';
 import AverageRatingText from '@/features/quizzes/ui/AverageRatingText';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 import TagList from '@/shared/ui/TagList';
-import {formatPrice, formatStartTime} from '@/utils/format';
 
 export default function QuizCard({quiz, ratingSummary, onPress, onPressTag}) {
     return (

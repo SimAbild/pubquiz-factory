@@ -1,9 +1,8 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
-import {countQuizzesForDay} from '@/features/quizzes/logic/quizRules';
+import {countQuizzesForDay, formatQuizCount} from '@/features/quizzes/logic/quizRules';
 import {getShortDayName} from '@/shared/logic/dateRules';
 import {COLORS} from '@/shared/logic/themeConstants';
 import ChipRow from '@/shared/ui/ChipRow';
-import {formatCount} from '@/utils/format';
 
 export default function DayPicker({week, selectedDayName, onSelectDay, quizzes}) {
     return (
@@ -20,7 +19,7 @@ export default function DayPicker({week, selectedDayName, onSelectDay, quizzes})
                             {getShortDayName(dayName)} {date.getDate()}
                         </Text>
                         <Text style={[styles.count, isSelected && styles.selectedText]}>
-                            {formatCount(countQuizzesForDay(quizzes, dayName), 'quiz', 'quizzes')}
+                            {formatQuizCount(countQuizzesForDay(quizzes, dayName))}
                         </Text>
                     </Pressable>
                 );

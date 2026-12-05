@@ -3,6 +3,7 @@ import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router} from 'expo-router';
 import {
     filterQuizzesByTag,
+    formatDaySubtitle,
     getQuizzesOnDaySortedByTime,
     getTagDescription,
     getTagNamesInUse,
@@ -19,7 +20,6 @@ import {getQuizRoute} from '@/shared/logic/routeRules';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
 import TabScreenSafeArea from '@/shared/ui/TabScreenSafeArea';
-import {formatDaySubtitle} from '@/utils/format';
 
 export default function QuizListScreen() {
     const quizzes = getAllQuizzes();

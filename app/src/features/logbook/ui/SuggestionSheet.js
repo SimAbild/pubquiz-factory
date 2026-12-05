@@ -1,12 +1,12 @@
 import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
 import {MIN_LOGS_FOR_SUGGESTION, SUGGESTION_STATUS} from '@/features/logbook/logic/logbookConstants';
-import {getQuizTitle, getStreetAddress} from '@/features/quizzes/logic/quizRules';
+import {formatStartTime, getQuizTitle, getStreetAddress} from '@/features/quizzes/logic/quizRules';
+import {formatShortDayList} from '@/shared/logic/dateRules';
 import {TAG_COLORS} from '@/shared/logic/tagColorRules';
 import {COLORS} from '@/shared/logic/themeConstants';
 import BottomSheet from '@/shared/ui/BottomSheet';
 import Button from '@/shared/ui/Button';
 import TagList from '@/shared/ui/TagList';
-import {formatShortDayList, formatStartTime} from '@/utils/format';
 
 export default function SuggestionSheet({status, foundSuggestion, logCount, actions}) {
     return (

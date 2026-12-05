@@ -12,7 +12,7 @@ const PHOTO_GAP = 8;
 const REMOVE_BUTTON_SIZE = 26;
 const REMOVE_BUTTON_INSET = 6;
 
-export default function PhotoGrid({photoUrls, isUploading, error, onAddPhotos, onRemovePhoto}) {
+export default function PhotoGrid({photoUris, isUploading, error, onAddPhotos, onRemovePhoto}) {
     const {width: screenWidth} = useWindowDimensions();
     const photoSize = getPhotoSize(screenWidth);
     const [fullScreenPhotoUri, setFullScreenPhotoUri] = useState(null);
@@ -38,32 +38,32 @@ export default function PhotoGrid({photoUrls, isUploading, error, onAddPhotos, o
                 />
             </View>
             {error && <Text style={styles.error}>{error}</Text>}
-            {photoUrls.length === 0 && !error && <Text style={styles.empty}>No photos yet</Text>}
+            {photoUris.length === 0 && !error && <Text style={styles.empty}>No photos yet</Text>}
             <View style={styles.grid}>
-                {photoUrls.map((photoUrl) => (
+                {photoUris.map((photoUri) => (
                     <PhotoThumbnail
-                        key={photoUrl}
-                        photoUrl={photoUrl}
+                        key={photoUri}
+                        photoUri={photoUri}
                         size={photoSize}
-                        onPress={() => setFullScreenPhotoUri(photoUrl)}
-                        onRemove={onRemovePhoto ? () => onRemovePhoto(photoUrl) : undefined}
+                        onPress={() => setFullScreenPhotoUri(photoUri)}
+                        onRemove={onRemovePhoto ? () => onRemovePhoto(photoUri) : undefined}
                     />
                 ))}
             </View>
-            <PhotoViewer photoUrl={fullScreenPhotoUri} onClose={() => setFullScreenPhotoUri(null)} />
+            <PhotoViewer photoUri={fullScreenPhotoUri} onClose={() => setFullScreenPhotoUri(null)} />
         </View>
     );
 }
 
-function PhotoThumbnail({photoUrl, size, onPress, onRemove}) {
+function PhotoThumbnail({photoUri, size, onPress, onRemove}) {
     const photoSize = {width: size, height: size};
     return (
         <Pressable onPress={onPress} accessibilityRole="imagebutton" accessibilityLabel="Show photo" style={photoSize}>
             <Image
-                source={{uri: photoUrl}}
+                source={{uri: photoUri}}
                 style={[styles.photo, photoSize]}
                 contentFit="cover"
-                onError={(event) => console.warn('Could not show photo', photoUrl, event.error)}
+                onError={(event) => console.warn('Could not show photo', photoUri, event.error)}
             />
             {onRemove && (
                 <RoundCloseButton
