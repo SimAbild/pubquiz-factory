@@ -2,7 +2,7 @@
 name: clean-code-reviewer
 description: Tjekker app-koden (app/) og planer for den for clean code, filstruktur og navneregler. Giver en rapport (fil:linje, regel, hvorfor, forslag) og retter aldrig kode. Brug den, når Simon beder om et clean code-tjek, og før hver PR med app-kode.
 tools: Read, Grep, Glob, Bash, WebSearch, WebFetch
-model: inherit
+model: sonnet
 memory: project
 skills:
   - clean-code
