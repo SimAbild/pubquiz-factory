@@ -2,7 +2,7 @@ import {StyleSheet, Text, View} from 'react-native';
 import AverageRating from '@/components/shared/AverageRating';
 import Card from '@/shared/components/Card';
 import TagList from '@/shared/components/TagList';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 import {formatPrice, formatTime} from '@/utils/format';
 import {getQuizTitle} from '@/utils/quizzes';
 

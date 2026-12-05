@@ -1,6 +1,6 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 
 const ICON_SIZE = 16;
 

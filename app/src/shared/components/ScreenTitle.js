@@ -1,5 +1,5 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 
 export default function ScreenTitle({title, subtitle, rightSide}) {
     return (

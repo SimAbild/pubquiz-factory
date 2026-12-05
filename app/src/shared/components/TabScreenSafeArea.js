@@ -1,8 +1,8 @@
 import {StyleSheet} from 'react-native';
 import {SafeAreaView} from 'react-native-safe-area-context';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 
-export default function TabScreen({children}) {
+export default function TabScreenSafeArea({children}) {
     return (
         <SafeAreaView style={styles.screen} edges={['top']}>
             {children}

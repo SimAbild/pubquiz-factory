@@ -1,6 +1,6 @@
 import {StyleSheet, Text, View} from 'react-native';
 import Card from '@/shared/components/Card';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 import {formatAverage} from '@/utils/format';
 import {calculateLogbookStats} from '@/utils/logbookStats';
 

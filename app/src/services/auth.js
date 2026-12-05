@@ -4,7 +4,7 @@ import {
     signInWithEmailAndPassword,
     signOut,
 } from 'firebase/auth';
-import {auth} from '@/shared/services/firebase';
+import {auth} from '@/shared/services/firebaseService';
 
 export function logIn(email, password) {
     return signInWithEmailAndPassword(auth, email, password);

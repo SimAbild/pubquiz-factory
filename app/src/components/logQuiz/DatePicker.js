@@ -1,6 +1,6 @@
 import {Platform, Pressable, StyleSheet, Text} from 'react-native';
 import DateTimePicker, {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 import {formatDate} from '@/utils/format';
 
 export default function DatePicker({date, onChangeDate}) {

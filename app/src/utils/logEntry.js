@@ -5,7 +5,7 @@ import {
     SAVE_ERROR_MESSAGES,
     WINNING_PLACEMENT,
 } from '@/constants/logbook';
-import {TAG_COLORS} from '@/shared/tagColors';
+import {TAG_COLORS} from '@/shared/tagColorRules';
 
 export function createLogEntry({quiz, ownQuizName, date, placement, teamName, rating, review}) {
     return {

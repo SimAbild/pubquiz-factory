@@ -3,7 +3,7 @@ import SuggestionHeading from '@/components/logbook/suggestion/SuggestionHeading
 import SuggestionMessage from '@/components/logbook/suggestion/SuggestionMessage';
 import {MIN_ENTRIES_FOR_SUGGESTION} from '@/constants/logbook';
 import Button from '@/shared/components/Button';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 
 export default function NotEnoughEntries({entryCount, onLogQuiz, onClose}) {
     return (

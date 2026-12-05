@@ -12,10 +12,10 @@ import useSuggestion from '@/hooks/useSuggestion';
 import {deleteLogEntry} from '@/services/logbook';
 import Button from '@/shared/components/Button';
 import ScreenTitle from '@/shared/components/ScreenTitle';
-import SwipeToDelete from '@/shared/components/SwipeToDelete';
-import TabScreen from '@/shared/components/TabScreen';
-import {getLogbookEntryRoute, getQuizRoute, LOG_QUIZ_ROUTE} from '@/shared/navigation';
-import {COLORS, SCREEN_PADDING} from '@/shared/theme';
+import SwipeToDeleteRow from '@/shared/components/SwipeToDeleteRow';
+import TabScreenSafeArea from '@/shared/components/TabScreenSafeArea';
+import {getLogbookEntryRoute, getQuizRoute, LOG_QUIZ_ROUTE} from '@/shared/routeRules';
+import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
 
 export default function LogbookScreen() {
     const user = useSignedInUser();
@@ -38,27 +38,27 @@ export default function LogbookScreen() {
 
     if (!user) {
         return (
-            <TabScreen>
+            <TabScreenSafeArea>
                 <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
                     <ScreenTitle title="Logbook" subtitle="Log your quiz nights and track your results" />
                     <LoginForm />
                     <LoggableFieldsHint />
                 </ScrollView>
-            </TabScreen>
+            </TabScreenSafeArea>
         );
     }
 
     return (
-        <TabScreen>
+        <TabScreenSafeArea>
             <FlatList
                 data={entries}
                 keyExtractor={(entry) => entry.id}
                 contentContainerStyle={styles.content}
                 ListHeaderComponent={<LogbookHeader entries={entries} />}
                 renderItem={({item}) => (
-                    <SwipeToDelete confirmation={DELETE_LOG_CONFIRMATION} onDelete={() => handleDeleteEntry(item)}>
+                    <SwipeToDeleteRow confirmation={DELETE_LOG_CONFIRMATION} onDelete={() => handleDeleteEntry(item)}>
                         <EntryCard entry={item} onPress={() => router.push(getLogbookEntryRoute(item.id))} />
-                    </SwipeToDelete>
+                    </SwipeToDeleteRow>
                 )}
                 ListEmptyComponent={<Text style={styles.empty}>No quiz nights yet. Log your first one below.</Text>}
             />
@@ -78,7 +78,7 @@ export default function LogbookScreen() {
                     retry: suggestion.retrySuggestion,
                 }}
             />
-        </TabScreen>
+        </TabScreenSafeArea>
     );
 }
 

@@ -3,7 +3,7 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import AverageRating from '@/components/shared/AverageRating';
 import {QUIZZES_SHOWN_PER_CALENDAR_DAY} from '@/constants/quizzes';
 import {getShortDayName} from '@/shared/dateRules';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 import {formatPrice, formatTime} from '@/utils/format';
 import {getQuizTitle} from '@/utils/quizzes';
 

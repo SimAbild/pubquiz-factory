@@ -3,7 +3,7 @@ import {Ionicons} from '@expo/vector-icons';
 import BottomSheet from '@/shared/components/BottomSheet';
 import Button from '@/shared/components/Button';
 import Tag from '@/shared/components/Tag';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 
 const CLOSE_ICON_SIZE = 18;
 

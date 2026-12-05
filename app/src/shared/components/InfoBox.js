@@ -1,6 +1,6 @@
 import {StyleSheet, Text} from 'react-native';
 import Card from '@/shared/components/Card';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 
 export default function InfoBox({label, value, colors, isLarge = false, style}) {
     const highlight = colors && {backgroundColor: colors.background, borderColor: colors.background};

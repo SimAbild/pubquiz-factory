@@ -1,7 +1,13 @@
 import {Tabs} from 'expo-router';
 import {Ionicons} from '@expo/vector-icons';
-import {TAB_ICONS} from '@/shared/navigation';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
+
+const TAB_ICONS = {
+    index: 'list',
+    calendar: 'calendar-outline',
+    map: 'location-outline',
+    logbook: 'book-outline',
+};
 
 export default function TabsLayout() {
     return (

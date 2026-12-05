@@ -1,5 +1,5 @@
 import {StyleSheet, Text} from 'react-native';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 
 export default function SuggestionMessage({text}) {
     return <Text style={styles.message}>{text}</Text>;

@@ -8,10 +8,10 @@ import TagFilter from '@/components/quizzes/TagFilter';
 import useRatings from '@/hooks/useRatings';
 import {getAllQuizzes, getAllTags} from '@/services/quizzes';
 import ScreenTitle from '@/shared/components/ScreenTitle';
-import TabScreen from '@/shared/components/TabScreen';
+import TabScreenSafeArea from '@/shared/components/TabScreenSafeArea';
 import {getCurrentWeek, getDateOfDay, getTodayName} from '@/shared/dateRules';
-import {getQuizRoute} from '@/shared/navigation';
-import {COLORS, SCREEN_PADDING} from '@/shared/theme';
+import {getQuizRoute} from '@/shared/routeRules';
+import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
 import {formatDaySubtitle} from '@/utils/format';
 import {filterQuizzesByTag, getQuizzesForDay} from '@/utils/quizzes';
 import {summarizeRatingsByQuiz} from '@/utils/ratings';
@@ -31,7 +31,7 @@ export default function AllQuizzesScreen() {
     const subtitle = formatDaySubtitle(selectedDay, getDateOfDay(week, selectedDay), quizzesShown.length);
 
     return (
-        <TabScreen>
+        <TabScreenSafeArea>
             <FlatList
                 data={quizzesShown}
                 keyExtractor={(quiz) => quiz.id}
@@ -58,7 +58,7 @@ export default function AllQuizzesScreen() {
                 description={getTagDescription(tags, explainedTag)}
                 onClose={() => setExplainedTag(null)}
             />
-        </TabScreen>
+        </TabScreenSafeArea>
     );
 }
 

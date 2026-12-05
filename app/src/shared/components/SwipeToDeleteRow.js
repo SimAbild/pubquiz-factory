@@ -3,12 +3,12 @@ import {Alert, StyleSheet, View} from 'react-native';
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable';
 import {Ionicons} from '@expo/vector-icons';
 import {DELETE_ERROR_MESSAGE} from '@/constants/logbook';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 
 const DELETE_ACTION_WIDTH = 88;
 const DELETE_ICON_SIZE = 26;
 
-export default function SwipeToDelete({confirmation, onDelete, children}) {
+export default function SwipeToDeleteRow({confirmation, onDelete, children}) {
     const swipeableRef = useRef(null);
 
     function closeRow() {

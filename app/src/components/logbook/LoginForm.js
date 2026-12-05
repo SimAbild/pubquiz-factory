@@ -3,7 +3,7 @@ import useLoginForm from '@/hooks/useLoginForm';
 import Button from '@/shared/components/Button';
 import Card from '@/shared/components/Card';
 import TextField from '@/shared/components/TextField';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 
 const LOG_IN_TEXTS = {
     title: 'Log in to continue',

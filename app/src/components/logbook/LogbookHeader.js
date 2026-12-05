@@ -2,7 +2,7 @@ import {Pressable, StyleSheet, Text, View} from 'react-native';
 import LogbookStats from '@/components/logbook/LogbookStats';
 import {logOut} from '@/services/auth';
 import ScreenTitle from '@/shared/components/ScreenTitle';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 
 export default function LogbookHeader({entries}) {
     return (

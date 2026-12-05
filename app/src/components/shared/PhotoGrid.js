@@ -4,7 +4,7 @@ import PhotoThumbnail from '@/components/shared/photoGrid/PhotoThumbnail';
 import PhotoViewer from '@/components/shared/photoGrid/PhotoViewer';
 import {PHOTO_SOURCES} from '@/constants/logbook';
 import Button from '@/shared/components/Button';
-import {COLORS, SCREEN_PADDING} from '@/shared/theme';
+import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
 
 const PHOTOS_PER_ROW = 3;
 const PHOTO_GAP = 8;

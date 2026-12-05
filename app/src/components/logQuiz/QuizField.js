@@ -1,7 +1,7 @@
 import {useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import FieldLabel from '@/shared/components/FieldLabel';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 import {formatQuizLabel} from '@/utils/format';
 
 export default function QuizField({quizzes, selectedQuiz, isNamingOwnQuiz, onSelectQuiz, onSelectOwnQuiz}) {

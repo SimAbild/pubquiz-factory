@@ -8,9 +8,9 @@ import useSignedInUser from '@/hooks/useSignedInUser';
 import {deleteLogEntry} from '@/services/logbook';
 import Button from '@/shared/components/Button';
 import ScreenTitle from '@/shared/components/ScreenTitle';
-import SwipeToDelete from '@/shared/components/SwipeToDelete';
-import {getLogQuizRouteForQuiz} from '@/shared/navigation';
-import {COLORS, SCREEN_PADDING} from '@/shared/theme';
+import SwipeToDeleteRow from '@/shared/components/SwipeToDeleteRow';
+import {getLogQuizRouteForQuiz} from '@/shared/routeRules';
+import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
 import {formatCount} from '@/utils/format';
 import {getRatingsForQuiz, getReviews, isWrittenBy, summarizeRatings} from '@/utils/ratings';
 
@@ -32,9 +32,9 @@ export default function ReviewsScreen() {
             return reviewCard;
         }
         return (
-            <SwipeToDelete confirmation={DELETE_REVIEW_CONFIRMATION} onDelete={() => handleDeleteReview(item)}>
+            <SwipeToDeleteRow confirmation={DELETE_REVIEW_CONFIRMATION} onDelete={() => handleDeleteReview(item)}>
                 {reviewCard}
-            </SwipeToDelete>
+            </SwipeToDeleteRow>
         );
     }
 

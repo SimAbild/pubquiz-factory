@@ -14,7 +14,7 @@ import Button from '@/shared/components/Button';
 import FieldLabel from '@/shared/components/FieldLabel';
 import ScreenTitle from '@/shared/components/ScreenTitle';
 import TextField from '@/shared/components/TextField';
-import {COLORS, SCREEN_PADDING} from '@/shared/theme';
+import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
 
 export default function LogQuizForm({userId, initialQuizId, onSaved}) {
     const form = useLogQuizForm({userId, initialQuizId, onSaved});

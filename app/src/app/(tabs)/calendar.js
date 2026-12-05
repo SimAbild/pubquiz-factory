@@ -4,10 +4,10 @@ import CalendarDay from '@/components/calendar/CalendarDay';
 import useRatings from '@/hooks/useRatings';
 import {getAllQuizzes} from '@/services/quizzes';
 import ScreenTitle from '@/shared/components/ScreenTitle';
-import TabScreen from '@/shared/components/TabScreen';
+import TabScreenSafeArea from '@/shared/components/TabScreenSafeArea';
 import {getCurrentWeek, getTodayName} from '@/shared/dateRules';
-import {getQuizRoute} from '@/shared/navigation';
-import {SCREEN_PADDING} from '@/shared/theme';
+import {getQuizRoute} from '@/shared/routeRules';
+import {SCREEN_PADDING} from '@/shared/themeConstants';
 import {formatWeekRange} from '@/utils/format';
 import {getQuizzesForDay} from '@/utils/quizzes';
 import {summarizeRatingsByQuiz} from '@/utils/ratings';
@@ -20,7 +20,7 @@ export default function CalendarScreen() {
     const ratingSummaries = summarizeRatingsByQuiz(ratings);
 
     return (
-        <TabScreen>
+        <TabScreenSafeArea>
             <ScrollView contentContainerStyle={styles.content}>
                 <ScreenTitle title="Calendar" subtitle={formatWeekRange(week[0].date, week[week.length - 1].date)} />
                 {week.map(({dayName, date}) => (
@@ -35,7 +35,7 @@ export default function CalendarScreen() {
                     />
                 ))}
             </ScrollView>
-        </TabScreen>
+        </TabScreenSafeArea>
     );
 }
 

@@ -4,7 +4,7 @@ import Chip from '@/shared/components/Chip';
 import ChipRow from '@/shared/components/ChipRow';
 import FieldLabel from '@/shared/components/FieldLabel';
 import {isSameDay} from '@/shared/dateRules';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 import {formatPluralDayList, formatWeekdayAndDate} from '@/utils/format';
 
 export default function DateField({date, quizDates, quizDays, onChangeDate}) {

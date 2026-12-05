@@ -6,7 +6,7 @@ import useLogEntries from '@/hooks/useLogEntries';
 import useSignedInUser from '@/hooks/useSignedInUser';
 import InfoBox from '@/shared/components/InfoBox';
 import ScreenTitle from '@/shared/components/ScreenTitle';
-import {COLORS, SCREEN_PADDING} from '@/shared/theme';
+import {COLORS, SCREEN_PADDING} from '@/shared/themeConstants';
 import {formatDate, formatPlacement, formatRatingOutOfMax} from '@/utils/format';
 import {getPlacementColors} from '@/utils/logEntry';
 

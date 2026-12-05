@@ -1,7 +1,7 @@
 import {StyleSheet} from 'react-native';
 import {GestureHandlerRootView} from 'react-native-gesture-handler';
 import {Stack} from 'expo-router';
-import {STACK_SCREEN_OPTIONS} from '@/shared/navigation';
+import {STACK_SCREEN_OPTIONS} from '@/shared/navigationConstants';
 
 export default function RootLayout() {
     return (

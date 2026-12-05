@@ -1,7 +1,7 @@
 import {Pressable, StyleSheet, Text} from 'react-native';
 import ChipRow from '@/shared/components/ChipRow';
 import {getShortDayName} from '@/shared/dateRules';
-import {COLORS} from '@/shared/theme';
+import {COLORS} from '@/shared/themeConstants';
 import {formatCount} from '@/utils/format';
 import {countQuizzesForDay} from '@/utils/quizzes';
 

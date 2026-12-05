@@ -31,7 +31,8 @@ De vejer tungere end din faste viden, når de er mere præcise.
 
 ### Filstruktur
 Kilde: Expos guide [Expo app folder structure best practices](https://expo.dev/blog/expo-app-folder-structure-best-practices) (Kadi Kraman, 2025, opdateret januar 2026) og princippet colocation.
-- `src/app/` indeholder kun ruter og layouts, fordi hver fil dér bliver en rute. Skærmfilerne skal være tynde: de henter data med hooks og tegner dele.
+- `src/app/` indeholder kun ruter og layouts, fordi hver fil dér bliver en rute. Expo-bloggen: *"create a /screens folder, with every route simply returning a screen component"*. Projektet gør det: en rutefil indeholder kun én linje, der peger på skærmen (`export {default} from '@/features/logbook/screens/LogbookScreen';`). Det er den eneste tilladte fil på én linje.
+- **Filnavnet fortæller filens rolle (Simon, 2026-12-05):** man skal kunne læse på filnavnet, hvad filen indeholder. `…Screen.js` = skærm, komponenter slutter med deres type (`…Card`, `…Sheet`, `…Form`, `…Field`, `…Picker`, `…Button`, `…Header`), `use…` = hook, `…Service.js` = taler med omverdenen (Firebase, kamera, kort-app), `…Rules.js` = rene funktioner, `…Constants.js` = faste værdier. Kun rutefilerne i `app/` er undtaget (filnavn = URL). Et filnavn uden rolle (`logs.js`, `theme.js`, `index.js` med en hel skærm) er et fund under "Skal rettes".
 - **Colocation:** det, kun én del af appen bruger, ligger hos den del. Det, flere dele bruger, ligger i et fælles lag (`shared/`).
 - En komponent får først sin egen mappe, når den har underdele. Små private underdele bliver i komponentens fil.
 - Styles (`StyleSheet.create`) ligger nederst i komponentfilen, ikke i separate style-filer.
