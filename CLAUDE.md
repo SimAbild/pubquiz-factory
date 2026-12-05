@@ -69,18 +69,19 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 - React Native (Expo SDK 58). Ingen kommentarer, clean code. Hvem der skriver koden: se "Hvem laver hvad".
 - Status: alle skærme fra designet er bygget og ryddet op med clean code-skills (PR #41). Det, der mangler, står i Fase 2.
-- **Opbygningen i `app/src/`** (Simon godkendte den, 2026-12-04). Flowet går altid nedad: skærm → skærmens dele → hooks → services.
-  - `app/` = skærmene (filnavnet er URL'en). `components/shared/` = dele, flere skærme bruger. `components/<skærm>/` = dele, kun den skærm bruger (`quizzes`, `calendar`, `map`, `quizDetail`, `reviews`, `logbook`, `logQuiz`). En fælles del med egne underdele har en undermappe, fx `shared/PhotoGrid.js` + `shared/photoGrid/` (`PhotoThumbnail`, `PhotoViewer`).
-  - `hooks/` = live data og formularer (`useSignedInUser`, `useRatings`, `useLogEntries`, `useEntryPhotos`, `useSuggestion`, `useLogQuizForm`, `useLoginForm`). En formulars tilstand og gem-logik ligger altid i en hook, og komponenten tegner kun felterne. `services/` = **det eneste lag, der importerer Firebase**, billedvælgeren og kort-apps. `utils/` = rene regler uden React. `constants/` = farver, tal og tekster.
-  - Store filer deles op (fx `components/logbook/suggestion/`, én fil pr. tilstand af Suggest-arket). Små hjælpere, som kun én fil bruger, bliver i den fil. Stier mellem skærme står i `utils/routes.js`.
-  - Navne: `use…` = hook, `handle…` = kører ved tryk, `on…` = prop, der modtager en funktion, `is…`/`has…` = sand/falsk, `…Field` = label + felt, `…Sheet` = ark nedefra, `listenTo…` = Firestore-lytter.
+- **Opbygningen i `app/src/`** (på branchen `mobile-struktur`). Flowet går altid nedad: skærm → dele → hooks → services.
+  - `app/` = kun adresser (filnavnet er URL'en): `_layout`-filer og rutefiler på én linje, der peger på en skærm.
+  - `features/<del>/` (`quizzes`, `logbook`, `account`) og `shared/` har hver to mapper: `ui/` tegner (skærme og komponenter), og `logic/` tænker (hooks, services, rene funktioner, konstanter).
+  - `…Service.js` er **det eneste lag, der importerer Firebase**, billedvælgeren og kort-apps. En skærm må bruge alle dele. Under skærmene går afhængigheder kun logbook → quizzes/account, og `shared/` bruger aldrig `features/`.
+  - **Filfordeling (Simons facit):** filnavnet er `<emne><Ansvar>`, fx `quizCatalog` (hvilke), `quizSchedule` (hvornår), `quizTags` (mærker), `quizFormatting` (tekst). Ingen `…Rules`, `…Helpers` eller `…Utils`.
+  - Navne: `…Screen` = skærm, `use…` = hook, `handle…` = kører ved tryk, `on…` = prop, der modtager en funktion, `is…`/`has…` = sand/falsk, `listenTo…` = Firestore-lytter, `build…` = laver et objekt, `save…` = gemmer. Ordet er **log** (Firestore-stien hedder stadig `entries`).
 - **Beslutninger, der afviger fra guiden eller designet** (så der ikke bygges forkert):
   - Kortet viser alle tags og kun starttid.
   - **Log a quiz** (Simon, 2026-12-04): når en quiz er valgt, vælges datoen med knapper for de seneste 8 gange, quizzen har kørt (`RECENT_QUIZ_DATES_SHOWN`), og den nyeste er valgt fra start. "Name your own" beholder datovælgeren. Log a quiz ligger i rod-stakken (`app/log-quiz.js`), ikke i Logbook-fanen.
   - Map har ‹ › i toppen til at skifte dag. Pins findes kun for quizzer med `latitude`/`longitude` i `quizzes.json`. Alle 17 quizzer har adresse (fra Google Maps) og pin.
   - **Quiz page-knappen** (Simon, 2026-12-04) hedder "Quiz page" på alle quizzer og åbner `quizUrl`, dvs. quizsektionen på stedets egen hjemmeside (forsiden, hvis der ingen quizside er). Brugeren tilmelder sig selv dér. Den sender aldrig direkte til et bookingsystem (`signUpUrl` bruges ikke i appen). Alle 17 quizzer har `quizUrl`. Har siden intet anker ved quizzen, bruges et tekstanker (`#:~:text=…`), som hos Nordvest ølbar og Basement (`barkoncernen.dk/basement`). Knappen vises kun, når `quizUrl` findes.
   - "Sign up by SMS" kan ikke ringe op, fordi telefonnummeret ikke står i dataene. Detaljesiden viser beskrivelsen af tilmeldingen.
-  - Suggest bruger en midlertidig regel (tag-match ud fra brugerens ratings) i `utils/suggestion.js`. Byttepunktet til ML-modellen er `services/suggestions.js` (`fetchSuggestion` er allerede async).
+  - Suggest bruger en midlertidig regel (tag-match ud fra brugerens ratings) i `features/logbook/logic/suggestionMatching.js`. Byttepunktet til ML-modellen er `suggestionService.js` i samme mappe (`fetchSuggestion` er allerede async).
   - Besøgskortene i Logbook viser ikke antal fotos (det ville kræve et Storage-opslag pr. besøg).
   - **Fotos** (Simon, 2026-12-04): "Add photos" giver valget kamera eller bibliotek, både i Log a quiz og på en gemt log. I Log a quiz vises fotoene som forhåndsvisning med et rundt kryds, der fjerner dem. De uploades til loggens mappe, før loggen gemmes (id'et oprettes først). Tryk på et foto viser det i fuld skærm.
   - **Swipe til venstre** på en log eller sit eget review viser "Yes, delete"-boksen. Begge sletter **hele loggen**: log, rating, review og fotos (Simon).
@@ -115,7 +116,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-05. PR #41 (hele appen), PR #42 (Quiz page-knap, quizdata efter stedernes sider og adresser) og PR #43 (fotos, farvede bokse, swipe-sletning) er merget. **Først næste gang: omstruktureringen af `app/src`** (se "Fase 2", punkt 3). Derefter gennemgangen med Simon. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
+Seneste session: 2026-12-05. Omstruktureringen af `app/src` er lavet til og med trin 7c på branchen `mobile-struktur`. **Først næste gang: `git switch mobile-struktur` før Claude startes, og derefter trin 8** (Fase 2, punkt 3). Docker kørte ikke ved sessionens slutning. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
@@ -138,10 +139,11 @@ Seneste session: 2026-12-05. PR #41 (hele appen), PR #42 (Quiz page-knap, quizda
 **Fase 2: gør appen færdig** (koden er skrevet, se "Hvem laver hvad")
 1. **Storage til fotos ✅:** bucketen `pubquiz-factory.firebasestorage.app` findes, og `app/storage.rules` er deployet. Deploy igen ved ændringer: `npx -y firebase-tools@15.32.1 deploy --only storage` i `app/`.
 2. **Test på telefonen:** `npx expo start` i `app/` (kør `npm ci` og `npx expo start -c` første gang efter PR #43: nye pakker gesture-handler, reanimated, worklets og expo-image). Gå alle skærme igennem mod designet. Rettelser laves på en ny branch fra main.
-3. **Ny mappestruktur og navneregler (først næste gang, godkendt af Simon 2026-12-05):** `git switch mobile-struktur` **før** Claude startes, så agenten `clean-code-reviewer` (`.claude/agents/`) bliver indlæst. Planen står i `docs/claude/plan-mobile-struktur.md` på branchen.
-   1. Trin 0: kør `clean-code-reviewer` på den nuværende `app/src` og på planen. Vis Simon rapporten kort, og ret planen efter de fund, han siger ja til.
-   2. Trin 1–8: `features/` (quizzes, logbook, account) + `shared/`, ordet "log" i stedet for "entry", aliaset `@/`, færre små filer, `src/README.md` og `factory/agent/regler.md`. Claude flytter, ét commit pr. trin.
-   3. Kør agenten igen før PR'en. Simon tester alle skærme på telefonen.
+3. **Omstruktureringen** (planen: `docs/claude/plan-mobile-struktur.md`, trin 7b og 7c står i den). Trin 0–7c ✅. eslint, tjek af afhængigheder og iOS-eksport var uden fejl.
+   1. **Simon tester på telefonen** (`npx expo start -c`): listen under "Verificering" i planen. Intet efter trin 7 er testet på telefonen.
+   2. **Trin 8:** `app/src/README.md` og `factory/agent/regler.md` (stier og navne efter trin 7c, ikke planens gamle `…Rules`-navne).
+   3. Kør `clean-code-reviewer` på hele branchen, ret "Skal rettes", og kør emulatortesten (`rules-test`).
+   4. PR på "push", merge på "merge". Derefter Simons egne opgaver efter kodemetoden: #8 (login-fejl ud fra fejlkoden) og #41 (fejl ved sletning og fotos).
 4. **Gennemgang med Simon:** flowdiagrammet (skærm → dele → hooks → services) i den nye struktur, én del ad gangen, så han kan forklare koden til eksamen.
 - **Firebase** (projektet `pubquiz-factory`, Blaze):
   - **Datamodellen:** `users/{uid}/entries/{entryId}` (privat: quizId, quizName, date, placement, teamName, rating, review) og `ratings/{entryId}` (alle kan læse: quizId, userId, teamName, date, rating, review). Samme id, gemt med `writeBatch`. "Name your own" (`quizId: null`) gemmes kun i logbogen. Alle felter er altid med (`null`, når de er tomme). Rating er et heltal 1–5. Fotos: `users/{uid}/entries/{entryId}/photos/{tid}.jpg` i Storage.
@@ -154,7 +156,7 @@ Seneste session: 2026-12-05. PR #41 (hele appen), PR #42 (Quiz page-knap, quizda
 2. Saml de rigtige ratings (15 personer × 5 quizzer). Spørg underviseren, om metoden er godkendt.
 3. Skærmbilleder med forklaringer til Wiseflow: det tegnede træ, dybde-sammenligningen, confusion matrices, sammenligningstabellen og anbefalingerne.
 4. Valgfrit: flere brugere (`NUMBER_OF_USERS`). Før `simulate_data.py` køres igen: PR #35 har fjernet tagget `No sign-up`, så fjern det fra `casual`. Husk også, at #33 giver 18 quizzer, og at PR #42 har ændret quizdataene (fx Farfars om onsdagen). Tallene ændrer sig.
-5. Få anbefalingerne ud til Suggest-knappen (erstatter den midlertidige regel i `utils/suggestion.js` via `fetchSuggestion` i `services/suggestions.js`). Ikke besluttet: publicér modellen på en webserver (ML-ekstraopgaven), eller kør træet i appen.
+5. Få anbefalingerne ud til Suggest-knappen (erstatter den midlertidige regel i `suggestionMatching.js` via `fetchSuggestion` i `suggestionService.js`, begge i `app/src/features/logbook/logic/`). Ikke besluttet: publicér modellen på en webserver (ML-ekstraopgaven), eller kør træet i appen.
 
 **Åbne beslutninger (Simon)**
 - Ollama som reserve, når Gemini-kvoten er brugt.
@@ -172,7 +174,7 @@ Seneste session: 2026-12-05. PR #41 (hele appen), PR #42 (Quiz page-knap, quizda
 - Fjern `INTAKE_KEY` fra `factory/.env`.
 
 **Maskineskift (bærbar ↔ stationær)**
-- **Ny maskine:** installer Docker Desktop, Node.js LTS og Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials inde fra hver node ("Create new credential"): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163, inkl. Actions: Read and write) → kopiér `app/.env.local` manuelt (Firebase-config, aldrig i Git) → `npm ci` i `app/` → `npx expo start` → ADHD-pluginnet: `claude plugin marketplace add ayghri/i-have-adhd` → `claude plugin install i-have-adhd@i-have-adhd` → Firebase til Claude: `claude plugin marketplace add firebase/agent-skills` → `claude plugin install firebase@firebase` → `npx -y firebase-tools@15.32.1 login` i et eget PowerShell-vindue (spørgsmålene kan ikke besvares via `!`).
+- **Ny maskine:** installer Docker Desktop, Node.js LTS og Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials inde fra hver node ("Create new credential"): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163, inkl. Actions: Read and write) → kopiér `app/.env.local` manuelt (Firebase-config, aldrig i Git) → `npm ci` i `app/` → `npx expo start` → ADHD-pluginnet: `claude plugin marketplace add ayghri/i-have-adhd` → `claude plugin install i-have-adhd@i-have-adhd` → Firebase til Claude: `claude plugin marketplace add firebase/agent-skills` → `claude plugin install firebase@firebase` → `npx -y firebase-tools@15.32.1 login` i et eget PowerShell-vindue (spørgsmålene kan ikke besvares via `!`). → kopiér afsnittet "Filfordeling" fra den globale `~/.claude/CLAUDE.md`.
 - **Før skift:** `scripts\export-workflows.ps1` → commit → push → `unpublish:workflow --id=SamtaleWorkflow1` (Samtale er det eneste workflow, der poller, og må kun køre på én maskine).
 - **Efter skift:** `git pull` → `npm ci` i `app/` → `scripts\import-workflows.ps1` → vælg credentials i noderne igen ("Neo4j – synk quizzer": Neo4j; "Refine": Neo4j, Gemini og GitHub; "Samtale": GitHub i "Hent åbne issues", "Start runneren" og de tre "Sæt …"-noder) → `publish:workflow --id=Rf3nQzPl4nWrk001` (Refine **først**) → `publish:workflow --id=SamtaleWorkflow1` → `docker compose -f factory/docker-compose.yml restart n8n` → tjek efter 1–2 min under Executions, at Samtale har kørt → kør "Neo4j – synk quizzer" én gang.
 - `import:workflow` afpublicerer, og n8n starter ikke altid Samtales timer igen uden genstart. `list:workflow --active=true` viser kun databasen, ikke om timeren kører.
