@@ -2,7 +2,7 @@ import {StyleSheet, Text} from 'react-native';
 import {COLORS} from '@/shared/logic/themeConstants';
 import {formatAverage} from '@/utils/format';
 
-export default function AverageRating({summary, isCountShown = false}) {
+export default function AverageRatingText({summary, isCountShown = false}) {
     if (!summary) {
         return <Text style={styles.noRating}>—</Text>;
     }

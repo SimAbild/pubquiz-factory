@@ -1,6 +1,6 @@
 import {useState} from 'react';
 import {SUGGESTION_STATUS} from '@/constants/logbook';
-import {getAllQuizzes} from '@/services/quizzes';
+import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
 import {fetchSuggestion} from '@/services/suggestions';
 import {hasEnoughEntriesForSuggestion} from '@/utils/suggestion';
 

@@ -1,5 +1,5 @@
 import {WINNING_PLACEMENT} from '@/constants/logbook';
-import {calculateAverage} from '@/utils/ratings';
+import {calculateAverage} from '@/features/quizzes/logic/ratingRules';
 
 export function calculateLogbookStats(entries) {
     return {

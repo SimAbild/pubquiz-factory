@@ -1,5 +1,5 @@
 import {Linking, Platform} from 'react-native';
-import {getDestination} from '@/utils/quizzes';
+import {getDestination} from '@/features/quizzes/logic/quizRules';
 
 export function openWebsite(url) {
     return Linking.openURL(url);

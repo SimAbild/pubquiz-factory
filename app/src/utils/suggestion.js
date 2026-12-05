@@ -1,6 +1,7 @@
-import {MAX_RATING, MIN_ENTRIES_FOR_SUGGESTION, MIN_RATING} from '@/constants/logbook';
-import {getQuizById} from '@/utils/quizzes';
-import {calculateAverage} from '@/utils/ratings';
+import {MIN_ENTRIES_FOR_SUGGESTION} from '@/constants/logbook';
+import {MAX_RATING, MIN_RATING} from '@/features/quizzes/logic/quizConstants';
+import {getQuizById} from '@/features/quizzes/logic/quizRules';
+import {calculateAverage} from '@/features/quizzes/logic/ratingRules';
 
 const NEUTRAL_PREFERENCE = 0.5;
 const PERCENT = 100;

@@ -1,16 +1,19 @@
 import {useState} from 'react';
 import {Pressable, StyleSheet, Text, View} from 'react-native';
-import AverageRating from '@/components/shared/AverageRating';
-import {QUIZZES_SHOWN_PER_CALENDAR_DAY} from '@/constants/quizzes';
+import {
+    countHiddenCalendarQuizzes,
+    getQuizTitle,
+    getQuizzesShownOnCalendarDay,
+} from '@/features/quizzes/logic/quizRules';
+import AverageRatingText from '@/features/quizzes/ui/AverageRatingText';
 import {getShortDayName} from '@/shared/logic/dateRules';
 import {COLORS} from '@/shared/logic/themeConstants';
 import {formatPrice, formatTime} from '@/utils/format';
-import {getQuizTitle} from '@/utils/quizzes';
 
-export default function CalendarDay({dayName, date, quizzes, ratingSummaries, isToday, onPressQuiz}) {
+export default function CalendarDayRow({dayName, date, quizzes, ratingSummaries, isToday, onPressQuiz}) {
     const [isExpanded, setIsExpanded] = useState(false);
-    const hiddenCount = quizzes.length - QUIZZES_SHOWN_PER_CALENDAR_DAY;
-    const quizzesShown = isExpanded ? quizzes : quizzes.slice(0, QUIZZES_SHOWN_PER_CALENDAR_DAY);
+    const hiddenQuizCount = countHiddenCalendarQuizzes(quizzes);
+    const quizzesShown = getQuizzesShownOnCalendarDay(quizzes, isExpanded);
 
     return (
         <View style={styles.day}>
@@ -24,13 +27,13 @@ export default function CalendarDay({dayName, date, quizzes, ratingSummaries, is
                     <Pressable key={quiz.id} style={styles.quizRow} onPress={() => onPressQuiz(quiz.id)}>
                         <Text style={styles.time}>{formatTime(quiz.startTime)}</Text>
                         <Text style={styles.title} numberOfLines={1}>{getQuizTitle(quiz)}</Text>
-                        <AverageRating summary={ratingSummaries[quiz.id]} />
+                        <AverageRatingText summary={ratingSummaries[quiz.id]} />
                         <Text style={styles.price}>{formatPrice(quiz.priceDkk)}</Text>
                     </Pressable>
                 ))}
-                {!isExpanded && hiddenCount > 0 && (
+                {!isExpanded && hiddenQuizCount > 0 && (
                     <Pressable onPress={() => setIsExpanded(true)}>
-                        <Text style={styles.more}>+{hiddenCount} more</Text>
+                        <Text style={styles.more}>+{hiddenQuizCount} more</Text>
                     </Pressable>
                 )}
             </View>

@@ -1,7 +1,7 @@
 import Chip from '@/shared/ui/Chip';
 import ChipRow from '@/shared/ui/ChipRow';
 
-export default function TagFilter({tagNames, selectedTag, onSelectTag}) {
+export default function TagFilterChips({tagNames, selectedTag, onSelectTag}) {
     return (
         <ChipRow>
             <Chip label="All" isSelected={selectedTag === null} onPress={() => onSelectTag(null)} />

@@ -1,20 +1,20 @@
 import {useRef, useState} from 'react';
 import {RECENT_QUIZ_DATES_SHOWN} from '@/constants/logbook';
+import {
+    getLatestQuizDate,
+    getQuizById,
+    getRecentQuizDates,
+    sortQuizzesByName,
+} from '@/features/quizzes/logic/quizRules';
+import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
 import {createLogEntryId, saveLogEntry} from '@/services/logbook';
 import {pickPhotos, uploadEntryPhotos} from '@/services/photos';
-import {getAllQuizzes} from '@/services/quizzes';
 import {
     createLogEntry,
     getPhotoErrorMessage,
     getSaveErrorMessage,
     validateLogEntry,
 } from '@/utils/logEntry';
-import {
-    getLatestQuizDate,
-    getQuizById,
-    getRecentQuizDates,
-    sortQuizzesByName,
-} from '@/utils/quizzes';
 
 const EMPTY_FIELDS = {ownQuizName: '', placement: '', teamName: '', rating: null, review: ''};
 

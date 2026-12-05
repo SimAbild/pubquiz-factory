@@ -1,10 +1,37 @@
-import {LATE_NIGHT_CUTOFF_HOUR, SIGN_UP_DESCRIPTIONS, SIGN_UP_TAG_NAMES} from '@/constants/quizzes';
-import {TAG_NAMES} from '@/constants/tags';
+import {TAG_NAMES} from '@/features/quizzes/logic/quizConstants';
 import {getRecentDatesOnDays} from '@/shared/logic/dateRules';
 import {getTagColors} from '@/shared/logic/tagColorRules';
 
 const MINUTES_PER_HOUR = 60;
 const HOURS_PER_DAY = 24;
+
+const LATE_NIGHT_CUTOFF_HOUR = 6;
+const QUIZZES_SHOWN_PER_CALENDAR_DAY = 4;
+export const UNNAMED_QUIZ_TITLE = 'Quiz Night';
+
+const SIGN_UP_DESCRIPTIONS = {
+    'online': 'Sign up online',
+    'door': 'Sign up at the door',
+    'drop-in': 'Just show up, no sign-up needed',
+    'email': 'Sign up by email',
+    'sms': 'Sign up by text message',
+    'instagram': 'Send a DM on Instagram to sign up',
+    'facebook': 'Send a message on Facebook to sign up',
+    'tickets': 'Buy a ticket in advance',
+    'none': 'No sign-up needed',
+    'unknown': 'Ask the venue how to sign up',
+};
+
+const SIGN_UP_TAG_NAMES = {
+    'online': 'Online sign-up',
+    'door': 'Sign up at door',
+    'drop-in': 'Drop-in',
+    'email': 'Email sign-up',
+    'sms': 'SMS sign-up',
+    'instagram': 'Instagram DM sign-up',
+    'facebook': 'FB DM sign-up',
+    'tickets': 'Tickets',
+};
 
 export function getQuizzesForDay(quizzes, day) {
     return sortQuizzesByStartTime(filterQuizzesByDay(quizzes, day));
@@ -12,6 +39,14 @@ export function getQuizzesForDay(quizzes, day) {
 
 export function countQuizzesForDay(quizzes, day) {
     return filterQuizzesByDay(quizzes, day).length;
+}
+
+export function getQuizzesShownOnCalendarDay(quizzes, isExpanded) {
+    return isExpanded ? quizzes : quizzes.slice(0, QUIZZES_SHOWN_PER_CALENDAR_DAY);
+}
+
+export function countHiddenCalendarQuizzes(quizzes) {
+    return quizzes.length - QUIZZES_SHOWN_PER_CALENDAR_DAY;
 }
 
 export function getQuizById(quizzes, id) {
@@ -63,6 +98,16 @@ export function getPriceColors(quiz) {
 
 export function getSignUpColors(quiz) {
     return getTagColors(SIGN_UP_TAG_NAMES[quiz.signUpType]);
+}
+
+export function getTagDescription(tags, tagName) {
+    return tags.find((tag) => tag.name === tagName)?.description ?? '';
+}
+
+export function getTagNamesInUse(tags, quizzes) {
+    return tags
+        .map((tag) => tag.name)
+        .filter((tagName) => quizzes.some((quiz) => quiz.tags.includes(tagName)));
 }
 
 function filterQuizzesByDay(quizzes, day) {

@@ -1,10 +1,10 @@
 import {StyleSheet, Text, View} from 'react-native';
-import AverageRating from '@/components/shared/AverageRating';
+import {getQuizTitle} from '@/features/quizzes/logic/quizRules';
+import AverageRatingText from '@/features/quizzes/ui/AverageRatingText';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 import TagList from '@/shared/ui/TagList';
 import {formatPrice, formatTime} from '@/utils/format';
-import {getQuizTitle} from '@/utils/quizzes';
 
 export default function QuizCard({quiz, ratingSummary, onPress, onPressTag}) {
     return (
@@ -12,7 +12,7 @@ export default function QuizCard({quiz, ratingSummary, onPress, onPressTag}) {
             <View style={styles.row}>
                 <View style={styles.titleRow}>
                     <Text style={styles.title}>{getQuizTitle(quiz)}</Text>
-                    {ratingSummary && <AverageRating summary={ratingSummary} isCountShown />}
+                    {ratingSummary && <AverageRatingText summary={ratingSummary} isCountShown />}
                 </View>
                 <Text style={styles.time}>{formatTime(quiz.startTime)}</Text>
             </View>

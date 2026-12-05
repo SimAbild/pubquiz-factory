@@ -1,5 +1,5 @@
-import {MAX_RATING} from '@/constants/logbook';
-import {UNNAMED_QUIZ_TITLE} from '@/constants/quizzes';
+import {MAX_RATING} from '@/features/quizzes/logic/quizConstants';
+import {UNNAMED_QUIZ_TITLE} from '@/features/quizzes/logic/quizRules';
 import {getDayName, getShortDayName} from '@/shared/logic/dateRules';
 
 const NO_VALUE = '—';
