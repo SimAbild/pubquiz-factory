@@ -1,4 +1,3 @@
-const LOCALE = 'en-GB';
 const JAVASCRIPT_MONDAY_OFFSET = 6;
 const DAYS_IN_WEEK = 7;
 
@@ -16,12 +15,8 @@ export function getTodayName() {
     return getDayName(new Date());
 }
 
-function getDayName(date) {
+export function getDayName(date) {
     return WEEK_DAY_NAMES[getMondayBasedDayIndex(date)];
-}
-
-export function getShortDayName(dayName) {
-    return dayName.slice(0, 3);
 }
 
 export function getDaysOfCurrentWeek() {
@@ -53,44 +48,6 @@ export function getRecentDatesOnDays(dayNames, count) {
 
 export function isSameDay(firstDate, secondDate) {
     return firstDate.toDateString() === secondDate.toDateString();
-}
-
-export function formatDayList(days) {
-    if (days.length <= 1) {
-        return days.join('');
-    }
-    return `${days.slice(0, -1).join(', ')} and ${days[days.length - 1]}`;
-}
-
-export function formatShortDayList(days) {
-    return days.map(getShortDayName).join(' & ');
-}
-
-export function formatPluralDayList(days) {
-    return formatDayList(days.map((dayName) => `${dayName}s`));
-}
-
-export function formatDate(date) {
-    return date.toLocaleDateString(LOCALE, {day: 'numeric', month: 'short', year: 'numeric'});
-}
-
-export function formatDayAndMonth(date) {
-    return date.toLocaleDateString(LOCALE, {day: 'numeric', month: 'short'});
-}
-
-export function formatWeekdayAndDate(date) {
-    return `${getShortDayName(getDayName(date))} ${formatDayAndMonth(date)}`;
-}
-
-export function formatWeekRange(firstDate, lastDate) {
-    if (firstDate.getMonth() === lastDate.getMonth()) {
-        return `${firstDate.getDate()}–${formatDayAndFullMonth(lastDate)}`;
-    }
-    return `${formatDayAndFullMonth(firstDate)} – ${formatDayAndFullMonth(lastDate)}`;
-}
-
-function formatDayAndFullMonth(date) {
-    return date.toLocaleDateString(LOCALE, {day: 'numeric', month: 'long'});
 }
 
 function getMondayBasedDayIndex(date) {

@@ -1,5 +1,5 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
-import {RATING_VALUES} from '@/features/quizzes/logic/quizConstants';
+import {RATING_VALUES} from '@/features/quizzes/logic/ratingConstants';
 import {COLORS} from '@/shared/logic/themeConstants';
 
 export default function StarRatingPicker({rating, onChangeRating}) {

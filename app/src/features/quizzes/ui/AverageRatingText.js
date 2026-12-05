@@ -1,5 +1,5 @@
 import {StyleSheet, Text} from 'react-native';
-import {formatAverageRating} from '@/features/quizzes/logic/ratingRules';
+import {formatAverageRating} from '@/features/quizzes/logic/ratingFormatting';
 import {COLORS, NO_VALUE} from '@/shared/logic/themeConstants';
 
 export default function AverageRatingText({summary, isCountShown = false}) {

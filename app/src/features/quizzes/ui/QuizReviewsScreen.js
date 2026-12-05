@@ -2,17 +2,13 @@ import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import useSignedInUser from '@/features/account/logic/useSignedInUser';
 import {deleteLogWithRatingAndPhotos} from '@/features/logbook/logic/logService';
-import {
-    formatRatingCount,
-    getRatingsForQuizNewestFirst,
-    getRatingsWithReview,
-    isWrittenBy,
-    summarizeRatings,
-} from '@/features/quizzes/logic/ratingRules';
+import {getRatingsForQuizNewestFirst, getRatingsWithReview, isWrittenBy} from '@/features/quizzes/logic/ratingCatalog';
+import {formatRatingCount} from '@/features/quizzes/logic/ratingFormatting';
+import {summarizeRatings} from '@/features/quizzes/logic/ratingStatistics';
 import useRatings from '@/features/quizzes/logic/useRatings';
 import RatingSummaryLine from '@/features/quizzes/ui/RatingSummaryLine';
 import ReviewCard from '@/features/quizzes/ui/ReviewCard';
-import {getLogQuizRouteForQuiz} from '@/shared/logic/routeRules';
+import {getLogQuizRouteForQuiz} from '@/shared/logic/routes';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import Button from '@/shared/ui/Button';
 import ScreenTitle from '@/shared/ui/ScreenTitle';

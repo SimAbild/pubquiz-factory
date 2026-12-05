@@ -1,4 +1,4 @@
-import {formatDayAndMonth, formatDayList} from '@/shared/logic/dateRules';
+import {formatDayAndMonth, formatDayList} from '@/shared/logic/dateFormatting';
 import {NO_VALUE} from '@/shared/logic/themeConstants';
 
 const UNNAMED_QUIZ_TITLE = 'Quiz Night';

@@ -1,6 +1,6 @@
 import {StyleSheet, Text, View} from 'react-native';
-import {formatRatingOutOfMax} from '@/features/quizzes/logic/ratingRules';
-import {formatDate} from '@/shared/logic/dateRules';
+import {formatRatingOutOfMax} from '@/features/quizzes/logic/ratingFormatting';
+import {formatDate} from '@/shared/logic/dateFormatting';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 

@@ -8,8 +8,8 @@ import {getAllQuizzes, getQuizById, getQuizzesWithLocation} from '@/features/qui
 import {getQuizzesOnDaySortedByTime} from '@/features/quizzes/logic/quizSchedule';
 import MapDayHeader from '@/features/quizzes/ui/MapDayHeader';
 import QuizMapCard from '@/features/quizzes/ui/QuizMapCard';
-import {getTodayName} from '@/shared/logic/dateRules';
-import {getQuizRoute} from '@/shared/logic/routeRules';
+import {getTodayName} from '@/shared/logic/weekDates';
+import {getQuizRoute} from '@/shared/logic/routes';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 
 const MARKER_PRESS_ACTION = 'marker-press';

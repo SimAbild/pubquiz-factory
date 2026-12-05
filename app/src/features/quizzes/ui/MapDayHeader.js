@@ -1,7 +1,7 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {Ionicons} from '@expo/vector-icons';
 import {formatQuizCount} from '@/features/quizzes/logic/quizFormatting';
-import {getNeighbourDayName} from '@/shared/logic/dateRules';
+import {getNeighbourDayName} from '@/shared/logic/weekDates';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 

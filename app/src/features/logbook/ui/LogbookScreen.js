@@ -9,7 +9,7 @@ import LogCard from '@/features/logbook/ui/LogCard';
 import LogbookHeader from '@/features/logbook/ui/LogbookHeader';
 import LoggableFieldsHint from '@/features/logbook/ui/LoggableFieldsHint';
 import SuggestionSheet from '@/features/logbook/ui/SuggestionSheet';
-import {getLogRoute, getQuizRoute, LOG_QUIZ_ROUTE} from '@/shared/logic/routeRules';
+import {getLogRoute, getQuizRoute, LOG_QUIZ_ROUTE} from '@/shared/logic/routes';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import Button from '@/shared/ui/Button';
 import ScreenTitle from '@/shared/ui/ScreenTitle';

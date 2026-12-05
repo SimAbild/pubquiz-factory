@@ -1,3 +1,5 @@
+export const WINNING_PLACEMENT = 1;
+
 export const MIN_LOGS_FOR_SUGGESTION = 3;
 
 export const NAME_YOUR_OWN_LABEL = 'Name your own';

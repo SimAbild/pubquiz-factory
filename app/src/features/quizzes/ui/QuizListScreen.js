@@ -5,14 +5,14 @@ import {filterQuizzesByTag, getAllQuizzes} from '@/features/quizzes/logic/quizCa
 import {formatDaySubtitle} from '@/features/quizzes/logic/quizFormatting';
 import {getQuizzesOnDaySortedByTime} from '@/features/quizzes/logic/quizSchedule';
 import {getAllTags, getTagDescription, getTagNamesInUse} from '@/features/quizzes/logic/quizTags';
-import {summarizeRatingsByQuiz} from '@/features/quizzes/logic/ratingRules';
+import {summarizeRatingsByQuiz} from '@/features/quizzes/logic/ratingStatistics';
 import useRatings from '@/features/quizzes/logic/useRatings';
 import DayPicker from '@/features/quizzes/ui/DayPicker';
 import QuizCard from '@/features/quizzes/ui/QuizCard';
 import TagExplanationSheet from '@/features/quizzes/ui/TagExplanationSheet';
 import TagFilterChips from '@/features/quizzes/ui/TagFilterChips';
-import {getDaysOfCurrentWeek, getDateOfDay, getTodayName} from '@/shared/logic/dateRules';
-import {getQuizRoute} from '@/shared/logic/routeRules';
+import {getDateOfDay, getDaysOfCurrentWeek, getTodayName} from '@/shared/logic/weekDates';
+import {getQuizRoute} from '@/shared/logic/routes';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
 import TabScreenSafeArea from '@/shared/ui/TabScreenSafeArea';

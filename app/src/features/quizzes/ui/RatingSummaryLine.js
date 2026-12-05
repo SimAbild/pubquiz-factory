@@ -1,5 +1,5 @@
 import {StyleSheet, Text} from 'react-native';
-import {formatAverageRating} from '@/features/quizzes/logic/ratingRules';
+import {formatAverageRating} from '@/features/quizzes/logic/ratingFormatting';
 import {COLORS} from '@/shared/logic/themeConstants';
 
 export default function RatingSummaryLine({summary, description}) {

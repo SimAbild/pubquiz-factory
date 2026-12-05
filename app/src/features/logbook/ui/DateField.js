@@ -1,6 +1,7 @@
 import {Platform, Pressable, StyleSheet, Text, View} from 'react-native';
 import DateTimePicker, {DateTimePickerAndroid} from '@react-native-community/datetimepicker';
-import {formatDate, formatPluralDayList, formatWeekdayAndDate, isSameDay} from '@/shared/logic/dateRules';
+import {formatDate, formatPluralDayList, formatWeekdayAndDate} from '@/shared/logic/dateFormatting';
+import {isSameDay} from '@/shared/logic/weekDates';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Chip from '@/shared/ui/Chip';
 import ChipRow from '@/shared/ui/ChipRow';

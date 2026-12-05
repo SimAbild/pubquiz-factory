@@ -273,7 +273,12 @@ Desuden: død kode fjernes (#3), og den eneste kommentar i `app/` (linje 1 i `es
 - `quizTags.js`: tags og farver
 - `quizFormatting.js`: quizdata til tekst
 
-Åbent før trin 8: om samme princip skal bruges på de andre `…Rules`-filer og på `quizConstants` (har kun rating-værdier tilbage).
+## Trin 7c: samme fordeling i resten af appen (Simon sagde ja, 2026-12-05)
+Ingen filer hedder længere `…Rules`. Trin 8 (README og `factory/agent/regler.md`) bruger disse navne:
+- `ratingRules` → `ratingCatalog`, `ratingStatistics`, `ratingFormatting`; `quizConstants` → `ratingConstants`
+- `logRules` → `logCatalog`, `logForm` (bygger og validerer), `logStatistics`, `logFormatting`; `WINNING_PLACEMENT` → `logbookConstants`
+- `suggestionRules` → `suggestionMatching`
+- `dateRules` → `weekDates`, `dateFormatting`; `routeRules` → `routes`; `tagColorRules` → `tagColors`
 
 ## Rækkefølge
 Arbejdet foregår på branchen `mobile-struktur` fra main.

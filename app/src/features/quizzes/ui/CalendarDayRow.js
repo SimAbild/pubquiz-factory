@@ -7,7 +7,7 @@ import {
     getQuizzesShownOnCalendarDay,
 } from '@/features/quizzes/logic/quizSchedule';
 import AverageRatingText from '@/features/quizzes/ui/AverageRatingText';
-import {getShortDayName} from '@/shared/logic/dateRules';
+import {getShortDayName} from '@/shared/logic/dateFormatting';
 import {COLORS} from '@/shared/logic/themeConstants';
 
 export default function CalendarDayRow({dayName, date, quizzes, ratingSummaries, isToday, onPressQuiz}) {

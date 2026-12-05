@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {getPhotoErrorMessage} from '@/features/logbook/logic/logRules';
+import {getPhotoErrorMessage} from '@/features/logbook/logic/logFormatting';
 import {listLogPhotoUrls, pickPhotos, uploadLogPhotos} from '@/features/logbook/logic/photoService';
 
 export default function useLogPhotos(userId, logId) {

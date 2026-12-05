@@ -2,16 +2,14 @@ import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import {getAllQuizzes, getQuizById, getQuizTitle} from '@/features/quizzes/logic/quizCatalog';
 import {formatQuizSubtitle} from '@/features/quizzes/logic/quizFormatting';
-import {
-    formatRatingCount,
-    getRatingsForQuizNewestFirst,
-    summarizeRatings,
-} from '@/features/quizzes/logic/ratingRules';
+import {getRatingsForQuizNewestFirst} from '@/features/quizzes/logic/ratingCatalog';
+import {formatRatingCount} from '@/features/quizzes/logic/ratingFormatting';
+import {summarizeRatings} from '@/features/quizzes/logic/ratingStatistics';
 import useRatings from '@/features/quizzes/logic/useRatings';
 import QuizActionButtons from '@/features/quizzes/ui/QuizActionButtons';
 import QuizInfoBoxes from '@/features/quizzes/ui/QuizInfoBoxes';
 import RatingSummaryLine from '@/features/quizzes/ui/RatingSummaryLine';
-import {getQuizReviewsRoute} from '@/shared/logic/routeRules';
+import {getQuizReviewsRoute} from '@/shared/logic/routes';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
 import TagList from '@/shared/ui/TagList';

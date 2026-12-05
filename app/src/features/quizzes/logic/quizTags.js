@@ -1,5 +1,5 @@
 import tagsJson from '../../../../data/tags.json';
-import {getTagColors} from '@/shared/logic/tagColorRules';
+import {getTagColors} from '@/shared/logic/tagColors';
 
 const TAG_NAMES = {free: 'Free', deal: 'Deal', prize: 'Prize'};
 
