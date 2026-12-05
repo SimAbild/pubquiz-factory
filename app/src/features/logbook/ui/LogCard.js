@@ -5,21 +5,21 @@ import Card from '@/shared/ui/Card';
 import Tag from '@/shared/ui/Tag';
 import {formatDate, formatPlacement, formatRatingOutOfMax} from '@/utils/format';
 
-export default function EntryCard({entry, onPress}) {
+export default function LogCard({log, onPress}) {
     return (
         <Card style={styles.card} onPress={onPress}>
             <View style={styles.row}>
-                <Text style={styles.quizName}>{entry.quizName}</Text>
-                <Text style={styles.date}>{formatDate(entry.date)}</Text>
+                <Text style={styles.quizName}>{log.quizName}</Text>
+                <Text style={styles.date}>{formatDate(log.date)}</Text>
             </View>
             <View style={styles.row}>
                 <View style={styles.teamRow}>
-                    {entry.placement !== null && (
-                        <Tag name={`${formatPlacement(entry.placement)} place`} colors={getPlacementColors(entry.placement)} />
+                    {log.placement !== null && (
+                        <Tag name={`${formatPlacement(log.placement)} place`} colors={getPlacementColors(log.placement)} />
                     )}
-                    <Text style={styles.team}>{entry.teamName}</Text>
+                    <Text style={styles.team}>{log.teamName}</Text>
                 </View>
-                <Text style={styles.rating}>{formatRatingOutOfMax(entry.rating)}</Text>
+                <Text style={styles.rating}>{formatRatingOutOfMax(log.rating)}</Text>
             </View>
         </Card>
     );

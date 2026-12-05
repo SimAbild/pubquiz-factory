@@ -26,7 +26,7 @@ export function getRatingsForQuiz(ratings, quizId) {
         .sort((first, second) => second.date - first.date);
 }
 
-export function getReviews(ratings) {
+export function getRatingsWithReview(ratings) {
     return ratings.filter((rating) => rating.review !== null);
 }
 

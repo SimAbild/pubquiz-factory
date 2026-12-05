@@ -6,8 +6,8 @@ import Card from '@/shared/ui/Card';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
 import {formatAverage} from '@/utils/format';
 
-export default function LogbookHeader({entries}) {
-    const stats = calculateLogbookStats(entries);
+export default function LogbookHeader({logs}) {
+    const stats = calculateLogbookStats(logs);
     return (
         <View style={styles.header}>
             <ScreenTitle

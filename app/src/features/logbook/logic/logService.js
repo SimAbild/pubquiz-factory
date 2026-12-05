@@ -1,59 +1,59 @@
 import {collection, doc, onSnapshot, orderBy, query, writeBatch} from 'firebase/firestore';
-import {deleteEntryPhotos} from '@/features/logbook/logic/photoService';
+import {deleteLogPhotos} from '@/features/logbook/logic/photoService';
 import {db, LOGS_COLLECTION, RATINGS_COLLECTION, USERS_COLLECTION} from '@/shared/logic/firebaseService';
 
-export function createLogEntryId(userId) {
-    return doc(getEntriesRef(userId)).id;
+export function createLogId(userId) {
+    return doc(getLogsRef(userId)).id;
 }
 
-export async function saveLogEntry(userId, entryId, entry) {
+export async function saveLog(userId, logId, log) {
     const batch = writeBatch(db);
-    batch.set(getEntryRef(userId, entryId), entry);
-    if (entry.quizId !== null) {
-        batch.set(getRatingRef(entryId), createRating(userId, entry));
+    batch.set(getLogRef(userId, logId), log);
+    if (log.quizId !== null) {
+        batch.set(getRatingRef(logId), createRating(userId, log));
     }
     await batch.commit();
 }
 
-export async function deleteLogEntry(userId, entry) {
-    await deleteEntryPhotos(userId, entry.id);
+export async function deleteLog(userId, log) {
+    await deleteLogPhotos(userId, log.id);
     const batch = writeBatch(db);
-    batch.delete(getEntryRef(userId, entry.id));
-    if (entry.quizId !== null) {
-        batch.delete(getRatingRef(entry.id));
+    batch.delete(getLogRef(userId, log.id));
+    if (log.quizId !== null) {
+        batch.delete(getRatingRef(log.id));
     }
     await batch.commit();
 }
 
-export function listenToLogEntries(userId, onChange) {
-    const newestFirst = query(getEntriesRef(userId), orderBy('date', 'desc'));
-    return onSnapshot(newestFirst, (snapshot) => onChange(snapshot.docs.map(toLogEntry)));
+export function listenToLogs(userId, onChange) {
+    const newestFirst = query(getLogsRef(userId), orderBy('date', 'desc'));
+    return onSnapshot(newestFirst, (snapshot) => onChange(snapshot.docs.map(toLog)));
 }
 
-function getEntriesRef(userId) {
+function getLogsRef(userId) {
     return collection(db, USERS_COLLECTION, userId, LOGS_COLLECTION);
 }
 
-function getEntryRef(userId, entryId) {
-    return doc(getEntriesRef(userId), entryId);
+function getLogRef(userId, logId) {
+    return doc(getLogsRef(userId), logId);
 }
 
-function getRatingRef(entryId) {
-    return doc(db, RATINGS_COLLECTION, entryId);
+function getRatingRef(logId) {
+    return doc(db, RATINGS_COLLECTION, logId);
 }
 
-function createRating(userId, entry) {
+function createRating(userId, log) {
     return {
-        quizId: entry.quizId,
+        quizId: log.quizId,
         userId: userId,
-        teamName: entry.teamName,
-        date: entry.date,
-        rating: entry.rating,
-        review: entry.review,
+        teamName: log.teamName,
+        date: log.date,
+        rating: log.rating,
+        review: log.review,
     };
 }
 
-function toLogEntry(entryDocument) {
-    const entry = entryDocument.data();
-    return {...entry, id: entryDocument.id, date: entry.date.toDate()};
+function toLog(logDocument) {
+    const log = logDocument.data();
+    return {...log, id: logDocument.id, date: log.date.toDate()};
 }

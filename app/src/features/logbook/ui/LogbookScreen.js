@@ -2,14 +2,14 @@ import {FlatList, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {router} from 'expo-router';
 import useSignedInUser from '@/features/account/logic/useSignedInUser';
 import LoginForm from '@/features/account/ui/LoginForm';
-import {deleteLogEntry} from '@/features/logbook/logic/logService';
-import useLogEntries from '@/features/logbook/logic/useLogEntries';
+import {deleteLog} from '@/features/logbook/logic/logService';
+import useLogs from '@/features/logbook/logic/useLogs';
 import useSuggestion from '@/features/logbook/logic/useSuggestion';
-import EntryCard from '@/features/logbook/ui/EntryCard';
+import LogCard from '@/features/logbook/ui/LogCard';
 import LogbookHeader from '@/features/logbook/ui/LogbookHeader';
 import LoggableFieldsHint from '@/features/logbook/ui/LoggableFieldsHint';
 import SuggestionSheet from '@/features/logbook/ui/SuggestionSheet';
-import {getLogbookEntryRoute, getQuizRoute, LOG_QUIZ_ROUTE} from '@/shared/logic/routeRules';
+import {getLogRoute, getQuizRoute, LOG_QUIZ_ROUTE} from '@/shared/logic/routeRules';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import Button from '@/shared/ui/Button';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
@@ -23,8 +23,8 @@ const DELETE_LOG_CONFIRMATION = {
 
 export default function LogbookScreen() {
     const user = useSignedInUser();
-    const entries = useLogEntries(user?.uid);
-    const suggestion = useSuggestion(entries);
+    const logs = useLogs(user?.uid);
+    const suggestion = useSuggestion(logs);
 
     function handleLogQuiz() {
         suggestion.closeSuggestion();
@@ -36,8 +36,8 @@ export default function LogbookScreen() {
         router.push(getQuizRoute(quizId));
     }
 
-    function handleDeleteEntry(entry) {
-        return deleteLogEntry(user.uid, entry);
+    function handleDeleteLog(log) {
+        return deleteLog(user.uid, log);
     }
 
     if (!user) {
@@ -55,13 +55,13 @@ export default function LogbookScreen() {
     return (
         <TabScreenSafeArea>
             <FlatList
-                data={entries}
-                keyExtractor={(entry) => entry.id}
+                data={logs}
+                keyExtractor={(log) => log.id}
                 contentContainerStyle={styles.content}
-                ListHeaderComponent={<LogbookHeader entries={entries} />}
+                ListHeaderComponent={<LogbookHeader logs={logs} />}
                 renderItem={({item}) => (
-                    <SwipeToDeleteRow confirmation={DELETE_LOG_CONFIRMATION} onDelete={() => handleDeleteEntry(item)}>
-                        <EntryCard entry={item} onPress={() => router.push(getLogbookEntryRoute(item.id))} />
+                    <SwipeToDeleteRow confirmation={DELETE_LOG_CONFIRMATION} onDelete={() => handleDeleteLog(item)}>
+                        <LogCard log={item} onPress={() => router.push(getLogRoute(item.id))} />
                     </SwipeToDeleteRow>
                 )}
                 ListEmptyComponent={<Text style={styles.empty}>No quiz nights yet. Log your first one below.</Text>}
@@ -73,7 +73,7 @@ export default function LogbookScreen() {
             <SuggestionSheet
                 status={suggestion.status}
                 suggestion={suggestion.suggestion}
-                entryCount={entries.length}
+                logCount={logs.length}
                 actions={{
                     close: suggestion.closeSuggestion,
                     logQuiz: handleLogQuiz,

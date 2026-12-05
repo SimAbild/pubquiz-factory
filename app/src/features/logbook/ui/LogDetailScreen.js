@@ -2,8 +2,8 @@ import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
 import useSignedInUser from '@/features/account/logic/useSignedInUser';
 import {getPlacementColors} from '@/features/logbook/logic/logRules';
-import useEntryPhotos from '@/features/logbook/logic/useEntryPhotos';
-import useLogEntries from '@/features/logbook/logic/useLogEntries';
+import useLogPhotos from '@/features/logbook/logic/useLogPhotos';
+import useLogs from '@/features/logbook/logic/useLogs';
 import PhotoGrid from '@/features/logbook/ui/PhotoGrid';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import InfoBox from '@/shared/ui/InfoBox';
@@ -11,30 +11,30 @@ import ScreenTitle from '@/shared/ui/ScreenTitle';
 import {formatDate, formatPlacement, formatRatingOutOfMax} from '@/utils/format';
 
 export default function LogDetailScreen() {
-    const {entryId} = useLocalSearchParams();
+    const {logId} = useLocalSearchParams();
     const user = useSignedInUser();
-    const entries = useLogEntries(user?.uid);
-    const photos = useEntryPhotos(user?.uid, entryId);
-    const entry = entries.find((logEntry) => logEntry.id === entryId);
+    const logs = useLogs(user?.uid);
+    const photos = useLogPhotos(user?.uid, logId);
+    const log = logs.find((log) => log.id === logId);
 
-    if (!entry) {
+    if (!log) {
         return <Text style={styles.loading}>Loading…</Text>;
     }
 
     return (
         <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-            <ScreenTitle title={entry.quizName} subtitle={formatDate(entry.date)} />
+            <ScreenTitle title={log.quizName} subtitle={formatDate(log.date)} />
             <View style={styles.row}>
                 <InfoBox
                     label="Placement"
-                    value={formatPlacement(entry.placement)}
-                    colors={getPlacementColors(entry.placement)}
+                    value={formatPlacement(log.placement)}
+                    colors={getPlacementColors(log.placement)}
                     style={styles.thirdWidth}
                 />
-                <InfoBox label="Team" value={entry.teamName} style={styles.thirdWidth} />
-                <InfoBox label="Rating" value={formatRatingOutOfMax(entry.rating)} style={styles.thirdWidth} />
+                <InfoBox label="Team" value={log.teamName} style={styles.thirdWidth} />
+                <InfoBox label="Rating" value={formatRatingOutOfMax(log.rating)} style={styles.thirdWidth} />
             </View>
-            {entry.review && <InfoBox label="Your review" value={entry.review} />}
+            {log.review && <InfoBox label="Your review" value={log.review} />}
             <PhotoGrid
                 photoUrls={photos.photoUrls}
                 isUploading={photos.isUploading}

@@ -12,6 +12,6 @@ export function getLogQuizRouteForQuiz(quizId) {
     return `${LOG_QUIZ_ROUTE}?quizId=${quizId}`;
 }
 
-export function getLogbookEntryRoute(entryId) {
-    return `/logbook/${entryId}`;
+export function getLogRoute(logId) {
+    return `/logbook/${logId}`;
 }

@@ -1,13 +1,13 @@
 import {useRef, useState} from 'react';
 import {
-    createLogEntry,
+    createLog,
     formatQuizDropdownText,
     getPhotoErrorMessage,
     getSaveErrorMessage,
-    validateLogEntry,
+    validateLog,
 } from '@/features/logbook/logic/logRules';
-import {createLogEntryId, saveLogEntry} from '@/features/logbook/logic/logService';
-import {pickPhotos, uploadEntryPhotos} from '@/features/logbook/logic/photoService';
+import {createLogId, saveLog} from '@/features/logbook/logic/logService';
+import {pickPhotos, uploadLogPhotos} from '@/features/logbook/logic/photoService';
 import {
     getLatestQuizDate,
     getQuizById,
@@ -30,7 +30,7 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
     const [photoUris, setPhotoUris] = useState([]);
     const [error, setError] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
-    const entryIdRef = useRef(null);
+    const logIdRef = useRef(null);
 
     const selectedQuiz = getQuizById(quizzes, selectedQuizId);
     const quizDates = getRecentQuizDates(selectedQuiz, RECENT_QUIZ_DATES_SHOWN);
@@ -66,15 +66,15 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         setPhotoUris((currentUris) => currentUris.filter((uri) => uri !== photoUri));
     }
 
-    async function saveEntryWithPhotos(entry) {
-        entryIdRef.current ??= createLogEntryId(userId);
-        await uploadEntryPhotos(userId, entryIdRef.current, photoUris);
-        await saveLogEntry(userId, entryIdRef.current, entry);
+    async function saveLogWithPhotos(log) {
+        logIdRef.current ??= createLogId(userId);
+        await uploadLogPhotos(userId, logIdRef.current, photoUris);
+        await saveLog(userId, logIdRef.current, log);
     }
 
     async function save() {
-        const entry = createLogEntry({quiz: selectedQuiz, ...fields});
-        const validationError = validateLogEntry(entry);
+        const log = createLog({quiz: selectedQuiz, ...fields});
+        const validationError = validateLog(log);
         if (validationError) {
             setError(validationError);
             return;
@@ -83,10 +83,10 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         setError(null);
         setIsSaving(true);
         try {
-            await saveEntryWithPhotos(entry);
+            await saveLogWithPhotos(log);
             onSaved();
         } catch (saveError) {
-            console.warn('Could not save log entry', saveError);
+            console.warn('Could not save log', saveError);
             setError(getSaveErrorMessage(saveError));
             setIsSaving(false);
         }

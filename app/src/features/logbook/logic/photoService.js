@@ -19,17 +19,17 @@ export async function pickPhotos(source) {
     return result.canceled ? [] : result.assets.map((asset) => asset.uri);
 }
 
-export function uploadEntryPhotos(userId, entryId, imageUris) {
-    return Promise.all(imageUris.map((imageUri, index) => uploadEntryPhoto(userId, entryId, imageUri, index)));
+export function uploadLogPhotos(userId, logId, imageUris) {
+    return Promise.all(imageUris.map((imageUri, index) => uploadLogPhoto(userId, logId, imageUri, index)));
 }
 
-export async function listEntryPhotoUrls(userId, entryId) {
-    const {items} = await listAll(getEntryPhotosRef(userId, entryId));
+export async function listLogPhotoUrls(userId, logId) {
+    const {items} = await listAll(getLogPhotosRef(userId, logId));
     return Promise.all(items.map(getDownloadURL));
 }
 
-export async function deleteEntryPhotos(userId, entryId) {
-    const {items} = await listAll(getEntryPhotosRef(userId, entryId));
+export async function deleteLogPhotos(userId, logId) {
+    const {items} = await listAll(getLogPhotosRef(userId, logId));
     await Promise.all(items.map(deleteObject));
 }
 
@@ -45,14 +45,14 @@ function choosePhotosFromLibrary() {
     return launchImageLibraryAsync({mediaTypes: ['images'], quality: PHOTO_QUALITY, allowsMultipleSelection: true});
 }
 
-async function uploadEntryPhoto(userId, entryId, imageUri, index) {
+async function uploadLogPhoto(userId, logId, imageUri, index) {
     const response = await fetch(imageUri);
     const image = await response.blob();
-    const photoRef = ref(getEntryPhotosRef(userId, entryId), `${Date.now()}-${index}.jpg`);
+    const photoRef = ref(getLogPhotosRef(userId, logId), `${Date.now()}-${index}.jpg`);
     await uploadBytes(photoRef, image, {contentType: 'image/jpeg'});
     return getDownloadURL(photoRef);
 }
 
-function getEntryPhotosRef(userId, entryId) {
-    return ref(storage, `${USERS_COLLECTION}/${userId}/${LOGS_COLLECTION}/${entryId}/photos`);
+function getLogPhotosRef(userId, logId) {
+    return ref(storage, `${USERS_COLLECTION}/${userId}/${LOGS_COLLECTION}/${logId}/photos`);
 }

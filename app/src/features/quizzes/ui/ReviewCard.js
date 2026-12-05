@@ -3,15 +3,15 @@ import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 import {formatDate, formatRatingOutOfMax} from '@/utils/format';
 
-export default function ReviewCard({review}) {
+export default function ReviewCard({rating}) {
     return (
         <Card style={styles.card}>
             <View style={styles.topRow}>
-                <Text style={styles.team}>{review.teamName}</Text>
-                <Text style={styles.date}>{formatDate(review.date)}</Text>
+                <Text style={styles.team}>{rating.teamName}</Text>
+                <Text style={styles.date}>{formatDate(rating.date)}</Text>
             </View>
-            <Text style={styles.rating}>{formatRatingOutOfMax(review.rating)}</Text>
-            <Text style={styles.text}>{review.review}</Text>
+            <Text style={styles.rating}>{formatRatingOutOfMax(rating.rating)}</Text>
+            <Text style={styles.text}>{rating.review}</Text>
         </Card>
     );
 }

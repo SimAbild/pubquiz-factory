@@ -1,5 +1,5 @@
 import {ActivityIndicator, StyleSheet, Text, View} from 'react-native';
-import {MIN_ENTRIES_FOR_SUGGESTION, SUGGESTION_STATUS} from '@/features/logbook/logic/logbookConstants';
+import {MIN_LOGS_FOR_SUGGESTION, SUGGESTION_STATUS} from '@/features/logbook/logic/logbookConstants';
 import {getQuizTitle, getStreetAddress} from '@/features/quizzes/logic/quizRules';
 import {TAG_COLORS} from '@/shared/logic/tagColorRules';
 import {COLORS} from '@/shared/logic/themeConstants';
@@ -8,11 +8,11 @@ import Button from '@/shared/ui/Button';
 import TagList from '@/shared/ui/TagList';
 import {formatShortDayList, formatTime} from '@/utils/format';
 
-export default function SuggestionSheet({status, suggestion, entryCount, actions}) {
+export default function SuggestionSheet({status, suggestion, logCount, actions}) {
     return (
         <BottomSheet isVisible={status !== SUGGESTION_STATUS.closed} onClose={actions.close}>
-            {status === SUGGESTION_STATUS.notEnoughEntries && (
-                <NotEnoughEntries entryCount={entryCount} onLogQuiz={actions.logQuiz} onClose={actions.close} />
+            {status === SUGGESTION_STATUS.notEnoughLogs && (
+                <NotEnoughLogs logCount={logCount} onLogQuiz={actions.logQuiz} onClose={actions.close} />
             )}
             {status === SUGGESTION_STATUS.loading && <LoadingSuggestion />}
             {status === SUGGESTION_STATUS.found && (
@@ -24,12 +24,12 @@ export default function SuggestionSheet({status, suggestion, entryCount, actions
     );
 }
 
-function NotEnoughEntries({entryCount, onLogQuiz, onClose}) {
+function NotEnoughLogs({logCount, onLogQuiz, onClose}) {
     return (
         <>
             <SuggestionHeading text="Suggest" />
-            <SuggestionMessage text={`Log ${MIN_ENTRIES_FOR_SUGGESTION} quizzes to get a suggestion`} />
-            <Text style={styles.progress}>{entryCount} of {MIN_ENTRIES_FOR_SUGGESTION} logged</Text>
+            <SuggestionMessage text={`Log ${MIN_LOGS_FOR_SUGGESTION} quizzes to get a suggestion`} />
+            <Text style={styles.progress}>{logCount} of {MIN_LOGS_FOR_SUGGESTION} logged</Text>
             <Button title="+ Log a quiz" onPress={onLogQuiz} />
             <Button title="Close" variant="secondary" onPress={onClose} />
         </>

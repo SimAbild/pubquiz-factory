@@ -1,5 +1,5 @@
 import {findBestMatch} from '@/features/logbook/logic/suggestionRules';
 
-export async function fetchSuggestion({entries, quizzes, skippedQuizIds}) {
-    return findBestMatch({entries, quizzes, skippedQuizIds});
+export async function fetchSuggestion({logs, quizzes, skippedQuizIds}) {
+    return findBestMatch({logs, quizzes, skippedQuizIds});
 }

@@ -1,22 +1,22 @@
 import {useState} from 'react';
 import {SUGGESTION_STATUS} from '@/features/logbook/logic/logbookConstants';
-import {hasEnoughEntriesForSuggestion} from '@/features/logbook/logic/suggestionRules';
+import {hasEnoughLogsForSuggestion} from '@/features/logbook/logic/suggestionRules';
 import {fetchSuggestion} from '@/features/logbook/logic/suggestionService';
 import {getAllQuizzes} from '@/features/quizzes/logic/quizService';
 
-export default function useSuggestion(entries) {
+export default function useSuggestion(logs) {
     const [status, setStatus] = useState(SUGGESTION_STATUS.closed);
     const [suggestion, setSuggestion] = useState(null);
     const [skippedQuizIds, setSkippedQuizIds] = useState([]);
 
     async function showSuggestion(quizIdsToSkip) {
-        if (!hasEnoughEntriesForSuggestion(entries)) {
-            setStatus(SUGGESTION_STATUS.notEnoughEntries);
+        if (!hasEnoughLogsForSuggestion(logs)) {
+            setStatus(SUGGESTION_STATUS.notEnoughLogs);
             return;
         }
         setStatus(SUGGESTION_STATUS.loading);
         try {
-            const bestMatch = await fetchSuggestion({entries, quizzes: getAllQuizzes(), skippedQuizIds: quizIdsToSkip});
+            const bestMatch = await fetchSuggestion({logs, quizzes: getAllQuizzes(), skippedQuizIds: quizIdsToSkip});
             setSuggestion(bestMatch);
             setStatus(bestMatch ? SUGGESTION_STATUS.found : SUGGESTION_STATUS.noneLeft);
         } catch (suggestionError) {

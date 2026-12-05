@@ -1,4 +1,4 @@
-export const MIN_ENTRIES_FOR_SUGGESTION = 3;
+export const MIN_LOGS_FOR_SUGGESTION = 3;
 
 export const NAME_YOUR_OWN_LABEL = 'Name your own';
 
@@ -8,7 +8,7 @@ export const CAMERA_PERMISSION_DENIED = 'camera-permission-denied';
 
 export const SUGGESTION_STATUS = {
     closed: 'closed',
-    notEnoughEntries: 'notEnoughEntries',
+    notEnoughLogs: 'notEnoughLogs',
     loading: 'loading',
     found: 'found',
     noneLeft: 'noneLeft',

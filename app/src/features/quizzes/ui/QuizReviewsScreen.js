@@ -1,10 +1,10 @@
 import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import useSignedInUser from '@/features/account/logic/useSignedInUser';
-import {deleteLogEntry} from '@/features/logbook/logic/logService';
+import {deleteLog} from '@/features/logbook/logic/logService';
 import {
     getRatingsForQuiz,
-    getReviews,
+    getRatingsWithReview,
     isWrittenBy,
     summarizeRatings,
 } from '@/features/quizzes/logic/ratingRules';
@@ -28,15 +28,15 @@ export default function QuizReviewsScreen() {
     const ratings = useRatings();
     const user = useSignedInUser();
     const quizRatings = getRatingsForQuiz(ratings, id);
-    const reviews = getReviews(quizRatings);
+    const ratingsWithReview = getRatingsWithReview(quizRatings);
     const ratingSummary = summarizeRatings(quizRatings);
 
-    function handleDeleteReview(review) {
-        return deleteLogEntry(user.uid, review);
+    function handleDeleteReview(rating) {
+        return deleteLog(user.uid, rating);
     }
 
     function renderReview({item}) {
-        const reviewCard = <ReviewCard review={item} />;
+        const reviewCard = <ReviewCard rating={item} />;
         if (!isWrittenBy(item, user?.uid)) {
             return reviewCard;
         }
@@ -50,15 +50,15 @@ export default function QuizReviewsScreen() {
     return (
         <View style={styles.screen}>
             <FlatList
-                data={reviews}
-                keyExtractor={(review) => review.id}
+                data={ratingsWithReview}
+                keyExtractor={(rating) => rating.id}
                 contentContainerStyle={styles.list}
                 ListHeaderComponent={
                     <View style={styles.header}>
                         <ScreenTitle title="Reviews" />
                         <RatingSummaryLine
                             summary={ratingSummary}
-                            description={`${formatCount(ratingSummary.count, 'rating', 'ratings')}, ${reviews.length} with a review`}
+                            description={`${formatCount(ratingSummary.count, 'rating', 'ratings')}, ${ratingsWithReview.length} with a review`}
                         />
                     </View>
                 }

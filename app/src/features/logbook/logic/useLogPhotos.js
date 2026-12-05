@@ -1,8 +1,8 @@
 import {useEffect, useState} from 'react';
 import {getPhotoErrorMessage} from '@/features/logbook/logic/logRules';
-import {listEntryPhotoUrls, pickPhotos, uploadEntryPhotos} from '@/features/logbook/logic/photoService';
+import {listLogPhotoUrls, pickPhotos, uploadLogPhotos} from '@/features/logbook/logic/photoService';
 
-export default function useEntryPhotos(userId, entryId) {
+export default function useLogPhotos(userId, logId) {
     const [photoUrls, setPhotoUrls] = useState([]);
     const [isUploading, setIsUploading] = useState(false);
     const [error, setError] = useState(null);
@@ -12,7 +12,7 @@ export default function useEntryPhotos(userId, entryId) {
             return undefined;
         }
         let isStillShown = true;
-        listEntryPhotoUrls(userId, entryId)
+        listLogPhotoUrls(userId, logId)
             .then((urls) => isStillShown && setPhotoUrls(urls))
             .catch((loadError) => {
                 console.warn('Could not load photos', loadError);
@@ -21,7 +21,7 @@ export default function useEntryPhotos(userId, entryId) {
         return () => {
             isStillShown = false;
         };
-    }, [userId, entryId]);
+    }, [userId, logId]);
 
     async function addPhotos(source) {
         setError(null);
@@ -31,7 +31,7 @@ export default function useEntryPhotos(userId, entryId) {
                 return;
             }
             setIsUploading(true);
-            const newPhotoUrls = await uploadEntryPhotos(userId, entryId, imageUris);
+            const newPhotoUrls = await uploadLogPhotos(userId, logId, imageUris);
             setPhotoUrls((currentUrls) => [...currentUrls, ...newPhotoUrls]);
         } catch (photoError) {
             console.warn('Could not add photos', photoError);

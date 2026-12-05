@@ -8,7 +8,7 @@ const MIN_PLACEMENT = 1;
 const MAX_PLACEMENT = 200;
 
 const SAVE_ERROR_MESSAGES = {
-    'permission-denied': 'The logbook refused the entry (permission-denied). Try logging out and in again.',
+    'permission-denied': 'The logbook refused the log (permission-denied). Try logging out and in again.',
     'unavailable': 'No connection to the logbook. Check your internet and try again.',
 };
 
@@ -16,7 +16,7 @@ const PHOTO_ERROR_MESSAGES = {
     [CAMERA_PERMISSION_DENIED]: 'Allow camera access in Settings to take photos.',
 };
 
-export function createLogEntry({quiz, ownQuizName, date, placement, teamName, rating, review}) {
+export function createLog({quiz, ownQuizName, date, placement, teamName, rating, review}) {
     return {
         quizId: quiz ? quiz.id : null,
         quizName: quiz ? quiz.name : ownQuizName.trim(),
@@ -28,17 +28,17 @@ export function createLogEntry({quiz, ownQuizName, date, placement, teamName, ra
     };
 }
 
-export function validateLogEntry(entry) {
-    if (entry.quizName === '') {
+export function validateLog(log) {
+    if (log.quizName === '') {
         return 'Choose a quiz or write its name';
     }
-    if (entry.teamName === '') {
+    if (log.teamName === '') {
         return 'Write your team name';
     }
-    if (entry.rating === null) {
+    if (log.rating === null) {
         return 'Give the quiz a rating';
     }
-    if (entry.placement !== null && !isValidPlacement(entry.placement)) {
+    if (log.placement !== null && !isValidPlacement(log.placement)) {
         return `Placement must be a number from ${MIN_PLACEMENT} to ${MAX_PLACEMENT}`;
     }
     return null;
@@ -56,11 +56,11 @@ export function getPlacementColors(placement) {
     return placement === WINNING_PLACEMENT ? TAG_COLORS.yellow : TAG_COLORS.neutral;
 }
 
-export function calculateLogbookStats(entries) {
+export function calculateLogbookStats(logs) {
     return {
-        quizCount: entries.length,
-        winCount: entries.filter((entry) => entry.placement === WINNING_PLACEMENT).length,
-        averageRating: calculateAverage(entries.map((entry) => entry.rating)),
+        quizCount: logs.length,
+        winCount: logs.filter((log) => log.placement === WINNING_PLACEMENT).length,
+        averageRating: calculateAverage(logs.map((log) => log.rating)),
     };
 }
 
