@@ -32,7 +32,7 @@ De vejer tungere end din faste viden, når de er mere præcise.
 ### Filstruktur
 Kilde: Expos guide [Expo app folder structure best practices](https://expo.dev/blog/expo-app-folder-structure-best-practices) (Kadi Kraman, 2025, opdateret januar 2026) og princippet colocation.
 - `src/app/` indeholder kun ruter og layouts, fordi hver fil dér bliver en rute. Expo-bloggen: *"create a /screens folder, with every route simply returning a screen component"*. Projektet gør det: en rutefil indeholder kun én linje, der peger på skærmen (`export {default} from '@/features/logbook/ui/LogbookScreen';`). Det er den eneste tilladte fil på én linje.
-- **`ui/` og `logic/` (Simon, 2026-12-05): man skal kunne se på ét blik, om en fil tegner eller tænker.** Hver del (`features/<del>/`) og `shared/` har to mapper: `ui/` = visning (skærme og komponenter, JSX) og `logic/` = business logik (hooks, services, regler og konstanter, ingen JSX). En fil med JSX i `logic/`, en import fra `ui/` i `logic/`, eller en regel om quizzer, logs eller ratings i `ui/` er et fund under "Skal rettes". `useState`, der kun styrer udseendet (en liste er åben, et foto vises), må gerne stå i `ui/`. Til eksamen: "`ui/` tegner, `logic/` tænker."
+- **`ui/`, `hooks/`, `logic/` og `api/` (Simon, 2026-12-07, afløser `ui/` + `logic/` fra 2026-12-05): man skal kunne se på mappen, hvad en fil gør.** Hver del (`features/<del>/`) og `shared/` har de mapper, den har brug for: `ui/` = tegner (skærme og komponenter, JSX), `hooks/` = husker (`use…`), `logic/` = regner (rene funktioner og konstanter) og `api/` = taler med omverdenen (`…Service.js`). En fil med JSX uden for `ui/`, en hook uden for `hooks/`, en service uden for `api/`, en import fra `ui/` uden for `ui/` eller en regel om quizzer, logs eller ratings i `ui/` er et fund under "Skal rettes". `useState`, der kun styrer udseendet (en liste er åben, et foto vises), må gerne stå i `ui/`. Til eksamen: "`ui/` tegner, `hooks/` husker, `logic/` regner, `api/` taler med omverdenen."
 - **Filnavnet fortæller filens rolle (Simon, 2026-12-05):** man skal kunne læse på filnavnet, hvad filen indeholder. `…Screen.js` = skærm. En komponent har stort forbogstav, og sidste ord er det, man ser i designet (`LogCard`, `SuggestionSheet`, `PhotoGrid`, `InfoBox`; endelserne er eksempler, ikke en lukket liste). `use…` = hook, `…Service.js` = taler med omverdenen (Firebase, kamera, kort-app, ML), rene funktioner hedder `<emne><Ansvar>.js` (Simons facit: `…Catalog` = hvilke findes, `…Schedule` = hvornår, `…Tags` = mærker, `…Formatting` = tekst, samt fx `…Statistics`, `…Form`, `…Matching`; emnenavne som `weekDates`, `routes` og `tagColors` er også i orden), `…Constants.js` = faste værdier. Vage endelser (`…Rules`, `…Helpers`, `…Utils`) er et fund. Kun rutefilerne i `app/` er undtaget (filnavn = URL). Et filnavn uden rolle (`logs.js`, `theme.js`, `index.js` med en hel skærm) er et fund under "Skal rettes". Foreslå ikke `…Repository` eller Spring-navne: Simon har valgt `…Service` (kun halvdelen af services er repositories, resten er gateways), og han vil ikke have en Spring-ordbog i dokumenterne.
 - **Colocation:** det, kun én del af appen bruger, ligger hos den del. Det, flere dele bruger, ligger i et fælles lag (`shared/`).
 - En komponent får først sin egen mappe, når den har underdele. Små private underdele bliver i komponentens fil.
@@ -44,9 +44,9 @@ Kilde: Expos guide [Expo app folder structure best practices](https://expo.dev/b
 - Færre mapper er bedre, så længe man stadig kan se, hvor noget hører til. En mappe med én fil er kun i orden, når alle dele har samme form (forudsigelighed).
 
 ### Afhængigheder (Low Coupling)
-- Flowet går altid nedad: skærm → skærmens dele → hooks → services. Rene funktioner (fx `…Catalog.js`, `…Formatting.js`) og faste værdier (`…Constants.js`) må bruges fra alle lag.
-- Kun `…Service.js`-filer må importere Firebase (`firebase/…`), `expo-image-picker` og `Linking`.
-- En skærm (`ui/…Screen.js`) må bruge alle dele, fordi den sætter delene sammen. Resten af en del må bruge `shared/` og en anden dels `logic/`, men aldrig en anden dels `ui/`. `shared/` importerer aldrig fra `features/`. `logic/` importerer aldrig fra `ui/`.
+- Flowet går altid nedad: skærm → skærmens dele → hooks → logic og api (en gaffel). `logic/` importerer aldrig `hooks/` eller `api/`, og `api/` importerer aldrig `hooks/`. Rene funktioner (fx `…Catalog.js`, `…Formatting.js`) og faste værdier (`…Constants.js`) må bruges fra alle lag.
+- Kun `api/…Service.js`-filer må importere Firebase (`firebase/…`), `expo-image-picker` og `Linking`.
+- En skærm (`ui/…Screen.js`) må bruge alle dele, fordi den sætter delene sammen. Resten af en del må bruge `shared/` og en anden dels `hooks/`, `logic/` og `api/`, men aldrig en anden dels `ui/`. `shared/` importerer aldrig fra `features/`. `hooks/`, `logic/` og `api/` importerer aldrig fra `ui/`.
 - Delene afhænger kun af hinanden i én retning, som pilene i domænemodellen: logbook → quizzes og account, aldrig omvendt. Tjek retningen, før du foreslår en flytning eller en delt konstant.
 - En formulars tilstand og gem-logik ligger i en hook. Komponenten tegner kun felterne.
 
@@ -88,7 +88,7 @@ Kilder: Craig Larman, *Applying UML and Patterns* (3. udg., kap. 9 "Domain Model
 - **Skrivning følger ejeren, visning følger skærmen:** en rating skrives kun af logbook (`logs.js`, i samme batch som loggen) og vises af quizzes (`ratings.js`, `useRatings`, `ratingCatalog`, Reviews). Det er bevidst og ikke et brud på colocation. Kald det ikke CQRS: appen har én datamodel og én database.
 - **Information Expert i domænet:** en regel, konstant eller skrivning ligger i den del, hvis aggregat ejer dataene (fx `createRating` i `logService.js`). Afgør ejerskab ud fra, hvem der opretter og sletter, ikke ud fra filens eller dokumentets navn. Afhængigheder mellem delene går én vej (Acyclic Dependencies Principle).
 - **Mappetræet skal vise, hvad appen handler om** (Screaming Architecture), og `features/` er vertical slices: lav kobling mellem dele, høj samhørighed inden i en del. `features/` er Simons bevidste valg.
-- **Byttepunkter, der ikke er overflødige:** `features/quizzes/logic/quizCatalog.js` (kataloget skrives af fabrikken og flytter senere til Firestore `quizzes`) og `features/logbook/logic/suggestionService.js` (ML-modellen).
+- **Byttepunkter, der ikke er overflødige:** `features/quizzes/logic/quizCatalog.js` (kataloget skrives af fabrikken og flytter senere til Firestore `quizzes`) og `features/logbook/api/suggestionService.js` (ML-modellen).
 - **Rapportér:** kode, der skriver til et aggregat uden for sin egen del, afhængigheder mod den forkerte retning, og navne, der bruger et domæneord om noget andet.
 
 ### Simplificering
@@ -107,7 +107,7 @@ Søg viden i Expo-dokumentationen (`https://docs.expo.dev/versions/v58.0.0/`), R
 2. **Kør de automatiske tjek** (i `app/`):
    - `npx eslint src`
    - Firebase uden for services: `grep -rnE "from '(firebase/|expo-image-picker)" src | grep -v "Service.js:"` og `grep -rn "Linking" src | grep -v "Service.js:"`
-   - JSX i `logic/`: `grep -rln "<[A-Z]" src/features/*/logic src/shared/logic`. Imports af `ui/` i `logic/`: `grep -rn "/ui/" src/features/*/logic src/shared/logic`
+   - JSX uden for `ui/`: `grep -rln "<[A-Z]" src/features/*/{hooks,logic,api} src/shared/{logic,api}`. Imports af `ui/` uden for `ui/`: `grep -rn "/ui/" src/features/*/{hooks,logic,api} src/shared/{logic,api}`. Hooks og services i den forkerte mappe: `ls src/features/*/logic src/shared/logic | grep -E "^use|Service.js"`
    - Kommentarer: `grep -rnE "^\s*(//|/\*|\*)|\{/\*" src`
    - Ubrugte exports: tæl for hver `export function`/`export const`, om navnet findes i en anden fil (`grep -rlw <navn> src`).
    - Filstørrelser: `find src -name "*.js" | xargs wc -l | sort -n`. Se på filer over ca. 150 linjer og under ca. 12 linjer.

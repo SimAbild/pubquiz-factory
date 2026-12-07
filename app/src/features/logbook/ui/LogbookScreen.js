@@ -1,11 +1,11 @@
 import {FlatList, ScrollView, StyleSheet, Text, View} from 'react-native';
 import {router} from 'expo-router';
-import {logOut} from '@/features/account/logic/authService';
-import useSignedInUser from '@/features/account/logic/useSignedInUser';
+import {logOut} from '@/features/account/api/authService';
+import useSignedInUser from '@/features/account/hooks/useSignedInUser';
 import LoginForm from '@/features/account/ui/LoginForm';
-import {deleteLogWithRatingAndPhotos} from '@/features/logbook/logic/logService';
-import useLogs from '@/features/logbook/logic/useLogs';
-import useSuggestionSheet from '@/features/logbook/logic/useSuggestionSheet';
+import {deleteLogWithRatingAndPhotos} from '@/features/logbook/api/logService';
+import useLogs from '@/features/logbook/hooks/useLogs';
+import useSuggestionSheet from '@/features/logbook/hooks/useSuggestionSheet';
 import LogCard from '@/features/logbook/ui/LogCard';
 import LogbookHeader from '@/features/logbook/ui/LogbookHeader';
 import LoggableFieldsHint from '@/features/logbook/ui/LoggableFieldsHint';

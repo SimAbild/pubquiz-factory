@@ -1,6 +1,6 @@
 import {collection, doc, onSnapshot, orderBy, query, writeBatch} from 'firebase/firestore';
-import {deleteLogPhotos} from '@/features/logbook/logic/photoService';
-import {db, LOGS_COLLECTION, RATINGS_COLLECTION, USERS_COLLECTION} from '@/shared/logic/firebaseService';
+import {deleteLogPhotos} from '@/features/logbook/api/photoService';
+import {db, LOGS_COLLECTION, RATINGS_COLLECTION, USERS_COLLECTION} from '@/shared/api/firebaseService';
 
 export function generateNewLogId(userId) {
     return doc(getLogsRef(userId)).id;

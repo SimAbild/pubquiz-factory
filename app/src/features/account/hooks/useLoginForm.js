@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {createAccount, logIn} from '@/features/account/logic/authService';
+import {createAccount, logIn} from '@/features/account/api/authService';
 
 const AUTH_ERROR_MESSAGES = {
     logIn: 'Wrong email or password',

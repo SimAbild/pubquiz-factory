@@ -1,11 +1,11 @@
 import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
-import useSignedInUser from '@/features/account/logic/useSignedInUser';
-import {deleteLogWithRatingAndPhotos} from '@/features/logbook/logic/logService';
+import useSignedInUser from '@/features/account/hooks/useSignedInUser';
+import {deleteLogWithRatingAndPhotos} from '@/features/logbook/api/logService';
 import {getRatingsForQuizNewestFirst, getRatingsWithReview, isWrittenBy} from '@/features/quizzes/logic/ratingCatalog';
 import {formatRatingCount} from '@/features/quizzes/logic/ratingFormatting';
 import {summarizeRatings} from '@/features/quizzes/logic/ratingStatistics';
-import useRatings from '@/features/quizzes/logic/useRatings';
+import useRatings from '@/features/quizzes/hooks/useRatings';
 import RatingSummaryLine from '@/features/quizzes/ui/RatingSummaryLine';
 import ReviewCard from '@/features/quizzes/ui/ReviewCard';
 import {getLogQuizRouteForQuiz} from '@/shared/logic/routes';

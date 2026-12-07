@@ -3,7 +3,7 @@ import {router} from 'expo-router';
 import {getAllQuizzes} from '@/features/quizzes/logic/quizCatalog';
 import {getQuizzesOnDaySortedByTime} from '@/features/quizzes/logic/quizSchedule';
 import {summarizeRatingsByQuiz} from '@/features/quizzes/logic/ratingStatistics';
-import useRatings from '@/features/quizzes/logic/useRatings';
+import useRatings from '@/features/quizzes/hooks/useRatings';
 import CalendarDayRow from '@/features/quizzes/ui/CalendarDayRow';
 import {formatWeekRange} from '@/shared/logic/dateFormatting';
 import {getDaysOfCurrentWeek, getTodayName} from '@/shared/logic/weekDates';

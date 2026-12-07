@@ -29,9 +29,19 @@ module.exports = defineConfig([
               message: 'Route files only point to a screen. See src/README.md.',
             },
             {
-              target: ['./src/features/*/logic/**', './src/shared/logic/**'],
+              target: ['./src/features/*/!(ui)/**', './src/shared/!(ui)/**'],
               from: ['./src/features/*/ui/**', './src/shared/ui/**'],
-              message: 'logic/ never imports from ui/. See src/README.md.',
+              message: 'hooks/, logic/ and api/ never import from ui/. See src/README.md.',
+            },
+            {
+              target: ['./src/features/*/logic/**', './src/shared/logic/**'],
+              from: ['./src/features/*/hooks/**', './src/features/*/api/**', './src/shared/api/**'],
+              message: 'logic/ only calculates: it never imports hooks/ or api/. See src/README.md.',
+            },
+            {
+              target: ['./src/features/*/api/**', './src/shared/api/**'],
+              from: './src/features/*/hooks/**',
+              message: 'api/ never imports hooks/. See src/README.md.',
             },
             {
               target: './src/shared',
@@ -60,19 +70,19 @@ module.exports = defineConfig([
   },
   {
     files: ['src/**/*.js'],
-    ignores: ['src/**/*Service.js'],
+    ignores: ['src/**/api/*Service.js'],
     rules: {
       'no-restricted-imports': [
         'error',
         {
           paths: [
-            { name: 'react-native', importNames: ['Linking'], message: 'Only …Service.js files open other apps.' },
-            { name: 'expo-linking', message: 'Only …Service.js files open other apps.' },
+            { name: 'react-native', importNames: ['Linking'], message: 'Only api/…Service.js files open other apps.' },
+            { name: 'expo-linking', message: 'Only api/…Service.js files open other apps.' },
           ],
           patterns: [
             {
               group: ['firebase', 'firebase/*', 'expo-image-picker', '@react-native-async-storage/async-storage'],
-              message: 'Only …Service.js files talk to the outside world.',
+              message: 'Only api/…Service.js files talk to the outside world.',
             },
           ],
         },
