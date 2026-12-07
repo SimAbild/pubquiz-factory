@@ -69,10 +69,10 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 - React Native (Expo SDK 58). Ingen kommentarer, clean code. Hvem der skriver koden: se "Hvem laver hvad".
 - Status: alle skærme fra designet er bygget og ryddet op med clean code-skills (PR #41). Det, der mangler, står i Fase 2.
-- **Opbygningen i `app/src/`** (kortet og reglerne: `app/src/README.md`; ESLint håndhæver import-retningen og `max-params: 3`). Flowet går altid nedad: skærm → dele → hooks → services.
+- **Opbygningen i `app/src/`** (kortet og reglerne: `app/src/README.md`; ESLint håndhæver import-retningen og `max-params: 3`). Flowet går altid nedad: skærm → dele → hooks → logic og api.
   - `app/` = kun adresser (filnavnet er URL'en): `_layout`-filer og rutefiler på én linje, der peger på en skærm.
-  - `features/<del>/` (`quizzes`, `logbook`, `account`) og `shared/` har hver to mapper: `ui/` tegner (skærme og komponenter), og `logic/` tænker (hooks, services, rene funktioner, konstanter).
-  - `…Service.js` er **det eneste lag, der importerer Firebase**, billedvælgeren og kort-apps. En skærm må bruge alle dele. Under skærmene går afhængigheder kun logbook → quizzes/account, og `shared/` bruger aldrig `features/`.
+  - `features/<del>/` (`quizzes`, `logbook`, `account`) og `shared/` har de mapper, de har brug for (som Bulletproof React): `ui/` tegner (skærme og komponenter), `hooks/` husker (`use…`), `logic/` regner (rene funktioner og konstanter), og `api/` taler med omverdenen (`…Service.js`).
+  - `api/…Service.js` er **det eneste lag, der importerer Firebase**, billedvælgeren og kort-apps. En skærm må bruge alle dele. Under skærmene går afhængigheder kun logbook → quizzes/account, og `shared/` bruger aldrig `features/`.
   - **Filfordeling (Simons facit):** filnavnet er `<emne><Ansvar>`, fx `quizCatalog` (hvilke), `quizSchedule` (hvornår), `quizTags` (mærker), `quizFormatting` (tekst). Ingen `…Rules`, `…Helpers` eller `…Utils`.
   - Navne: `…Screen` = skærm, `use…` = hook, `handle…` = kører ved tryk, `on…` = prop, der modtager en funktion, `is…`/`has…` = sand/falsk, `listenTo…` = Firestore-lytter, `build…` = laver et objekt, `save…` = gemmer. Ordet er **log** (Firestore-stien hedder stadig `entries`).
 - **Beslutninger, der afviger fra guiden eller designet** (så der ikke bygges forkert):
@@ -81,7 +81,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - Map har ‹ › i toppen til at skifte dag. Pins findes kun for quizzer med `latitude`/`longitude` i `quizzes.json`. Alle 17 quizzer har adresse (fra Google Maps) og pin.
   - **Quiz page-knappen** (Simon, 2026-12-04) hedder "Quiz page" på alle quizzer og åbner `quizUrl`, dvs. quizsektionen på stedets egen hjemmeside (forsiden, hvis der ingen quizside er). Brugeren tilmelder sig selv dér. Den sender aldrig direkte til et bookingsystem (`signUpUrl` bruges ikke i appen). Alle 17 quizzer har `quizUrl`. Har siden intet anker ved quizzen, bruges et tekstanker (`#:~:text=…`), som hos Nordvest ølbar og Basement (`barkoncernen.dk/basement`). Knappen vises kun, når `quizUrl` findes.
   - "Sign up by SMS" kan ikke ringe op, fordi telefonnummeret ikke står i dataene. Detaljesiden viser beskrivelsen af tilmeldingen.
-  - Suggest bruger en midlertidig regel (tag-match ud fra brugerens ratings) i `features/logbook/logic/suggestionMatching.js`. Byttepunktet til ML-modellen er `suggestionService.js` i samme mappe (`fetchSuggestion` er allerede async).
+  - Suggest bruger en midlertidig regel (tag-match ud fra brugerens ratings) i `features/logbook/logic/suggestionMatching.js`. Byttepunktet til ML-modellen er `features/logbook/api/suggestionService.js` (`fetchSuggestion` er allerede async).
   - Besøgskortene i Logbook viser ikke antal fotos (det ville kræve et Storage-opslag pr. besøg).
   - **Fotos** (Simon, 2026-12-04): "Add photos" giver valget kamera eller bibliotek, både i Log a quiz og på en gemt log. I Log a quiz vises fotoene som forhåndsvisning med et rundt kryds, der fjerner dem. De uploades til loggens mappe, før loggen gemmes (id'et oprettes først). Tryk på et foto viser det i fuld skærm.
   - **Swipe til venstre** på en log eller sit eget review viser "Yes, delete"-boksen. Begge sletter **hele loggen**: log, rating, review og fotos (Simon).
@@ -116,7 +116,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-05. Omstruktureringen af `app/src` er merget (PR #44). **Næste gang:** Simons egne opgaver #8 og #41 efter kodemetoden (Fase 2, punkt 3), eller Fase 1. Docker kørte ikke ved sessionens slutning. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
+Seneste session: 2026-12-07. Mapperne `ui/`, `hooks/`, `logic/` og `api/` ligger på branchen `mobile-mapper-c` (testet på telefonen). Merges den ikke inden næste session, så push den og lav en PR først. **Næste gang:** Logbook Top 5s og Calendar pr. måned efter kodemetoden: `docs/claude/plan-logbook-kalender.md`, start med Del 1. Derefter #8 og #41 (Fase 2, punkt 3) eller Fase 1. Docker kørte ikke ved sessionens slutning. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
@@ -139,7 +139,7 @@ Seneste session: 2026-12-05. Omstruktureringen af `app/src` er merget (PR #44). 
 **Fase 2: gør appen færdig** (koden er skrevet, se "Hvem laver hvad")
 1. **Storage til fotos ✅:** bucketen `pubquiz-factory.firebasestorage.app` findes, og `app/storage.rules` er deployet. Deploy igen ved ændringer: `npx -y firebase-tools@15.32.1 deploy --only storage` i `app/`.
 2. **Test på telefonen:** `npx expo start` i `app/` (kør `npm ci` og `npx expo start -c` første gang efter PR #43: nye pakker gesture-handler, reanimated, worklets og expo-image). Gå alle skærme igennem mod designet. Rettelser laves på en ny branch fra main.
-3. **Omstruktureringen ✅** (PR #44, planen: `docs/claude/plan-mobile-struktur.md`). Telefontest, clean code-tjek og emulatortest (7/7) var grønne. Save to logbook hang, fordi Firestore-svaret ikke kom tilbage. Det er løst med `experimentalForceLongPolling` i `firebaseService.js`.
+3. **Omstruktureringen ✅** (PR #44, planen: `docs/claude/plan-mobile-struktur.md`). Telefontest, clean code-tjek og emulatortest (7/7) var grønne. Save to logbook hang, fordi Firestore-svaret ikke kom tilbage. Det er løst med `experimentalForceLongPolling` i `shared/api/firebaseService.js`.
    - **Næste:** Simons egne opgaver efter kodemetoden: #8 (login-fejl ud fra fejlkoden i `useLoginForm`) og #41 (fejl ud fra fejlkoden ved sletning i `SwipeToDeleteRow` og fotos i `useLogPhotos`, plus et pladsholder-billede). Begge minder om `getSaveErrorMessage` i `logFormatting.js`.
    - **Kan tages senere** (clean code-agentens Bør-fund): del `useLogQuizForm` (90 linjer) og flyt fotodelen ud i en egen hook. Kalenderens optælling bliver i `quizSchedule` (Simons valg #110).
 4. **Gennemgang med Simon (i gang):** forklaringsplanen "Den røde tråd" (privat artifact): https://claude.ai/artifact/TkQo9KSRLxVBK3SuXXphdP. 7 lektioner (kortet, finde en quiz, logge ind, logge en quiz, slette et review, få et forslag, hele tråden), hver med filer i rækkefølge, "prøv selv" og eksamensspørgsmål. **Næste:** Simon tager lektion 1 selv og siger "lektion 2", når den skal gennemgås sammen. Fluebenene gemmes kun i browseren. Ret siden med `read_artifact` + `edit_version` (slug `d89d4076-ea5c-4621-89fc-ce8d7d4b6d56`), når koden ændres (fx #8 giver regler til "Logge ind").
@@ -154,7 +154,7 @@ Seneste session: 2026-12-05. Omstruktureringen af `app/src` er merget (PR #44). 
 2. Saml de rigtige ratings (15 personer × 5 quizzer). Spørg underviseren, om metoden er godkendt.
 3. Skærmbilleder med forklaringer til Wiseflow: det tegnede træ, dybde-sammenligningen, confusion matrices, sammenligningstabellen og anbefalingerne.
 4. Valgfrit: flere brugere (`NUMBER_OF_USERS`). Før `simulate_data.py` køres igen: PR #35 har fjernet tagget `No sign-up`, så fjern det fra `casual`. Husk også, at #33 giver 18 quizzer, og at PR #42 har ændret quizdataene (fx Farfars om onsdagen). Tallene ændrer sig.
-5. Få anbefalingerne ud til Suggest-knappen (erstatter den midlertidige regel i `suggestionMatching.js` via `fetchSuggestion` i `suggestionService.js`, begge i `app/src/features/logbook/logic/`). Ikke besluttet: publicér modellen på en webserver (ML-ekstraopgaven), eller kør træet i appen.
+5. Få anbefalingerne ud til Suggest-knappen (erstatter den midlertidige regel i `suggestionMatching.js` via `fetchSuggestion` i `app/src/features/logbook/api/suggestionService.js`). Ikke besluttet: publicér modellen på en webserver (ML-ekstraopgaven), eller kør træet i appen.
 
 **Åbne beslutninger (Simon)**
 - Ollama som reserve, når Gemini-kvoten er brugt.
