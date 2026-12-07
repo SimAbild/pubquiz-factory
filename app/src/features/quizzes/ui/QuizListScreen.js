@@ -6,7 +6,7 @@ import {formatDaySubtitle} from '@/features/quizzes/logic/quizFormatting';
 import {getQuizzesOnDaySortedByTime} from '@/features/quizzes/logic/quizSchedule';
 import {getAllTags, getTagDescription, getTagNamesInUse} from '@/features/quizzes/logic/quizTags';
 import {summarizeRatingsByQuiz} from '@/features/quizzes/logic/ratingStatistics';
-import useRatings from '@/features/quizzes/logic/useRatings';
+import useRatings from '@/features/quizzes/hooks/useRatings';
 import DayPicker from '@/features/quizzes/ui/DayPicker';
 import QuizCard from '@/features/quizzes/ui/QuizCard';
 import TagExplanationSheet from '@/features/quizzes/ui/TagExplanationSheet';

@@ -1,5 +1,5 @@
 import {StyleSheet, View} from 'react-native';
-import {openDirectionsInMapsApp, openWebsite} from '@/features/quizzes/logic/externalLinkService';
+import {openDirectionsInMapsApp, openWebsite} from '@/features/quizzes/api/externalLinkService';
 import Button from '@/shared/ui/Button';
 
 export default function QuizActionButtons({quiz, onPressReviews}) {

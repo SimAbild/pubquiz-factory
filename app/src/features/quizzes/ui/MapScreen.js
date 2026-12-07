@@ -3,7 +3,7 @@ import {StyleSheet, View} from 'react-native';
 import MapView, {Marker} from 'react-native-maps';
 import {SafeAreaView} from 'react-native-safe-area-context';
 import {router} from 'expo-router';
-import {openDirectionsInMapsApp} from '@/features/quizzes/logic/externalLinkService';
+import {openDirectionsInMapsApp} from '@/features/quizzes/api/externalLinkService';
 import {getAllQuizzes, getQuizById, getQuizzesWithLocation} from '@/features/quizzes/logic/quizCatalog';
 import {getQuizzesOnDaySortedByTime} from '@/features/quizzes/logic/quizSchedule';
 import MapDayHeader from '@/features/quizzes/ui/MapDayHeader';

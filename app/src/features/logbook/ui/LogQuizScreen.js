@@ -1,6 +1,6 @@
 import {ScrollView, StyleSheet} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
-import useSignedInUser from '@/features/account/logic/useSignedInUser';
+import useSignedInUser from '@/features/account/hooks/useSignedInUser';
 import LoginForm from '@/features/account/ui/LoginForm';
 import LogQuizForm from '@/features/logbook/ui/LogQuizForm';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';

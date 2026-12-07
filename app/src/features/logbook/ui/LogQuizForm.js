@@ -1,5 +1,5 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
-import useLogQuizForm from '@/features/logbook/logic/useLogQuizForm';
+import useLogQuizForm from '@/features/logbook/hooks/useLogQuizForm';
 import DateField from '@/features/logbook/ui/DateField';
 import PhotoGrid from '@/features/logbook/ui/PhotoGrid';
 import QuizField from '@/features/logbook/ui/QuizField';

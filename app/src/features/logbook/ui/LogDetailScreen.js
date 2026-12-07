@@ -1,11 +1,11 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import {useLocalSearchParams} from 'expo-router';
-import useSignedInUser from '@/features/account/logic/useSignedInUser';
+import useSignedInUser from '@/features/account/hooks/useSignedInUser';
 import {getLogById} from '@/features/logbook/logic/logCatalog';
 import {formatPlacement} from '@/features/logbook/logic/logFormatting';
 import {getPlacementColors} from '@/features/logbook/logic/logTags';
-import useLogPhotos from '@/features/logbook/logic/useLogPhotos';
-import useLogs from '@/features/logbook/logic/useLogs';
+import useLogPhotos from '@/features/logbook/hooks/useLogPhotos';
+import useLogs from '@/features/logbook/hooks/useLogs';
 import PhotoGrid from '@/features/logbook/ui/PhotoGrid';
 import {formatRatingOutOfMax} from '@/features/quizzes/logic/ratingFormatting';
 import {formatDate} from '@/shared/logic/dateFormatting';

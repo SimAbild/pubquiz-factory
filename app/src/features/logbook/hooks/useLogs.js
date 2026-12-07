@@ -1,5 +1,5 @@
 import {useEffect, useState} from 'react';
-import {listenToLogs} from '@/features/logbook/logic/logService';
+import {listenToLogs} from '@/features/logbook/api/logService';
 
 export default function useLogs(userId) {
     const [logs, setLogs] = useState([]);

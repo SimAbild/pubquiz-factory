@@ -1,6 +1,6 @@
 # Kort over appen (`app/src`)
 
-**`ui/` tegner, `logic/` tænker.** Flowet går altid nedad: skærm → dele → hooks → services.
+**`ui/` tegner, `hooks/` husker, `logic/` regner, `api/` taler med omverdenen.** Flowet går altid nedad: skærm → dele → hooks → logic og api.
 
 ## Træet
 
@@ -10,17 +10,35 @@ src/
 ├─ features/
 │  ├─ quizzes/          Quizzes, Calendar, Map, quizdetalje, Reviews
 │  │  ├─ ui/            skærme og komponenter
-│  │  └─ logic/         quiz…, rating…, useRatings, externalLinkService
+│  │  ├─ hooks/         useRatings
+│  │  ├─ logic/         quiz…, rating…
+│  │  └─ api/           ratingService, externalLinkService
 │  ├─ logbook/          Logbook, én log, Log a quiz, Suggest, fotos
 │  │  ├─ ui/
-│  │  └─ logic/         log…, suggestion…, photoService, use…-hooks
+│  │  ├─ hooks/         useLogs, useLogQuizForm, useLogPhotos, useSuggestionSheet
+│  │  ├─ logic/         log…, suggestionMatching, logbookConstants
+│  │  └─ api/           logService, photoService, suggestionService
 │  └─ account/          login
 │     ├─ ui/
-│     └─ logic/
+│     ├─ hooks/         useLoginForm, useSignedInUser
+│     └─ api/           authService
 └─ shared/              byggeklodser, som flere dele bruger
    ├─ ui/               Button, Card, Chip, Tag, BottomSheet, SwipeToDeleteRow …
-   └─ logic/            datoer, ruter, farver, firebaseService
+   ├─ logic/            datoer, ruter, farver
+   └─ api/              firebaseService
 ```
+
+En del har kun de mapper, den har brug for: `account/` har intet at regne på og derfor ingen `logic/`.
+
+Vejen gennem en del er en gaffel, fordi en hook både regner og henter:
+
+```
+ui/  →  hooks/  →  logic/
+           ↘
+            api/  →  Firebase, kamera, kort-app
+```
+
+En skærm må springe hooken over, når den kun skal gøre én ting ved et tryk (fx slette en log eller åbne kort-appen).
 
 ## Domænemodellen
 
@@ -39,13 +57,14 @@ User 1 ──◆ * Log 1 ──◆ 0..1 Rating
 
 1. `app/` har kun `_layout`-filer og rutefiler på én linje, der peger på en `…Screen`.
 2. `ui/` viser, skjuler og reagerer på tryk. Beregninger ligger i `logic/`.
-3. `logic/` importerer aldrig fra `ui/` og har ingen JSX.
-4. En skærm må bruge alle dele. Resten af en del må bruge `shared/` og andre deles `logic/`, aldrig deres `ui/`.
-5. Under skærmene går pilene kun én vej: logbook → quizzes og account.
-6. `shared/` bruger aldrig `features/`.
-7. Kun `…Service.js` importerer Firebase, billedvælgeren og `Linking`.
+3. `hooks/`, `logic/` og `api/` importerer aldrig fra `ui/` og har ingen JSX.
+4. `logic/` regner kun: den importerer aldrig `hooks/` eller `api/`. `api/` importerer aldrig `hooks/`.
+5. En skærm må bruge alle dele. Resten af en del må bruge `shared/` og andre deles `hooks/`, `logic/` og `api/`, aldrig deres `ui/`.
+6. Under skærmene går pilene kun én vej: logbook → quizzes og account.
+7. `shared/` bruger aldrig `features/`.
+8. Kun `api/…Service.js` importerer Firebase, billedvælgeren og `Linking`.
 
-ESLint håndhæver reglerne 1 og 3–7 og højst 3 parametre pr. funktion (`npx eslint src`). En forkert import bliver rød i editoren.
+ESLint håndhæver reglerne 1 og 3–8 og højst 3 parametre pr. funktion (`npx eslint src`). En forkert import bliver rød i editoren.
 
 ## Filnavne: `<emne><Ansvar>`
 
@@ -60,8 +79,8 @@ ESLint håndhæver reglerne 1 og 3–7 og højst 3 parametre pr. funktion (`npx 
 | `…Matching` | Hvad passer til brugeren? | `suggestionMatching` |
 | `routes` | Hvilke adresser? | `routes` |
 | `…Constants` | Faste værdier, som flere filer deler | `logbookConstants` |
-| `…Service` | Taler med omverdenen | `logService` |
-| `use…` | Hook | `useLogs` |
+| `…Service` | Taler med omverdenen (ligger i `api/`) | `logService` |
+| `use…` | Hook (ligger i `hooks/`) | `useLogs` |
 | `…Screen` | Skærm | `LogbookScreen` |
 
 - Ingen `…Rules`, `…Helpers` eller `…Utils`.
