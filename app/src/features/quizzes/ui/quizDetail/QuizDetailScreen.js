@@ -6,8 +6,8 @@ import {getRatingsForQuizNewestFirst} from '@/features/quizzes/logic/ratingCatal
 import {formatRatingCount} from '@/features/quizzes/logic/ratingFormatting';
 import {summarizeRatings} from '@/features/quizzes/logic/ratingStatistics';
 import useRatings from '@/features/quizzes/hooks/useRatings';
-import QuizActionButtons from '@/features/quizzes/ui/QuizActionButtons';
-import QuizInfoBoxes from '@/features/quizzes/ui/QuizInfoBoxes';
+import QuizActionButtons from '@/features/quizzes/ui/quizDetail/QuizActionButtons';
+import QuizInfoBoxes from '@/features/quizzes/ui/quizDetail/QuizInfoBoxes';
 import RatingSummaryLine from '@/features/quizzes/ui/RatingSummaryLine';
 import {getQuizReviewsRoute} from '@/shared/logic/routes';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';

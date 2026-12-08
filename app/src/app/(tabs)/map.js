@@ -1,1 +1,1 @@
-export {default} from '@/features/quizzes/ui/MapScreen';
+export {default} from '@/features/quizzes/ui/map/MapScreen';

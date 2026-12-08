@@ -1,9 +1,9 @@
 import {ScrollView, StyleSheet, Text, View} from 'react-native';
 import useLogQuizForm from '@/features/logbook/hooks/useLogQuizForm';
-import DateField from '@/features/logbook/ui/DateField';
+import DateField from '@/features/logbook/ui/logQuiz/DateField';
 import PhotoGrid from '@/features/logbook/ui/PhotoGrid';
-import QuizField from '@/features/logbook/ui/QuizField';
-import StarRatingPicker from '@/features/logbook/ui/StarRatingPicker';
+import QuizField from '@/features/logbook/ui/logQuiz/QuizField';
+import StarRatingPicker from '@/features/logbook/ui/logQuiz/StarRatingPicker';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import Button from '@/shared/ui/Button';
 import FieldLabel from '@/shared/ui/FieldLabel';

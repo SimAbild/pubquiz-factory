@@ -9,12 +9,17 @@ src/
 ├─ app/                 ADRESSERNE (filnavn = URL): _layout-filer og rutefiler på én linje
 ├─ features/
 │  ├─ quizzes/          Quizzes, Calendar, Map, quizdetalje, Reviews
-│  │  ├─ ui/            skærme og komponenter
+│  │  ├─ ui/            én mappe pr. skærm (se "Mapper i ui/")
+│  │  │  ├─ quizList/   QuizListScreen + dens komponenter
+│  │  │  ├─ calendar/   CalendarScreen …
+│  │  │  ├─ map/        MapScreen …
+│  │  │  ├─ quizDetail/ QuizDetailScreen …
+│  │  │  └─ quizReviews/ QuizReviewsScreen …
 │  │  ├─ hooks/         useRatings
 │  │  ├─ logic/         quiz…, rating…
 │  │  └─ api/           ratingService, externalLinkService
 │  ├─ logbook/          Logbook, én log, Log a quiz, Suggest, fotos
-│  │  ├─ ui/
+│  │  ├─ ui/            logbook/, logQuiz/, logDetail/ + delte fotokomponenter
 │  │  ├─ hooks/         useLogs, useLogQuizForm, useLogPhotos, useSuggestionSheet
 │  │  ├─ logic/         log…, suggestionMatching, logbookConstants
 │  │  └─ api/           logService, photoService, suggestionService
@@ -27,6 +32,16 @@ src/
    ├─ logic/            datoer, ruter, farver
    └─ api/              firebaseService
 ```
+
+## Mapper i `ui/`
+
+Hver skærm har sin egen mappe med skærmen og de komponenter, kun den bruger. Så kan man se, hvad en skærm består af, ved at åbne én mappe.
+
+- **I en skærmmappe:** bruges kun af den skærm, fx `quizList/DayPicker`.
+- **Løst i `ui/`:** deles af flere skærme i samme del, fx `quizzes/ui/AverageRatingText` (quizList og calendar) og `logbook/ui/PhotoGrid` (logQuiz og logDetail).
+- **I `shared/ui/`:** bruges på tværs af delene, fx `Button` og `Card`.
+- Mapperne hedder efter skærmene, ikke efter fanerne, fordi quizdetaljen, Reviews og Log a quiz ikke er faner. Fanen "Quizzes" er `quizList/`, så fanen, titlen og mappen bruger samme ord.
+- Bruger en ny skærm en komponent fra en skærmmappe, flyttes komponenten op i `ui/`.
 
 En del har kun de mapper, den har brug for: `account/` har intet at regne på og derfor ingen `logic/`.
 

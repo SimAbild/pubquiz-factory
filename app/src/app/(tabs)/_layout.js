@@ -20,7 +20,7 @@ export default function TabsLayout() {
                 tabBarIcon: ({color, size}) => <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />,
             })}
         >
-            <Tabs.Screen name="index" options={{title: 'All'}} />
+            <Tabs.Screen name="index" options={{title: 'Quizzes'}} />
             <Tabs.Screen name="calendar" options={{title: 'Calendar'}} />
             <Tabs.Screen name="map" options={{title: 'Map'}} />
             <Tabs.Screen name="logbook" options={{title: 'Logbook'}} />

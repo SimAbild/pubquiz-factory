@@ -1,1 +1,1 @@
-export {default} from '@/features/quizzes/ui/CalendarScreen';
+export {default} from '@/features/quizzes/ui/calendar/CalendarScreen';
