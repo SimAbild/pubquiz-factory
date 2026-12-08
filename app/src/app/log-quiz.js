@@ -1,1 +1,1 @@
-export {default} from '@/features/logbook/ui/LogQuizScreen';
+export {default} from '@/features/logbook/ui/logQuiz/LogQuizScreen';

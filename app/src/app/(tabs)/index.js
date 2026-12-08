@@ -1,1 +1,1 @@
-export {default} from '@/features/quizzes/ui/QuizListScreen';
+export {default} from '@/features/quizzes/ui/quizList/QuizListScreen';

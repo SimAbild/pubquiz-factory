@@ -7,7 +7,7 @@ import {formatRatingCount} from '@/features/quizzes/logic/ratingFormatting';
 import {summarizeRatings} from '@/features/quizzes/logic/ratingStatistics';
 import useRatings from '@/features/quizzes/hooks/useRatings';
 import RatingSummaryLine from '@/features/quizzes/ui/RatingSummaryLine';
-import ReviewCard from '@/features/quizzes/ui/ReviewCard';
+import ReviewCard from '@/features/quizzes/ui/quizReviews/ReviewCard';
 import {getLogQuizRouteForQuiz} from '@/shared/logic/routes';
 import {COLORS, SCREEN_PADDING} from '@/shared/logic/themeConstants';
 import Button from '@/shared/ui/Button';
