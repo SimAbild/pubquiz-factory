@@ -116,7 +116,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 ## Overlevering
 
-Seneste session: 2026-12-07. Mapperne `ui/`, `hooks/`, `logic/` og `api/` ligger på branchen `mobile-mapper-c` (testet på telefonen). Merges den ikke inden næste session, så push den og lav en PR først. **Næste gang:** Logbook Top 5s og Calendar pr. måned efter kodemetoden: `docs/claude/plan-logbook-kalender.md`, start med Del 1. Derefter #8 og #41 (Fase 2, punkt 3) eller Fase 1. Docker kørte ikke ved sessionens slutning. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
+Seneste session: 2026-12-08. **Skærmmapper ✅** (PR #46): én mappe pr. skærm i `ui/` (`quizList/`, `calendar/`, `map/`, `quizDetail/`, `quizReviews/`, `logbook/`, `logQuiz/`, `logDetail/`). Komponenter, som flere skærme deler, ligger løst i `ui/`. Reglen står i `app/src/README.md`. Fanen "All" hedder nu "Quizzes". Simon har sat IntelliJ-scopes med farver op for adresser, ui, hooks, logic og api. Gennemgangen skærm for skærm ligger i `docs/claude/roede-traad/` (lektion 1–2 er skrevet, næste er lektion 3, og Simon siger "lektion 3"). **Næste gang:** Logbook Top 5s og Calendar pr. måned efter kodemetoden: `docs/claude/plan-logbook-kalender.md`, start med Del 1. Derefter #8 og #41 (Fase 2, punkt 3) eller Fase 1. Docker kørte ikke ved sessionens slutning. #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
