@@ -40,7 +40,7 @@ Hver skærm har sin egen mappe med skærmen og de komponenter, kun den bruger. S
 - **I en skærmmappe:** bruges kun af den skærm, fx `quizList/DayPicker`.
 - **Løst i `ui/`:** deles af flere skærme i samme del, fx `quizzes/ui/AverageRatingText` (quizList og calendar) og `logbook/ui/PhotoGrid` (logQuiz og logDetail).
 - **I `shared/ui/`:** bruges på tværs af delene, fx `Button` og `Card`.
-- Mapperne hedder efter skærmene, ikke efter fanerne, fordi quizdetaljen, Reviews og Log a quiz ikke er faner. Fanen "All" er `quizList/`.
+- Mapperne hedder efter skærmene, ikke efter fanerne, fordi quizdetaljen, Reviews og Log a quiz ikke er faner. Fanen "Quizzes" er `quizList/`, så fanen, titlen og mappen bruger samme ord.
 - Bruger en ny skærm en komponent fra en skærmmappe, flyttes komponenten op i `ui/`.
 
 En del har kun de mapper, den har brug for: `account/` har intet at regne på og derfor ingen `logic/`.
