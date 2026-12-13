@@ -23,6 +23,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - **AI-rapporten: Claude hjælper med at skrive den.** Udgangspunkt: `aflevering/rapport-skelet.md` (PR #38).
   - **AI-prompten:** ordlyden i `factory/prompts/refine-prompt.md` er Claudes, og projektet kræver *"a prompt you have written yourself"*, så Simon omskriver den. Hjælp: `aflevering/prompt-regler.md` (PR #38).
   - **ML-koden: Claude hjælper og forklarer, men skriver den ikke for Simon, medmindre han specifikt beder om det.** Simon skal kunne forklare hver del.
+  - **Undtagelse (Simon, 2026-12-13):** frem til afleveringen 2026-12-18 må Claude skrive app- og ML-koden. Simon lærer den før mundtlig (11.–14. januar). Refine-prompten skriver Simon stadig selv.
 - **Rækkefølge:** fabrikken færdig → appen færdig → Machine Learning.
 - **Push og merge kun på Simons ord** ("merge", "push noterne"). Noter pushes direkte på main (Simons admin-bypass). Kode går via PR. Merge aldrig en rød PR.
 - Boardet: et korts kolonne kan Claude læse uden ekstra rettigheder: `gh api repos/SimAbild/pubquiz-factory/issues/<N>/issue-field-values --jq '.[] | select(.issue_field_id == 50743612) | .single_select_option.name'`. Hele boardet kræver `read:project` (se Overlevering, punkt 0). Indtil da: bed om et skærmbillede.
@@ -118,11 +119,9 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 Seneste session: 2026-12-08. Skærmmapperne (PR #46) og fanen "Quizzes" er på main. Mappereglen står i `app/src/README.md`. Simon har IntelliJ-scopes med farver for adresser, ui, hooks, logic og api.
 
-**Næste session, i denne rækkefølge:**
-1. Start af sessionen (punkt 0): Docker kørte ikke ved sessionens slutning.
-2. **Telefontest efter PR #46** (ca. 5 min): `npx expo start -c` i `app/` og tryk alle skærme igennem. `-c` rydder cachen, fordi filerne er flyttet. Crasher en skærm, rettes det på en ny branch.
-3. Simon vælger: **"lektion 3"** (Fase 2, punkt 4), **Logbook Top 5s og Calendar pr. måned** efter kodemetoden (`docs/claude/plan-logbook-kalender.md`, start med Del 1) eller **Fase 1**. Derefter #8 og #41 (Fase 2, punkt 3).
-4. Tilbudt, ikke besluttet: kør `clean-code-reviewer` på navnene efter skærmmapperne. Spørg først.
+**Aflevering fredag 2026-12-18 kl. 12.** Følg `docs/claude/plan-aflevering.md` (godkendt 2026-12-13). Den går forud for rækkefølgen i faserne nedenfor.
+
+**Næste session (mandag kl. 09):** send ratings-formularen og spørgsmålene til underviserne → start Docker → fabrikken efter planen.
 
 Board og PR'er: #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
 
