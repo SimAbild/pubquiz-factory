@@ -259,11 +259,11 @@
     "priceDkk": 0,
     "priceNote": null,
     "deal": "1 hour of free draught beer during the quiz for 70 kr per person. Free bottled beer all night on Tuesdays and Wednesdays for 100 kr",
-    "prize": null,
+    "prize": "Prizes for the top 3 teams and an atmosphere prize",
     "signUpType": "email",
     "signUpUrl": null,
     "quizUrl": "https://farfarsbodega.dk/copenhagen/quiz",
-    "tags": ["Free", "Deal", "Email sign-up"]
+    "tags": ["Free", "Deal", "Prize", "Email sign-up"]
   },
   {
     "id": "nordvest-olbar",
