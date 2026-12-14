@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-20T15:41:41.144Z",
+  "updatedAt": "2026-11-30T11:00:38.752Z",
   "createdAt": "2026-11-20T15:30:03.572Z",
   "id": "Hj8lj6fvoMTO0kCf",
   "name": "github test",
@@ -46,7 +46,7 @@
       "webhookId": "69436af7-1771-48e9-843e-578de650eb0d",
       "credentials": {
         "githubApi": {
-          "id": "JJ37PRzk078xFzs9",
+          "id": "1CXrYpnSgh1cQYkm",
           "name": "GitHub account"
         }
       }
@@ -76,29 +76,29 @@
   },
   "nodeGroups": [],
   "pinData": {},
-  "versionId": "1620af43-958a-496d-9085-85cb3d06bdd0",
+  "versionId": "44faa1bb-0e78-4134-9701-c0484f694563",
   "activeVersionId": null,
-  "versionCounter": 15,
+  "versionCounter": 16,
   "triggerCount": 0,
   "sourceWorkflowId": null,
   "tags": [],
   "shared": [
     {
-      "updatedAt": "2026-11-20T15:30:03.572Z",
-      "createdAt": "2026-11-20T15:30:03.572Z",
+      "updatedAt": "2026-11-30T10:51:53.774Z",
+      "createdAt": "2026-11-30T10:51:53.774Z",
       "role": "workflow:owner",
       "workflowId": "Hj8lj6fvoMTO0kCf",
-      "projectId": "NuNlA5pAdU64Du0o",
+      "projectId": "RQqvtjiZxShhCPIB",
       "project": {
-        "updatedAt": "2026-11-20T14:50:35.358Z",
-        "createdAt": "2026-11-20T14:47:31.498Z",
-        "id": "NuNlA5pAdU64Du0o",
+        "updatedAt": "2026-11-30T10:51:14.969Z",
+        "createdAt": "2026-11-30T10:49:44.622Z",
+        "id": "RQqvtjiZxShhCPIB",
         "name": "Simon Abildtrup <abildtrup123@gmail.com>",
         "type": "personal",
         "icon": null,
         "description": null,
         "customTelemetryTags": [],
-        "creatorId": "72fc5d4b-d326-46a2-90ad-2ec886127cb0"
+        "creatorId": "3c3e8951-2b57-443f-bf96-9f400372a114"
       }
     }
   ],
