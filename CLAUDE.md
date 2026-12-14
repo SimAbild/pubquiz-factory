@@ -21,7 +21,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - **Undtagelse (Simon, 2026-12-04):** Claude skrev resten af Fase 2 (styling og funktionalitet, branchen `mobile-fase-2`) og gennemgår den med Simon, så han kan forklare hver fil. Finpudsningen (PR #43: fotos, farvede bokse, swipe-sletning) skrev Claude også efter Simons valg. Nye app-opgaver følger kodemetoden igen, medmindre Simon siger andet.
   - Claude bygger fabrikken (n8n, scripts, Actions), tester den og forklarer bagefter kort og visuelt, hvad hver del gør.
   - **AI-rapporten: Claude hjælper med at skrive den.** Udgangspunkt: `aflevering/rapport-skelet.md` (PR #38).
-  - **AI-prompten:** ordlyden i `factory/prompts/refine-prompt.md` er Claudes, og projektet kræver *"a prompt you have written yourself"*, så Simon omskriver den. Hjælp: `aflevering/prompt-regler.md` (PR #38).
+  - **AI-prompten:** ordlyden i `factory/prompts/refine-prompt.md` er Claudes, og projektet kræver *"a prompt you have written yourself"*, så Simon omskriver den. Hjælp: `aflevering/prompt-regler.md` (PR #38). **Ændret (Simon, 2026-12-14):** vi antager, at AI gerne må formulere prompten. Claude må derfor rette den, og den skal ikke omskrives. Valgene er Simons, og han skal kunne forklare dem. Antagelsen er ikke bekræftet af underviserne.
   - **ML-koden: Claude hjælper og forklarer, men skriver den ikke for Simon, medmindre han specifikt beder om det.** Simon skal kunne forklare hver del.
   - **Undtagelse (Simon, 2026-12-13):** frem til afleveringen 2026-12-18 må Claude skrive app- og ML-koden. Simon lærer den før mundtlig (11.–14. januar). Refine-prompten skriver Simon stadig selv.
 - **Rækkefølge:** fabrikken færdig → appen færdig → Machine Learning.
@@ -42,7 +42,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 
 - **Basic A ✅:** n8n spørger boardet og sætter tilstande. AI-trinnet Refine (Gemini, egen prompt) laver planen og stiller spørgsmål som kommentar. Agenten kan startes i hånden med `scripts/start-agent.ps1 -Issue N` på branchen `issue-N`. Resultatet er en PR.
 - **Basic B ✅:** n8n "Samtale" starter runneren (`runner.yml`) for ét Approved-kort ad gangen (Building). Spørgsmål → Waiting for you → svar → Approved. Fabrikken opretter PR'en. Stuck ved fejl eller over 30 min. Kun kort og kommentarer fra Simon tæller.
-- **Intet merges uden review:** reviewet sker på planen. En PR merges kun automatisk, når den er præcis den godkendte plan (`scripts/check-pr-matches-plan.js`) og valideringen er grøn. Ellers går den til Your QA.
+- **Intet merges uden review** (Simon, 2026-12-14: auto-merge slået fra): alle PR'er går til Your QA og merges, når Simon trækker kortet til Done. Runneren kører validering, app-tests og sammenligning med planen og skriver resultatet på PR'en (PR #47).
 - **Advanced:**
   - "Check the agent's work" er delvist lavet: runneren validerer og sammenligner med planen, sætter Stuck ved rød validering og Flagged ved ændringer i `.github/` eller `scripts/`. **Mangler:** det rigtige resultat på selve PR'en. Der findes ingen app-tests.
   - "Safe agent" ❌: kan laves i Actions. Agenten kører i sin egen container på et lukket Docker-netværk og kan kun nå modellen. Runneren har GitHub-tokenet og laver commit, push og PR.
@@ -98,7 +98,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 - **Metoden skal efterligne Jons Colab `XGBoost_Bank.ipynb`** (lektion 9, https://colab.research.google.com/drive/1s77DdJXTtB6QYrbtj6F3A0CzOMIuYQCJ):
   load CSV → `dropna` → features + `get_dummies` → `train_test_split(test_size=0.2, random_state=42)` → `DecisionTreeClassifier(max_depth=4, min_samples_split=10)` → `classification_report` + feature importance → `XGBClassifier(objective="binary:logistic", n_estimators=100, learning_rate=0.1, max_depth=4)` → confusion matrix → forudsigelse.
   Ændringer følger samme trin og kald. Ekstra afsnit kommer kun oven på. Python i Colab.
-- **Problemet (Simon):** ud fra brugerens logbog indtil nu (quizzer + rating 1–5): tager brugeren til en bestemt quiz i næste måned? Så kan appen anbefale de quizzer, hver bruger mest sandsynligt tager til, i stedet for samme liste til alle.
+- **Problemet (Simon, 2026-12-13):** Suggest-knappen skal anbefale en quiz. Målet er derfor "kan brugeren lide quizzen?" (rating 4–5) ud fra brugerens logbog (det afløser "kommer brugeren næste måned?"). Koden er ikke ændret endnu, se `docs/claude/plan-aflevering.md`.
 - **Hvorfor decision tree (Simon):**
   - Dataene er en tabel med få, forståelige features: tag-match, brugerens rating af quizzer med samme tags, quizzens gennemsnitsrating, pris, ugedag og "været der før".
   - Målet er ja/nej, altså klassifikation ligesom bankkunde-eksemplet fra lektion 9.
@@ -121,9 +121,11 @@ Seneste session: 2026-12-08. Skærmmapperne (PR #46) og fanen "Quizzes" er på m
 
 **Aflevering fredag 2026-12-18 kl. 12.** Følg `docs/claude/plan-aflevering.md` (godkendt 2026-12-13). Den går forud for rækkefølgen i faserne nedenfor.
 
-**Næste session (mandag kl. 09):** send ratings-formularen og spørgsmålene til underviserne → start Docker → fabrikken efter planen.
+**Mandag 14/12 ✅ fabrikken er færdig:** 6 opgaver er Done (#3, #21, #27, #31, #33, #50), testresultatet står på PR'en, og prompten passer til appen (PR #49). **Næste: tirsdag, rapporten** (planen). Rapporten skal have med: auto-merge slået fra, og Simons indgriben på #50 (Refine kopierede en stavefejl fra titlen, og reviewet fangede den).
 
-Board og PR'er: #33 står i Ready for approval. Åbne PR'er: #37 (grøn) og #38 (på pause).
+Spørg underviserne (ML-metoden, GitHub Actions som "runner", AI-formuleret prompt) og tjek i Wiseflow, om det er én samlet aflevering. "Intake" er kun arkiveret i n8n: slet dens fil efter `export-workflows.ps1`. Mailen i workflow-eksporterne er accepteret (Simon).
+
+Board og PR'er: ingen åbne opgaver eller PR'er.
 
 **0. Start af sessionen**
 - Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.

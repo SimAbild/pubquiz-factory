@@ -30,7 +30,7 @@ Alle tre fag i eksamensprojektet skal afleveres fredag kl. 12. Vi tager ét fag 
 **Mobile:** skærmbilleder af kode og app + forklaring af det vigtigste. Må ligge på GitHub. Appen virker, afleveringsdokumentet mangler.
 
 ## Mandag først: ting med ventetid (du, 30 min)
-1. Send en formular til 15 personer: 5 quizzer hver, rating 1–5. Frist onsdag kl. 10. (Claude skriver teksten.)
+1. ~~Ratings fra 15 personer~~ ✅ ligger i `ml/real_ratings.csv`.
 2. Spørg underviserne: ML: er decision tree/XGBoost godkendt? AI: tæller GitHub Actions som "runner"?
 3. Tjek i Wiseflow: én samlet aflevering eller én pr. fag?
 
@@ -64,12 +64,19 @@ Rapporten skal være ærlig om disse fire:
 - **Safe agent:** bygges ikke. Det kræver en ombygning af runneren, som kan vælte det, der virker. Beskrives under videre arbejde.
 
 ## Onsdag: ML
-1. **Claude (1 t):** fjern `No sign-up` i `ml/simulate_data.py`, lav CSV'en igen med #33 med, push (Colab henter fra main).
-2. **Du (30 min):** kør `ml/pubquiz_decision_tree.ipynb` i Colab og gem med output.
-3. **Claude (2 t):** ekstra afsnit: rigtige ratings, hvis der er kommet svar, og `dtreeviz`-træ. Har færre end ca. 10 svaret, nævnes det som næste skridt.
-4. **Claude + du (3 t):** `aflevering/ml.md` med skærmbilleder og forklaringer: problem, data (tydeligt **simuleret**), træet, dybde, confusion matrix, anbefalinger.
+**Målet (Simon, 13/12):** "kan brugeren lide quizzen?" (rating 4–5), fordi Suggest skal anbefale en quiz.
 
-Fravalgt: webserver og model i appen.
+```
+quizzes.json → simulate_data.py → CSV → notebook (træet) → suggestionTree.json → Suggest i appen
+```
+
+1. **Claude (2 t):** `ml/simulate_data.py`: nyt mål `likes_quiz` i stedet for `attends_next_month`, og fjern `No sign-up`. Én quiz gemmes væk ad gangen, så træet ikke ser svaret. Lav CSV'en igen (med Farfars' præmie og #33), og push den, så Colab kan hente den.
+2. **Claude (2 t):** notebooken: samme metode som lektion 9 med det nye mål. Test træet på de 15 rigtige personer (`ml/real_ratings.csv`, 75 rækker: de 4 andre quizzer er "logbogen"). Sammenlign med "højest ratede quiz". `dtreeviz`-træ, hvis der er tid.
+3. **Claude (2 t):** notebooken gemmer træet som `app/data/suggestionTree.json`. En lille funktion i appen går ned gennem træet og erstatter den midlertidige regel i `suggestionMatching.js`.
+4. **Du (30 min):** kør notebooken i Colab, gem med output, og tryk Suggest på telefonen.
+5. **Claude + du (3 t):** `aflevering/ml.md` med skærmbilleder og forklaringer: problem, data (**simuleret** til træning, **15 rigtige personer** til test), træet, dybde, confusion matrix, anbefalinger og hvad der kræves mere (flere personer, rigtige logbøger over flere måneder).
+
+Fravalgt: webserver. "Hvad betyder mest?" (`ml/real_users.csv`) bruges ikke som feature, for appen spørger ikke om det.
 
 ## Torsdag: Mobile
 1. **Claude (3 t):** ny branch.
@@ -100,9 +107,10 @@ Fravalgt: webserver og model i appen.
 ## Hvis en dag skrider
 Skær i denne rækkefølge:
 1. Kalender pr. måned
-2. `dtreeviz` og rigtige ratings
+2. `dtreeviz`
 3. Top 5s
-4. App-test (så står Advanced 1 som "delvist" i rapporten)
+4. Træet i appen (Suggest beholder den midlertidige regel)
+5. App-test (så står Advanced 1 som "delvist" i rapporten)
 
 Aldrig: prompten, 5 opgaver, rapporten, de tre afleveringsdokumenter.
 
