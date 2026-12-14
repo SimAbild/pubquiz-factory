@@ -27,6 +27,7 @@ Skriv spørgsmålet som kommentar på issuet, sæt labelen `Waiting for you` (`g
 
 ## Data i quizzes.json
 - En ny quiz har de samme felter i samme rækkefølge som de andre quizzer. Ukendt er `null`, aldrig "Unknown".
+- Findes planens `id` allerede i `quizzes.json`, er planen en rettelse: erstat den quiz på samme plads med planens quiz, med alle felter præcis som i planen. Tilføj ikke en ny quiz.
 - `id` er unikt med små bogstaver og bindestreger. `days` er engelske ugedage med stort forbogstav. Tider er `"HH:MM"`.
 - `tags` kun fra `tags.json`. Tekst i data skrives på engelsk.
 - Behold filens formatering: 2 mellemrum, korte lister på én linje (`"days": ["Monday"]`).
