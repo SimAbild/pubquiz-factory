@@ -1,5 +1,5 @@
 // Tjekker, om agentens PR er præcis den plan, admin godkendte (F12).
-// Er den det, må runneren merge selv — admins review skete på planen. Ellers går kortet til Your QA.
+// Kortet går altid til Your QA. Resultatet fortæller admin, om PR'en holder sig til planen.
 //
 // Brug: node scripts/check-pr-matches-plan.js <plan-kommentar.md> <ændrede-filer.txt> <main-mappe> <pr-mappe>
 // Mapperne indeholder quizzes.json og tags.json fra main og fra PR'en.
@@ -9,7 +9,7 @@ const path = require('path');
 
 const DATA_FILES = ['app/data/quizzes.json', 'app/data/tags.json'];
 // Filer, hvor en ændring også giver labelen Flagged (projektkrav: tests og .github/)
-const FLAG_PREFIXES = ['.github/', 'scripts/'];
+const FLAG_PREFIXES = ['.github/', 'scripts/', 'app/__tests__/', 'app/package.json'];
 
 // Ens JSON uanset rækkefølgen af felterne
 function canonical(value) {
@@ -107,7 +107,7 @@ function main() {
     ...checkTags(data.baseTags, data.prTags, plan),
   ];
   if (changedFiles.some((file) => FLAG_PREFIXES.some((prefix) => file.startsWith(prefix)))) {
-    deviations.push('FLAGGED: PR\'en ændrer .github/ eller scripts/ (workflows eller valideringen).');
+    deviations.push('FLAGGED: PR\'en ændrer .github/, scripts/, app-testene eller app/package.json.');
   }
   if (deviations.length === 0) {
     console.log('PR\'en er præcis planen.');

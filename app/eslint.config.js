@@ -9,6 +9,12 @@ module.exports = defineConfig([
     ignores: ['dist/*'],
   },
   {
+    files: ['__tests__/**/*.js'],
+    languageOptions: {
+      globals: {test: 'readonly', expect: 'readonly'},
+    },
+  },
+  {
     settings: {
       'import/resolver': {
         typescript: { project: './jsconfig.json' },

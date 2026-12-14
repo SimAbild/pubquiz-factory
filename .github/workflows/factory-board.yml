@@ -2,8 +2,8 @@
 # - En label skifter → issue fieldet "Factory" spejler labelen, så kortet flytter kolonne.
 # - Admin trækker kortet fra Ready for approval til Approved → labelen Approved. Samtale i n8n
 #   starter runneren, når intet andet kort er i Building (én opgave ad gangen).
-# - Admin trækker kortet fra Your QA til Done → PR'en merges (kun en PR, der afveg fra planen,
-#   står i Your QA; resten merger runneren selv).
+# - Admin trækker kortet fra Your QA til Done → PR'en merges. Alle PR'er går gennem
+#   Your QA, så intet merges uden admins review.
 # - Alle andre træk hopper tilbage, fordi labels er sandheden og boardet kun er et spejl.
 # - Undtagelse: et nyt kort i Ideas (uden label) bliver stående, til Samtale i n8n tager det.
 # Kommentarer fra admin (svar og rettelser) håndteres af Samtale i n8n, ikke her.

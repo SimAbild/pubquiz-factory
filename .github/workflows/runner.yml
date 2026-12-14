@@ -83,16 +83,50 @@ jobs:
             --append-system-prompt-file factory/agent/regler.md
             --allowedTools "Read,Glob,Grep,Edit,Write,Bash(git:*),Bash(gh:*),Bash(node:*),Bash(npm:*)"
 
-  # Kører altid efter agent-jobbet — også når det fejlede eller blev stoppet af tidsgrænsen.
-  # Admin har godkendt planen. Er PR'en præcis planen, merger runneren selv (F12).
-  # Afviger den, går kortet til Your QA, hvor admins træk til Done merger. Fejl → Stuck.
-  resultat:
+  # Projektkravet "Check the agent's work": app-testene fra main køres mod agentens kode og data.
+  # Eget job uden skriverettigheder, fordi agentens kode bliver udført her.
+  test:
     needs: agent
+    if: always() && needs.agent.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - name: Hent main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - name: Installer appens pakker
+        run: npm --prefix app ci
+
+      - name: Læg agentens kode og data oven på main
+        run: |
+          # Ingen branch = agenten stillede et spørgsmål, og der er intet at teste
+          if git fetch -q --depth 1 origin "$BRANCH"; then
+            git checkout -q FETCH_HEAD -- app/src app/data
+          fi
+
+      - name: Kør app-testene
+        run: npm --prefix app test
+
+  # Kører altid efter agent-jobbet — også når det fejlede eller blev stoppet af tidsgrænsen.
+  # Runneren merger aldrig. En PR går til Your QA, hvor admins træk til Done merger. Fejl → Stuck.
+  resultat:
+    needs: [agent, test]
     if: always() && needs.agent.result != 'skipped'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
       AGENT_RESULTAT: ${{ needs.agent.result }}
+      TEST_RESULTAT: ${{ needs.test.result }}
       GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
     steps:
@@ -142,7 +176,16 @@ jobs:
           git checkout -q "origin/$BRANCH" -- app/data
           if ! node scripts/validate-quizzes.js > /tmp/tjek/validering.txt 2>&1; then
             cat /tmp/tjek/validering.txt
+            echo "validering=❌ fejlede" >> "$GITHUB_OUTPUT"
             echo "dom=stuck" >> "$GITHUB_OUTPUT"
+            echo "grund=Valideringen af PR'ens data fejlede: $(tail -n 5 /tmp/tjek/validering.txt | tr '\n' ' ')" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "validering=✅ bestået" >> "$GITHUB_OUTPUT"
+
+          if [ "$TEST_RESULTAT" != "success" ]; then
+            echo "dom=stuck" >> "$GITHUB_OUTPUT"
+            echo "grund=App-testene fejlede på PR'ens kode og data." >> "$GITHUB_OUTPUT"
             exit 0
           fi
 
@@ -151,44 +194,53 @@ jobs:
           KODE=$?
           set -e
           cat /tmp/tjek/afvigelser.txt
-          if [ "$KODE" -eq 0 ]; then echo "dom=merge" >> "$GITHUB_OUTPUT"; else echo "dom=qa" >> "$GITHUB_OUTPUT"; fi
+          if [ "$KODE" -eq 0 ]; then echo "dom=plan" >> "$GITHUB_OUTPUT"; else echo "dom=qa" >> "$GITHUB_OUTPUT"; fi
 
-      - name: Merge automatisk (PR'en er præcis planen)
-        id: merge
-        if: steps.tjek.outputs.dom == 'merge'
+      - name: Skriv resultatet på PR'en
+        if: steps.resultat.outputs.udfald == 'pr'
         env:
           PR: ${{ steps.resultat.outputs.pr }}
+          VALIDERING: ${{ steps.tjek.outputs.validering }}
+          DOM: ${{ steps.tjek.outputs.dom }}
         run: |
-          # Rulesettet tillader først merge, når det påkrævede tjek på PR'en er grønt
-          STATUS=""
-          for i in $(seq 1 30); do
-            STATUS=$(gh pr checks "$PR" --json name,bucket --jq '.[] | select(.name == "Valider quizzes.json") | .bucket' || true)
-            if [ "$STATUS" = "pass" ] || [ "$STATUS" = "fail" ]; then break; fi
-            sleep 10
-          done
-          if [ "$STATUS" != "pass" ] || ! gh pr merge "$PR" --squash; then
-            echo "Tjekket på PR'en blev ikke grønt i tide ('$STATUS') — admin tager over." > /tmp/tjek/afvigelser.txt
-            echo "dom=qa" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          # Branchen issue-N bliver liggende som dokumentation
-          gh issue edit "$ISSUE" --remove-label Building --add-label Done
-          gh issue close "$ISSUE" --reason completed 2>/dev/null || true   # lukkes normalt af "Closes #N"
-          gh issue comment "$ISSUE" --body "✅ PR #$PR er præcis den plan, du godkendte, og valideringen er grøn — merget automatisk. Se kørslen: $RUN_URL"
-          bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
-          echo "dom=merget" >> "$GITHUB_OUTPUT"
+          TESTS="❌ fejlede"
+          if [ "$TEST_RESULTAT" = "success" ]; then TESTS="✅ bestået"; fi
+          PLAN="➖ ikke tjekket"
+          if [ "$DOM" = "plan" ]; then PLAN="✅ præcis planen"; fi
+          if [ "$DOM" = "qa" ]; then PLAN="⚠️ afviger"; fi
+          {
+            echo "## Fabrikkens tjek"
+            echo
+            echo "| Tjek | Resultat |"
+            echo "|---|---|"
+            echo "| Validering af quizdata | $VALIDERING |"
+            echo "| App-tests | $TESTS |"
+            echo "| Sammenligning med planen | $PLAN |"
+            if [ "$DOM" = "qa" ]; then echo; sed 's/^/- /' /tmp/tjek/afvigelser.txt; fi
+            echo
+            echo "Kørsel: $RUN_URL"
+          } > /tmp/tjek/pr-kommentar.md
+          gh pr comment "$PR" --body-file /tmp/tjek/pr-kommentar.md || echo "::warning::Kunne ikke skrive på PR'en"
 
-      - name: Your QA (PR'en afviger fra planen)
-        if: steps.tjek.outputs.dom == 'qa' || steps.merge.outputs.dom == 'qa'
+      # Intet merges uden admins review: enhver PR går til Your QA, også når den er præcis planen
+      - name: Your QA
+        if: steps.tjek.outputs.dom == 'plan' || steps.tjek.outputs.dom == 'qa'
         env:
           PR: ${{ steps.resultat.outputs.pr }}
+          DOM: ${{ steps.tjek.outputs.dom }}
         run: |
           {
-            echo "🔍 **PR #$PR er ikke merget automatisk**, fordi den afviger fra den plan, du godkendte:"
-            echo
-            sed 's/^/- /' /tmp/tjek/afvigelser.txt
-            echo
-            echo "**Merge alligevel:** træk kortet til **Done** på boardet. **Afvis:** luk PR'en og skriv på issuet, hvad der skal ændres."
+            if [ "$DOM" = "plan" ]; then
+              echo "✅ **PR #$PR er klar til dit review.** Den er præcis den plan, du godkendte, og validering og app-tests er grønne."
+              echo
+              echo "**Godkend:** træk kortet til **Done** på boardet. **Afvis:** luk PR'en og skriv på issuet, hvad der skal ændres."
+            else
+              echo "🔍 **PR #$PR afviger fra den plan, du godkendte:**"
+              echo
+              sed 's/^/- /' /tmp/tjek/afvigelser.txt
+              echo
+              echo "**Merge alligevel:** træk kortet til **Done** på boardet. **Afvis:** luk PR'en og skriv på issuet, hvad der skal ændres."
+            fi
           } > /tmp/tjek/kommentar.md
           gh issue comment "$ISSUE" --body-file /tmp/tjek/kommentar.md
           gh issue edit "$ISSUE" --remove-label Building --add-label "Your QA"
@@ -198,11 +250,8 @@ jobs:
       - name: Stuck
         if: steps.resultat.outputs.udfald == 'stuck' || steps.tjek.outputs.dom == 'stuck'
         env:
-          GRUND: ${{ steps.resultat.outputs.grund }}
+          GRUND: ${{ steps.resultat.outputs.grund || steps.tjek.outputs.grund }}
         run: |
-          if [ -z "$GRUND" ]; then
-            GRUND="Valideringen af PR'ens data fejlede: $(tail -n 5 /tmp/tjek/validering.txt | tr '\n' ' ')"
-          fi
           gh issue comment "$ISSUE" --body "⚠️ $GRUND Se kørslen: $RUN_URL"
           gh issue edit "$ISSUE" --remove-label Building --add-label Stuck
           bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
