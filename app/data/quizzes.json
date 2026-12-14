@@ -321,5 +321,24 @@
     "signUpUrl": "https://book.easytable.com/book/?mode=embed&id=af4f1&lang=",
     "quizUrl": "https://rabalderbar.dk/copenhagen#quiz",
     "tags": ["Deal", "Prize", "Online sign-up"]
+  },
+  {
+    "id": "cafe-halvvejen",
+    "name": "Café Halvvejen",
+    "venue": "Café Halvvejen",
+    "address": "Krystalgade 11, 1172 København",
+    "latitude": null,
+    "longitude": null,
+    "days": ["Wednesday"],
+    "startTime": "18:00",
+    "endTime": "22:00",
+    "priceDkk": 0,
+    "priceNote": null,
+    "deal": null,
+    "prize": "Punch Card",
+    "signUpType": "drop-in",
+    "signUpUrl": null,
+    "quizUrl": "https://cafehalvvejen.dk/quiz/",
+    "tags": ["Free", "Prize", "Drop-in"]
   }
 ]
