@@ -33,13 +33,6 @@ export function formatWeekdayAndDate(date) {
     return `${formatShortDayName(getDayName(date))} ${formatDayAndMonth(date)}`;
 }
 
-export function formatWeekRange(firstDate, lastDate) {
-    if (firstDate.getMonth() === lastDate.getMonth()) {
-        return `${firstDate.getDate()}–${formatDayAndFullMonth(lastDate)}`;
-    }
-    return `${formatDayAndFullMonth(firstDate)} – ${formatDayAndFullMonth(lastDate)}`;
-}
-
-function formatDayAndFullMonth(date) {
-    return date.toLocaleDateString(LOCALE, {day: 'numeric', month: 'long'});
+export function formatMonthAndYear(date) {
+    return date.toLocaleDateString(LOCALE, {month: 'long', year: 'numeric'});
 }

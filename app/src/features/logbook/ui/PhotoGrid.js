@@ -1,6 +1,7 @@
 import {useState} from 'react';
 import {Alert, Pressable, StyleSheet, Text, useWindowDimensions, View} from 'react-native';
 import {Image} from 'expo-image';
+import {Ionicons} from '@expo/vector-icons';
 import {PHOTO_SOURCES} from '@/features/logbook/logic/logbookConstants';
 import PhotoViewer from '@/features/logbook/ui/PhotoViewer';
 import RoundCloseButton from '@/features/logbook/ui/RoundCloseButton';
@@ -11,6 +12,7 @@ const PHOTOS_PER_ROW = 3;
 const PHOTO_GAP = 8;
 const REMOVE_BUTTON_SIZE = 26;
 const REMOVE_BUTTON_INSET = 6;
+const BROKEN_PHOTO_ICON_SIZE = 28;
 
 export default function PhotoGrid({photoUris, isUploading, error, onAddPhotos, onRemovePhoto}) {
     const {width: screenWidth} = useWindowDimensions();
@@ -57,14 +59,22 @@ export default function PhotoGrid({photoUris, isUploading, error, onAddPhotos, o
 
 function PhotoThumbnail({photoUri, size, onPress, onRemove}) {
     const photoSize = {width: size, height: size};
+    const [hasFailedToLoad, setHasFailedToLoad] = useState(false);
+
+    function handlePhotoError(event) {
+        console.warn('Could not show photo', photoUri, event.error);
+        setHasFailedToLoad(true);
+    }
+
     return (
         <Pressable onPress={onPress} accessibilityRole="imagebutton" accessibilityLabel="Show photo" style={photoSize}>
-            <Image
-                source={{uri: photoUri}}
-                style={[styles.photo, photoSize]}
-                contentFit="cover"
-                onError={(event) => console.warn('Could not show photo', photoUri, event.error)}
-            />
+            {hasFailedToLoad ? (
+                <View style={[styles.photo, styles.brokenPhoto, photoSize]}>
+                    <Ionicons name="image-outline" size={BROKEN_PHOTO_ICON_SIZE} color={COLORS.mutedText} />
+                </View>
+            ) : (
+                <Image source={{uri: photoUri}} style={[styles.photo, photoSize]} contentFit="cover" onError={handlePhotoError} />
+            )}
             {onRemove && (
                 <RoundCloseButton
                     size={REMOVE_BUTTON_SIZE}
@@ -91,5 +101,6 @@ const styles = StyleSheet.create({
     empty: {fontSize: 14, color: COLORS.mutedText},
     grid: {flexDirection: 'row', flexWrap: 'wrap', gap: PHOTO_GAP},
     photo: {borderRadius: 14, backgroundColor: COLORS.divider},
+    brokenPhoto: {alignItems: 'center', justifyContent: 'center'},
     removeButton: {position: 'absolute', top: REMOVE_BUTTON_INSET, right: REMOVE_BUTTON_INSET},
 });

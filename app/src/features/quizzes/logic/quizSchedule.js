@@ -13,6 +13,10 @@ export function countQuizzesForDay(quizzes, dayName) {
     return filterQuizzesByDay(quizzes, dayName).length;
 }
 
+export function hasQuizOnDay(quizzes, dayName) {
+    return countQuizzesForDay(quizzes, dayName) > 0;
+}
+
 export function getQuizzesShownOnCalendarDay(quizzes, isExpanded) {
     return isExpanded ? quizzes : quizzes.slice(0, QUIZZES_SHOWN_PER_CALENDAR_DAY);
 }

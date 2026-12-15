@@ -1,6 +1,5 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {calculateLogbookStats} from '@/features/logbook/logic/logStatistics';
-import {formatAverageRating} from '@/features/quizzes/logic/ratingFormatting';
 import {COLORS} from '@/shared/logic/themeConstants';
 import Card from '@/shared/ui/Card';
 import ScreenTitle from '@/shared/ui/ScreenTitle';
@@ -21,7 +20,7 @@ export default function LogbookHeader({logs, onLogOut}) {
             <View style={styles.stats}>
                 <StatTile value={stats.quizCount} label="Quizzes" />
                 <StatTile value={stats.winCount} label="Wins" />
-                <StatTile value={formatAverageRating(stats.averageRating)} label="Avg rating" />
+                <StatTile value={stats.topFiveCount} label="Top 5s" />
             </View>
         </View>
     );
