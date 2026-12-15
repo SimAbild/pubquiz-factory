@@ -20,6 +20,7 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
     const [photoUris, setPhotoUris] = useState([]);
     const [error, setError] = useState(null);
     const [isSaving, setIsSaving] = useState(false);
+    const [isPickingPhotos, setIsPickingPhotos] = useState(false);
     const logIdRef = useRef(null);
 
     const isNamingOwnQuiz = quizChoice === OWN_QUIZ_CHOICE;
@@ -42,12 +43,15 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
     }
 
     async function pickAndAddPhotos(source) {
+        setIsPickingPhotos(true);
         try {
             const imageUris = await pickPhotos(source);
             setPhotoUris((currentUris) => [...currentUris, ...imageUris]);
         } catch (photoError) {
             console.warn('Could not add photos', photoError);
             setError(getPhotoErrorMessage(photoError));
+        } finally {
+            setIsPickingPhotos(false);
         }
     }
 
@@ -98,5 +102,6 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         validateAndSaveLog,
         error,
         isSaving,
+        isPickingPhotos,
     };
 }

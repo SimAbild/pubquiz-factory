@@ -86,11 +86,12 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
             <PhotoGrid
                 photoUris={logQuizForm.photoUris}
                 isUploading={logQuizForm.isSaving}
+                isPicking={logQuizForm.isPickingPhotos}
                 onAddPhotos={logQuizForm.pickAndAddPhotos}
                 onRemovePhoto={logQuizForm.removePickedPhoto}
             />
             {logQuizForm.error && <Text style={styles.error}>{logQuizForm.error}</Text>}
-            <Button title={logQuizForm.isSaving ? 'Saving…' : 'Save to logbook'} onPress={logQuizForm.validateAndSaveLog} isDisabled={logQuizForm.isSaving} />
+            <Button title={logQuizForm.isSaving ? 'Saving…' : 'Save to logbook'} onPress={logQuizForm.validateAndSaveLog} isDisabled={logQuizForm.isSaving || logQuizForm.isPickingPhotos} />
         </ScrollView>
     );
 }
