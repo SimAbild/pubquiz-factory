@@ -14,7 +14,7 @@ const REMOVE_BUTTON_SIZE = 26;
 const REMOVE_BUTTON_INSET = 6;
 const BROKEN_PHOTO_ICON_SIZE = 28;
 
-export default function PhotoGrid({photoUris, isUploading, error, onAddPhotos, onRemovePhoto}) {
+export default function PhotoGrid({photoUris, isUploading, isPicking = false, error, onAddPhotos, onRemovePhoto}) {
     const {width: screenWidth} = useWindowDimensions();
     const photoSize = getPhotoSize(screenWidth);
     const [fullScreenPhotoUri, setFullScreenPhotoUri] = useState(null);
@@ -35,7 +35,7 @@ export default function PhotoGrid({photoUris, isUploading, error, onAddPhotos, o
                     title={isUploading ? 'Uploading…' : 'Add photos'}
                     iconName="camera-outline"
                     onPress={handleAddPhotos}
-                    isDisabled={isUploading}
+                    isDisabled={isUploading || isPicking}
                     style={styles.addButton}
                 />
             </View>
