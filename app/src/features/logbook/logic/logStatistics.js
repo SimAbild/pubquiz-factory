@@ -1,10 +1,11 @@
 import {WINNING_PLACEMENT} from '@/features/logbook/logic/logbookConstants';
-import {calculateAverage} from '@/features/quizzes/logic/ratingStatistics';
+
+const TOP_FIVE_PLACEMENT = 5;
 
 export function calculateLogbookStats(logs) {
     return {
         quizCount: logs.length,
         winCount: logs.filter((log) => log.placement === WINNING_PLACEMENT).length,
-        averageRating: calculateAverage(logs.map((log) => log.rating)),
+        topFiveCount: logs.filter((log) => log.placement !== null && log.placement <= TOP_FIVE_PLACEMENT).length,
     };
 }

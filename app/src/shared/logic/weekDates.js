@@ -1,7 +1,7 @@
 const JAVASCRIPT_MONDAY_OFFSET = 6;
 const DAYS_IN_WEEK = 7;
 
-const WEEK_DAY_NAMES = [
+export const WEEK_DAY_NAMES = [
     'Monday',
     'Tuesday',
     'Wednesday',
@@ -50,10 +50,10 @@ export function isSameDay(firstDate, secondDate) {
     return firstDate.toDateString() === secondDate.toDateString();
 }
 
-function getMondayBasedDayIndex(date) {
+export function getMondayBasedDayIndex(date) {
     return (date.getDay() + JAVASCRIPT_MONDAY_OFFSET) % DAYS_IN_WEEK;
 }
 
-function addDays(date, numberOfDays) {
+export function addDays(date, numberOfDays) {
     return new Date(date.getFullYear(), date.getMonth(), date.getDate() + numberOfDays);
 }
