@@ -1,10 +1,6 @@
 import {useState} from 'react';
 import {createAccount, logIn} from '@/features/account/api/authService';
-
-const AUTH_ERROR_MESSAGES = {
-    logIn: 'Wrong email or password',
-    createAccount: 'Could not create account. Check the email and make sure the password has at least 6 characters',
-};
+import {getCreateAccountErrorMessage, getLogInErrorMessage} from '@/features/account/logic/authFormatting';
 
 export default function useLoginForm() {
     const [email, setEmail] = useState('');
@@ -24,7 +20,7 @@ export default function useLoginForm() {
             await authenticate(email, password);
         } catch (authError) {
             console.warn('Could not log in or create account', authError);
-            setError(isCreatingAccount ? AUTH_ERROR_MESSAGES.createAccount : AUTH_ERROR_MESSAGES.logIn);
+            setError(isCreatingAccount ? getCreateAccountErrorMessage(authError) : getLogInErrorMessage(authError));
         }
     }
 
