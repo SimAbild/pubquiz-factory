@@ -50,6 +50,11 @@ export function isSameDay(firstDate, secondDate) {
     return firstDate.toDateString() === secondDate.toDateString();
 }
 
+export function isBeforeToday(date) {
+    const today = new Date();
+    return date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
+}
+
 export function getMondayBasedDayIndex(date) {
     return (date.getDay() + JAVASCRIPT_MONDAY_OFFSET) % DAYS_IN_WEEK;
 }

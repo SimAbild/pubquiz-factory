@@ -1,8 +1,7 @@
 import {Pressable, StyleSheet, Text, View} from 'react-native';
 import {formatShortDayName} from '@/shared/logic/dateFormatting';
-import {isBeforeToday} from '@/shared/logic/monthDates';
 import {COLORS} from '@/shared/logic/themeConstants';
-import {isSameDay, WEEK_DAY_NAMES} from '@/shared/logic/weekDates';
+import {isBeforeToday, isSameDay, WEEK_DAY_NAMES} from '@/shared/logic/weekDates';
 
 const WEEKDAY_LABEL_LENGTH = 2;
 

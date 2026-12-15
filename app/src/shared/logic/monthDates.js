@@ -1,4 +1,4 @@
-import {addDays, getMondayBasedDayIndex} from '@/shared/logic/weekDates';
+import {addDays, getMondayBasedDayIndex, isSameDay} from '@/shared/logic/weekDates';
 
 const DAYS_IN_WEEK = 7;
 
@@ -8,6 +8,10 @@ export function getFirstDayOfMonth(date) {
 
 export function addMonths(monthStart, step) {
     return new Date(monthStart.getFullYear(), monthStart.getMonth() + step, 1);
+}
+
+export function getDefaultSelectedDate(month, today) {
+    return isSameDay(month, getFirstDayOfMonth(today)) ? today : month;
 }
 
 export function getMonthWeeks(monthStart) {
@@ -20,11 +24,6 @@ export function getMonthWeeks(monthStart) {
         weekStart = addDays(weekStart, DAYS_IN_WEEK);
     }
     return weeks;
-}
-
-export function isBeforeToday(date) {
-    const today = new Date();
-    return date < new Date(today.getFullYear(), today.getMonth(), today.getDate());
 }
 
 function getWeekDays(weekStart, monthStart) {
