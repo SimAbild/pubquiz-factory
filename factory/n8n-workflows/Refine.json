@@ -497,7 +497,7 @@
       "notesInFlow": true,
       "position": [
         1000,
-        1460
+        1520
       ]
     },
     {
@@ -576,7 +576,7 @@
       "name": "Formatér plan som kommentar",
       "position": [
         1000,
-        1280
+        1360
       ]
     },
     {
@@ -608,7 +608,7 @@
       },
       "position": [
         1480,
-        1280
+        1360
       ]
     },
     {
@@ -646,7 +646,7 @@
       },
       "position": [
         1700,
-        1280
+        1360
       ]
     },
     {
@@ -724,7 +724,7 @@
       "name": "Har spørgsmål?",
       "position": [
         760,
-        1200
+        1340
       ]
     },
     {
@@ -738,7 +738,7 @@
       "name": "Formatér spørgsmål som kommentar",
       "position": [
         1000,
-        1100
+        1200
       ]
     },
     {
@@ -771,7 +771,7 @@
       "typeVersion": 1,
       "position": [
         1260,
-        1280
+        1360
       ]
     },
     {
@@ -841,8 +841,8 @@
     {
       "parameters": {
         "content": "## 5. Skriv på issuet: spørgsmål, plan eller fejl",
-        "width": 1180,
-        "height": 660,
+        "width": 1200,
+        "height": 620,
         "color": 7
       },
       "id": "e932da24-8c4a-4505-8404-a3cd46cc16d8",
@@ -850,8 +850,8 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        700,
-        960
+        680,
+        1080
       ]
     }
   ],
