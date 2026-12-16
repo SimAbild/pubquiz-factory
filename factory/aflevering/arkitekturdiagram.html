@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>Arkitekturdiagram: Pubquiz Factory</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.4pt; line-height: 1.45; color: #1b1a17; }
+  h1 { font-size: 17pt; margin: 0 0 2px; }
+  .sub { color: #6b6358; margin: 0 0 8px; }
+  h2 { font-size: 11.5pt; margin: 12px 0 3px; color: #9a3412; }
+  h3 { font-size: 10.4pt; margin: 8px 0 2px; }
+  p { margin: 3px 0 5px; }
+  ul, ol { margin: 2px 0 5px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 4px 0 6px; }
+  th, td { border: 1px solid #d9d2c6; padding: 2px 4px; text-align: left; vertical-align: top; }
+  th { background: #f1ece4; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f1ece4; padding: 0 2px; }
+  svg { display: block; margin: 4px auto 2px; }
+  .cap { font-size: 8pt; color: #6b6358; text-align: center; margin: 0 0 4px; }
+  pre { font-family: Consolas, monospace; font-size: 7.4pt; line-height: 1.25; background: #f7f4ee; border: 1px solid #d9d2c6; padding: 5px; white-space: pre-wrap; }
+  .bilag { page-break-before: always; }
+</style>
+</head>
+<body>
+<h1>Arkitekturdiagram: Pubquiz Factory</h1>
+<svg width="680" height="310" viewBox="0 0 764 348" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
+  <defs>
+    <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#44403c"/></marker>
+  </defs>
+  <rect x="10" y="8" width="150" height="46" rx="8" fill="#fde8d7" stroke="#9a3412"/>
+  <text x="85" y="28" text-anchor="middle" font-weight="bold">Mig (admin)</text><text x="85" y="44" text-anchor="middle" font-size="11">godkender og reviewer</text>
+  <rect x="225" y="8" width="84" height="46" rx="8" fill="#f6e7ff" stroke="#9b6bc9"/>
+  <text x="267" y="28" text-anchor="middle" font-weight="bold">Gemini</text><text x="267" y="44" text-anchor="middle" font-size="11">laver planen</text>
+  <rect x="319" y="8" width="150" height="46" rx="8" fill="#f6e7ff" stroke="#9b6bc9"/>
+  <text x="394" y="28" text-anchor="middle" font-weight="bold">Neo4j + Ollama</text><text x="394" y="44" text-anchor="middle" font-size="11">finder lignende quizzer</text>
+
+  <rect x="10" y="92" width="150" height="76" rx="10" fill="#f3f4f6" stroke="#6b7280"/>
+  <text x="85" y="118" text-anchor="middle" font-weight="bold">GitHub</text><text x="85" y="136" text-anchor="middle" font-size="11">issues, labels,</text><text x="85" y="150" text-anchor="middle" font-size="11">kommentarer, PR'er</text>
+  <rect x="225" y="92" width="170" height="76" rx="10" fill="#e8f1fb" stroke="#6b8fc9"/>
+  <text x="310" y="118" text-anchor="middle" font-weight="bold">n8n (min PC)</text><text x="310" y="136" text-anchor="middle" font-size="11">Flyt kort: styrer tilstandene</text><text x="310" y="150" text-anchor="middle" font-size="11">Refine: AI-trinnet</text>
+  <rect x="465" y="92" width="130" height="76" rx="10" fill="#f3f4f6" stroke="#6b7280"/>
+  <text x="530" y="118" text-anchor="middle" font-weight="bold">Runner</text><text x="530" y="136" text-anchor="middle" font-size="11">GitHub Actions</text><text x="530" y="150" text-anchor="middle" font-size="11">runner.yml</text>
+  <rect x="640" y="92" width="114" height="76" rx="10" fill="#f6e7ff" stroke="#9b6bc9"/>
+  <text x="697" y="118" text-anchor="middle" font-weight="bold">Claude Code</text><text x="697" y="136" text-anchor="middle" font-size="11">coding-agent</text><text x="697" y="150" text-anchor="middle" font-size="11">branch issue-N</text>
+
+  <g stroke="#44403c" stroke-width="1.4" fill="none" marker-end="url(#a)">
+    <path d="M85,54 L85,92"/>
+    <path d="M267,92 L267,54"/>
+    <path d="M394,92 L394,54"/>
+    <path d="M160,118 L225,118"/>
+    <path d="M225,144 L160,144"/>
+    <path d="M395,130 L465,130"/>
+    <path d="M595,130 L640,130"/>
+    <path d="M697,168 L697,200 L85,200 L85,170"/>
+  </g>
+  <g font-size="10" font-weight="bold" fill="#44403c" text-anchor="middle">
+    <circle cx="192" cy="110" r="8" fill="#fff" stroke="#44403c"/><text x="192" y="114">1</text>
+    <circle cx="192" cy="152" r="8" fill="#fff" stroke="#44403c"/><text x="192" y="156">2</text>
+    <circle cx="430" cy="122" r="8" fill="#fff" stroke="#44403c"/><text x="430" y="126">3</text>
+    <circle cx="618" cy="122" r="8" fill="#fff" stroke="#44403c"/><text x="618" y="126">4</text>
+    <circle cx="300" cy="200" r="8" fill="#fff" stroke="#44403c"/><text x="300" y="204">5</text>
+  </g>
+
+  <text x="10" y="232" font-size="11" font-weight="bold">Boardets tilstande</text>
+  <g font-size="10" text-anchor="middle">
+    <rect x="10" y="240" width="96" height="40" rx="6" fill="#fde8d7" stroke="#9a3412"/><text x="58" y="264">Ideas</text>
+    <rect x="118" y="240" width="96" height="40" rx="6" fill="#f6e7ff" stroke="#9b6bc9"/><text x="166" y="264">Refining</text>
+    <rect x="226" y="240" width="96" height="40" rx="6" fill="#fde8d7" stroke="#9a3412"/><text x="274" y="258">Ready for</text><text x="274" y="270">approval</text>
+    <rect x="334" y="240" width="96" height="40" rx="6" fill="#fde8d7" stroke="#9a3412"/><text x="382" y="264">Approved</text>
+    <rect x="442" y="240" width="96" height="40" rx="6" fill="#f6e7ff" stroke="#9b6bc9"/><text x="490" y="264">Building</text>
+    <rect x="550" y="240" width="96" height="40" rx="6" fill="#fde8d7" stroke="#9a3412"/><text x="598" y="264">Your QA</text>
+    <rect x="658" y="240" width="96" height="40" rx="6" fill="#fde8d7" stroke="#9a3412"/><text x="706" y="264">Done</text>
+  </g>
+  <g stroke="#44403c" stroke-width="1.2" fill="none" marker-end="url(#a)">
+    <path d="M106,260 L118,260"/><path d="M214,260 L226,260"/><path d="M322,260 L334,260"/><path d="M430,260 L442,260"/><path d="M538,260 L550,260"/><path d="M646,260 L658,260"/>
+  </g>
+  <text x="10" y="302" font-size="11" fill="#6b6358">Orange: jeg handler. Lilla: en AI-model arbejder. Blå: n8n.</text><text x="10" y="320" font-size="11" fill="#6b6358">Ved spørgsmål eller fejl bruges også Waiting for you og Stuck.</text>
+</svg>
+<p class="cap">Pubquiz Factory: de fire dele (GitHub, n8n, runner og coding-agent) med Gemini, Ollama og Neo4j som støtte, og boardets tilstande.</p>
+<ol>
+<li>Flyt kort læser issues og kommentarer fra GitHub.</li>
+<li>n8n sætter labels og skriver planen eller spørgsmål som kommentar.</li>
+<li>n8n starter runneren for ét godkendt kort ad gangen.</li>
+<li>Runneren starter Claude Code med specifikationen.</li>
+<li>Claude Code committer, pusher og opretter pull requesten.</li>
+</ol>
+<h2 style="page-break-before: always">Flowet for en ny quiz</h2>
+<svg width="680" height="440" viewBox="0 0 764 494" xmlns="http://www.w3.org/2000/svg" font-family="Arial"><defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#44403c"/></marker></defs><g font-size="11" font-weight="bold" fill="#44403c"><text x="44" y="16">Hvem</text><text x="196" y="16">Hvad sker der? (eksempel)</text><text x="612" y="16">Kortet står i</text></g><path d="M25,60 L25,78" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="50" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="54" text-anchor="middle" font-size="11" font-weight="bold">1</text><rect x="44" y="36" width="140" height="28" rx="6" fill="#fde8d7" stroke="#9a3412"/><text x="114" y="54" text-anchor="middle" font-size="11" font-weight="bold">Mig</text><text x="196" y="48" font-size="11">Opretter issue:</text><text x="196" y="61" font-size="11">"Tilføj Alexandra Hus Kapiche, hver onsdag kl. 19:00"</text><rect x="604" y="36" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="54" text-anchor="middle" font-size="11">Ideas</text><path d="M25,98 L25,116" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="88" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="92" text-anchor="middle" font-size="11" font-weight="bold">2</text><rect x="44" y="74" width="140" height="28" rx="6" fill="#e8f1fb" stroke="#6b8fc9"/><text x="114" y="92" text-anchor="middle" font-size="11" font-weight="bold">Flyt kort (n8n)</text><text x="196" y="86" font-size="11">Hvert minut: ser nyt kort i Ideas,</text><text x="196" y="99" font-size="11">sætter Refining og kalder Refine</text><rect x="604" y="74" width="150" height="28" rx="14" fill="#f6e7ff" stroke="#9b6bc9"/><text x="679" y="92" text-anchor="middle" font-size="11">Refining</text><path d="M25,136 L25,154" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="126" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="130" text-anchor="middle" font-size="11" font-weight="bold">3</text><rect x="44" y="112" width="140" height="28" rx="6" fill="#f6e7ff" stroke="#9b6bc9"/><text x="114" y="130" text-anchor="middle" font-size="11" font-weight="bold">Refine (n8n + Gemini)</text><text x="196" y="124" font-size="11">Gemini laver udkast. Ollama og Neo4j søger lignende</text><text x="196" y="137" font-size="11">quizzer (findes Kapiche allerede?). Gemini skriver planen</text><rect x="604" y="112" width="150" height="28" rx="14" fill="#f6e7ff" stroke="#9b6bc9"/><text x="679" y="130" text-anchor="middle" font-size="11">Refining</text><path d="M25,174 L25,192" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="164" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="168" text-anchor="middle" font-size="11" font-weight="bold">4</text><rect x="44" y="150" width="140" height="28" rx="6" fill="#f6e7ff" stroke="#9b6bc9"/><text x="114" y="168" text-anchor="middle" font-size="11" font-weight="bold">Refine</text><text x="196" y="162" font-size="11">Poster planen som kommentar:</text><text x="196" y="175" font-size="11">ny quiz, onsdag kl. 19:00</text><rect x="604" y="150" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="168" text-anchor="middle" font-size="11">Ready for approval</text><path d="M25,212 L25,230" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="202" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="206" text-anchor="middle" font-size="11" font-weight="bold">5</text><rect x="44" y="188" width="140" height="28" rx="6" fill="#fde8d7" stroke="#9a3412"/><text x="114" y="206" text-anchor="middle" font-size="11" font-weight="bold">Mig</text><text x="196" y="206" font-size="11">Læser planen og trækker kortet til Approved</text><rect x="604" y="188" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="206" text-anchor="middle" font-size="11">Approved</text><path d="M25,250 L25,268" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="240" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="244" text-anchor="middle" font-size="11" font-weight="bold">6</text><rect x="44" y="226" width="140" height="28" rx="6" fill="#e8f1fb" stroke="#6b8fc9"/><text x="114" y="244" text-anchor="middle" font-size="11" font-weight="bold">Flyt kort (n8n)</text><text x="196" y="238" font-size="11">Næste minut: ældste godkendte kort, intet i Building.</text><text x="196" y="251" font-size="11">Starter runneren og sætter Building</text><rect x="604" y="226" width="150" height="28" rx="14" fill="#f6e7ff" stroke="#9b6bc9"/><text x="679" y="244" text-anchor="middle" font-size="11">Building</text><path d="M25,288 L25,306" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="278" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="282" text-anchor="middle" font-size="11" font-weight="bold">7</text><rect x="44" y="264" width="140" height="28" rx="6" fill="#f3f4f6" stroke="#6b7280"/><text x="114" y="282" text-anchor="middle" font-size="11" font-weight="bold">Runner (Actions)</text><text x="196" y="282" font-size="11">runner.yml starter Claude Code på branchen issue-N</text><rect x="604" y="264" width="150" height="28" rx="14" fill="#f6e7ff" stroke="#9b6bc9"/><text x="679" y="282" text-anchor="middle" font-size="11">Building</text><path d="M25,326 L25,344" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="316" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="320" text-anchor="middle" font-size="11" font-weight="bold">8</text><rect x="44" y="302" width="140" height="28" rx="6" fill="#f6e7ff" stroke="#9b6bc9"/><text x="114" y="320" text-anchor="middle" font-size="11" font-weight="bold">Claude Code</text><text x="196" y="320" font-size="11">Tilføjer Kapiche i quizzes.json og opretter pull requesten</text><rect x="604" y="302" width="150" height="28" rx="14" fill="#f6e7ff" stroke="#9b6bc9"/><text x="679" y="320" text-anchor="middle" font-size="11">Building</text><path d="M25,364 L25,382" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="354" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="358" text-anchor="middle" font-size="11" font-weight="bold">9</text><rect x="44" y="340" width="140" height="28" rx="6" fill="#f3f4f6" stroke="#6b7280"/><text x="114" y="358" text-anchor="middle" font-size="11" font-weight="bold">Runner (Actions)</text><text x="196" y="352" font-size="11">Validering, app-tests og sammenligning med planen.</text><text x="196" y="365" font-size="11">Skriver resultatet på pull requesten og sætter Your QA</text><rect x="604" y="340" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="358" text-anchor="middle" font-size="11">Your QA</text><path d="M25,402 L25,420" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="392" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="396" text-anchor="middle" font-size="11" font-weight="bold">10</text><rect x="44" y="378" width="140" height="28" rx="6" fill="#fde8d7" stroke="#9a3412"/><text x="114" y="396" text-anchor="middle" font-size="11" font-weight="bold">Mig</text><text x="196" y="396" font-size="11">Reviewer pull requesten og trækker kortet til Done</text><rect x="604" y="378" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="396" text-anchor="middle" font-size="11">Your QA → Done</text><path d="M25,440 L25,458" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="430" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="434" text-anchor="middle" font-size="11" font-weight="bold">11</text><rect x="44" y="416" width="140" height="28" rx="6" fill="#f3f4f6" stroke="#6b7280"/><text x="114" y="434" text-anchor="middle" font-size="11" font-weight="bold">factory-board.yml</text><text x="196" y="434" font-size="11">Merger pull requesten til main</text><rect x="604" y="416" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="434" text-anchor="middle" font-size="11">Done</text><circle cx="25" cy="468" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="472" text-anchor="middle" font-size="11" font-weight="bold">12</text><rect x="44" y="454" width="140" height="28" rx="6" fill="#e8f1fb" stroke="#6b8fc9"/><text x="114" y="472" text-anchor="middle" font-size="11" font-weight="bold">Neo4j – synk quizzer</text><text x="196" y="466" font-size="11">Lægger Kapiche ind i Neo4j (embedding), så fremtidige</text><text x="196" y="479" font-size="11">søgninger kender den. Køres i dag i hånden efter en merge</text><rect x="604" y="454" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="472" text-anchor="middle" font-size="11">Done</text></svg>
+<p class="cap">Eksempel på flowet for en ny quiz: hvem handler, og hvor kortet står. Ved et spørgsmål fra Refine eller agenten går kortet i stedet til Waiting for you, og ved fejl til Stuck.</p>
+</body>
+</html>

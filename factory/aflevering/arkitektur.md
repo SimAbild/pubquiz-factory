@@ -1,7 +1,5 @@
 # Arkitektur — Pubquiz Factory
 
-> Udkast lavet af Claude ud fra den fabrik, der kører i dag (2026-12-02). Gå det igennem, og ret ord og pile, så det passer med din egen forklaring.
-
 ## 1. Overblik: hvem taler med hvem
 
 ```mermaid
