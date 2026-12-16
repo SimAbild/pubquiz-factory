@@ -41,7 +41,7 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 ### AI-agenter: fabrikken (factory-project v2)
 
 - **Basic A ✅:** n8n spørger boardet og sætter tilstande. AI-trinnet Refine (Gemini, egen prompt) laver planen og stiller spørgsmål som kommentar. Agenten kan startes i hånden med `scripts/start-agent.ps1 -Issue N` på branchen `issue-N`. Resultatet er en PR.
-- **Basic B ✅:** n8n "Samtale" starter runneren (`runner.yml`) for ét Approved-kort ad gangen (Building). Spørgsmål → Waiting for you → svar → Approved. Fabrikken opretter PR'en. Stuck ved fejl eller over 30 min. Kun kort og kommentarer fra Simon tæller.
+- **Basic B ✅:** n8n "Flyt kort" starter runneren (`runner.yml`) for ét Approved-kort ad gangen (Building). Spørgsmål → Waiting for you → svar → Approved. Fabrikken opretter PR'en. Stuck ved fejl eller over 30 min. Kun kort og kommentarer fra Simon tæller.
 - **Intet merges uden review** (Simon, 2026-12-14: auto-merge slået fra): alle PR'er går til Your QA og merges, når Simon trækker kortet til Done. Runneren kører validering, app-tests og sammenligning med planen og skriver resultatet på PR'en (PR #47).
 - **Advanced:**
   - "Check the agent's work" er delvist lavet: runneren validerer og sammenligner med planen, sætter Stuck ved rød validering og Flagged ved ændringer i `.github/` eller `scripts/`. **Mangler:** det rigtige resultat på selve PR'en. Der findes ingen app-tests.
@@ -60,8 +60,8 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
     | #21 Nordvest ølbar | #24 |
     | #27 Cucaracha Bar ("Golles Quiz") | #29 |
     | #31 Rabalder Bar | #32 |
-    | #33 Café Halvvejen | venter |
-    | Rettelse: Golles Quiz → "Cucaracha Bar – Golle's Quiz" | venter |
+    | #33 Café Halvvejen | #48 |
+    | #50 Rettelse: Golles Quiz → "Cucaracha Bar – Golle's Quiz" | #51 |
 
   - Rapport på højst 5 sider: arkitektur og valg af agent og model (evner, pris, grænser), spec-template og designvalg, prompten med designvalg og et eksempel på output, implementering, evaluering (hvor det virkede, hvor det stoppede, hvor Simon greb ind), rettigheder og sikkerhed (hvad agenten må uden Simon), refleksion og videre arbejde. Begrund runneren (`runner.yml` + claude-code-action i stedet for et selvbygget program), og beskriv, hvordan Claude Code er brugt til at bygge fabrikken.
   - Repoet skal være public ✅ (afleveres som link).
@@ -98,45 +98,61 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 - **Metoden skal efterligne Jons Colab `XGBoost_Bank.ipynb`** (lektion 9, https://colab.research.google.com/drive/1s77DdJXTtB6QYrbtj6F3A0CzOMIuYQCJ):
   load CSV → `dropna` → features + `get_dummies` → `train_test_split(test_size=0.2, random_state=42)` → `DecisionTreeClassifier(max_depth=4, min_samples_split=10)` → `classification_report` + feature importance → `XGBClassifier(objective="binary:logistic", n_estimators=100, learning_rate=0.1, max_depth=4)` → confusion matrix → forudsigelse.
   Ændringer følger samme trin og kald. Ekstra afsnit kommer kun oven på. Python i Colab.
-- **Problemet (Simon, 2026-12-13):** Suggest-knappen skal anbefale en quiz. Målet er derfor "kan brugeren lide quizzen?" (rating 4–5) ud fra brugerens logbog (det afløser "kommer brugeren næste måned?"). Koden er ikke ændret endnu, se `docs/claude/plan-aflevering.md`.
+- **Problemet (Simon, 2026-12-13):** Suggest-knappen skal anbefale en quiz. Målet er derfor `likes_quiz` (rating 4–5) ud fra brugerens logbog.
 - **Hvorfor decision tree (Simon):**
-  - Dataene er en tabel med få, forståelige features: tag-match, brugerens rating af quizzer med samme tags, quizzens gennemsnitsrating, pris, ugedag og "været der før".
+  - Dataene er en tabel med få, forståelige features: tag-match, brugerens rating af quizzer med samme tags, pris og ugedag.
   - Målet er ja/nej, altså klassifikation ligesom bankkunde-eksemplet fra lektion 9.
   - Træet kan tegnes, så Simon kan vise og forklare, hvilke spørgsmål modellen stiller.
-- **Datasættet:**
-  - Quizzerne er rigtige (`app/data/quizzes.json`). Brugerne og logbøgerne er simulerede: 100 brugere med typerne konkurrence, hygge og budget, ca. 900 rækker.
-  - Afleveringen skal sige tydeligt, at dataene er simulerede, hvilke regler scriptet bruger, og at næste skridt er rigtige brugerdata, når appen har brugere.
-  - **Regel mod data leakage:** features bygges kun ud fra logbogen indtil nu, og target er næste måned. `user_type`, `user_id` og `quiz_id` er ikke features. `user_type` bruges kun til at tjekke, om modellen fandt typerne.
-  - **Rigtige data (underviserens råd):** 15 personer rater hver 5 quizzer = 75 rækker (person · quiz · rating 1–5). Det er i den lave ende, men løfter projektet, så Simon skaffer dem. Det nuværende target `attends_next_month` kræver en "næste måned", som ratings ikke har. Simon vurderer og retter selv target og features.
-- **Ikke afklaret med underviseren:** om metoden (decision tree/XGBoost) er godkendt, selvom den ikke står på listen.
-- **Filer i `ml/`:**
-  - `simulate_data.py`: læser quizzerne og laver datasættet (`python ml/simulate_data.py`, seed 42, giver altid samme data).
-  - `pubquiz_interactions.csv`: datasættet (918 rækker, target `attends_next_month`).
-  - `pubquiz_decision_tree.ipynb`: notebooken til Colab. Den henter CSV'en fra `https://raw.githubusercontent.com/SimAbild/pubquiz-factory/main/ml/pubquiz_interactions.csv`.
-- Status: decision tree (dybde 4) slår begge baselines. XGBoost er dårligere, fordi der er for få rækker.
+- **Barebones (Simon, 2026-12-14):** kun det, eksamen kræver. Ingen simulerede data, baselines eller ekstra afsnit.
+- **Data:** `ml/real_ratings.csv` (15 personer × 5 quizzer) + `app/data/quizzes.json`. `ml/real_users.csv` giver featuren `priority_match`.
+- **Notebook:** `ml/quiz_recommendation.ipynb` (alt i én fil, følger Jons `XGBoost_Bank.ipynb`). Én rating = én række, features fra personens øvrige ratings. Delt på rækker med Jons `train_test_split` (Simon: notebooken skal matche Jons).
+- Testdata: tree og XGBoost 87 % accuracy, også uden `priority_match`. På main (PR #53 og #54). Aflevering: `aflevering/ml.md`.
 
 ## Overlevering
 
-Seneste session: 2026-12-08. Skærmmapperne (PR #46) og fanen "Quizzes" er på main. Mappereglen står i `app/src/README.md`. Simon har IntelliJ-scopes med farver for adresser, ui, hooks, logic og api.
+Seneste session: 2026-12-15. **Fabrikken ✅ og ML ✅** (PR #53 og #54 på main). Alle 6 opgaver er merget (PR #17, #24, #29, #32, #48, #51). Appens koderettelser er merget (PR #55–#57).
 
-**Aflevering fredag 2026-12-18 kl. 12.** Følg `docs/claude/plan-aflevering.md` (godkendt 2026-12-13). Den går forud for rækkefølgen i faserne nedenfor.
+### I morgen tidlig (onsdag 2026-12-16): start her
 
-**Mandag 14/12 ✅ fabrikken er færdig:** 6 opgaver er Done (#3, #21, #27, #31, #33, #50), testresultatet står på PR'en, og prompten passer til appen (PR #49). **Næste: tirsdag, rapporten** (planen). Rapporten skal have med: auto-merge slået fra, og Simons indgriben på #50 (Refine kopierede en stavefejl fra titlen, og reviewet fangede den).
+1. **Spørg underviseren i vejledningen** (AI Agenter): spørgsmålene står i `docs/claude/spoergsmaal-underviser.md`. Vigtigst: tæller bilag med i de 5 sider, og må AI formulere prompten. Skriv svaret ind i den fil bagefter. Ca. 10 min.
+2. **Ret rapporten efter svaret** (`aflevering/ai-rapport.html`, derefter PDF med `"C:/Program Files/Google/Chrome/Application/chrome.exe" --headless=new --disable-gpu --no-pdf-header-footer --print-to-pdf=aflevering/ai-rapport.pdf file:///<fuld sti>/aflevering/ai-rapport.html`). Tæller bilag med: skær Bilag A og C. Må AI ikke formulere prompten: Simon omskriver `factory/prompts/refine-prompt.md`. Tilføj pris og kvote, hvis Simon kender dem. Ca. 20 min.
+3. **Mobile, det sidste praktiske:** telefontest (`npx expo start -c` i `app/`), skærmbilleder i `aflevering/billeder/mobile/`, `aflevering/mobile.md`. Ca. 60 min.
+4. **ML:** Simon læser `aflevering/ml.md`, tjekker formatkravet i Wiseflow, uploader. Spørgeskemaet har svarfrist i dag kl. 18. Ca. 30 min.
+5. **Forståelse:** Simon læser `docs/claude/fabrikken-under-motorhjelmen.html` (start med flowet og tilstandene, åbn nodekortene ét ad gangen) og svarer på "Prøv selv"-spørgsmålene. Derefter "lektion 3" i `docs/claude/roede-traad/`.
 
-Spørg underviserne (ML-metoden, GitHub Actions som "runner", AI-formuleret prompt) og tjek i Wiseflow, om det er én samlet aflevering. "Intake" er kun arkiveret i n8n: slet dens fil efter `export-workflows.ps1`. Mailen i workflow-eksporterne er accepteret (Simon).
+16/12: Rettet i rapporten (PDF lavet igen, 8 sider) og `arkitektur.md`: Claude Code, ikke runneren, opretter PR'en, og auto-merge er væk fra diagrammerne. `fabrikken-under-motorhjelmen.html` afsnit 1 har fået en klik-gennem-visning i 7 trin. Skillen Visualize (github.com/Aaryan1524/Visualize) ligger i `~/.claude/skills/visualize` på denne maskine.
 
-Board og PR'er: ingen åbne opgaver eller PR'er.
+**Afleveringsformat AI Agenter (underviseren, 16/12):** hvert punkt afleveres for sig. Filerne ligger i `aflevering/ai-agenter/` (1 zip + 5 PDF'er). Rapporten er 4 sider uden bilag (`ai-rapport.html`). Template, prompt og opgaver er nu egne PDF'er. Ændres en kildefil, skal PDF'en og zip'en laves igen. Åbent: må AI formulere prompten (ikke bekræftet).
+
+AI Agenter er på main (PR #58, 16/12): `aflevering/ai-agenter/` med Wiseflow-teksten. Ikke committet: `aflevering/mobile.html` og `aflevering/billeder/mobile/` (mobile mangler telefontest).
+
+**Aflevering fredag 2026-12-18 kl. 12** (mål: kl. 10). **Rækkefølge (Simon, 14/12):**
+
+| Dag | Hvad |
+|---|---|
+| Tir 15 | **Alt det praktiske.** Gjort: Mobile-kode (PR #55–#57), AI-rapportens udkast og reader-test, omdøbning til Flyt kort. Resten flyttet til ons 16 (se ovenfor) |
+| Ons 16, tor 17, fre 18 morgen | **Forståelse:** Simon skal kunne forklare, hvad der er lavet, og den røde tråd i alle tre fag. Onsdag er der også vejledning i AI Agenter |
+
+- **Mobile (start her):** koden er merget (PR #55–#57: fejlbeskeder, Top 5s, kalender pr. måned, Save spærret under billedvælgeren). **Mangler:** telefontest (`npx expo start -c`), skærmbilleder i `aflevering/billeder/mobile/` og `aflevering/mobile.md` (`aflevering/mobile.html` ligger ukommitteret).
+- **AI-rapporten:** kun PDF'en afleveres (`aflevering/ai-rapport.pdf`, genereret af `ai-rapport.html` med Chrome headless, plus link til det offentlige repo). Hovedtekst 4 sider + Bilag A (spec-template), B (opgaver med links) og C (prompten) = 8 sider. Reader-testet 15/12. **Åbent til underviseren (onsdag 16/12, `docs/claude/spoergsmaal-underviser.md`):** tæller bilag med i de 5 sider (skær ellers A og C først), og må AI formulere prompten (punktet er ikke bekræftet). Pris og kvote står uden tal i rapporten. Det personlige forklaringsdokument er `docs/claude/fabrikken-under-motorhjelmen.html` (kun til Simon, ikke aflevering).
+- **ML, resten:** Simon læser `aflevering/ml.md` igennem, tjekker formatkravet i Wiseflow og uploader. Spørgeskemaet er valgfrit (svarfrist ons 16/12 kl. 18, Simon retter selv formularen). Træet i Suggest er **ikke** besluttet (anbefaling: spring over).
+- **Fredag:** oprydning i repoet efter planen. `ml.md` bruger `aflevering/billeder/`, som skal blive.
+- **Sådan forklares der (Simon, 14/12):** det praktiske først, forståelsen bagefter. Kort, visuelt, ét skridt ad gangen, koblet til undervisningen. Barebones: intet ekstra uden et ja.
+
+Wiseflow: **3 separate afleveringer**, én pr. fag. Workflowet "Intake" er slettet fra n8n (15/12, databasen). Repoet havde ingen fil for det. Mailen i workflow-eksporterne er accepteret (Simon).
+
+Board og PR'er: ingen åbne PR'er. Kun test-issue #19 (Stuck) er åbent.
 
 **0. Start af sessionen**
-- Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Samtale har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
+- Tjek, at Docker kører (`docker compose -f factory/docker-compose.yml ps`), og at Flyt kort har kørt inden for det seneste minut (Executions i n8n). Ellers `docker compose -f factory/docker-compose.yml restart n8n`.
 - **Giv Claude adgang til hele boardet:** Simon kører `! gh auth refresh -h github.com -s read:project` og logger ind i browseren. Et tidligere forsøg gik ikke igennem. Tjek: `gh project list --owner SimAbild` viser "Pubquiz Factory", og `gh project item-list <nr> --owner SimAbild` viser kortene. Virker det, fjernes "bed om et skærmbillede" under "Sådan arbejder vi".
 
 **Fase 1: gør fabrikken færdig**
-1. **Opgave 5 og 6:**
+1. **Opgave 5 og 6 ✅** (PR #48 og #51 merget, Flyt kort importeret og kørende 15/12 med repoets version, så Refines plan-model er `gemini-3.5-flash`). Resten af dette punkt er historik:
    1. **Opgave 5:** Simon trækker #33 Café Halvvejen fra Ready for approval til Approved → Building inden for ca. 1 min → automatisk merge → Done → kør "Neo4j – synk quizzer".
-   2. "merge" PR #37 (Refine kan rette en quiz) → importér Refine → `publish:workflow --id=Rf3nQzPl4nWrk001` → `docker compose -f factory/docker-compose.yml restart n8n` → tjek under Executions i n8n, at Samtale har kørt inden for det seneste minut.
+   2. "merge" PR #37 (Refine kan rette en quiz) → importér Refine → `publish:workflow --id=Rf3nQzPl4nWrk001` → `docker compose -f factory/docker-compose.yml restart n8n` → tjek under Executions i n8n, at Flyt kort har kørt inden for det seneste minut.
    3. **Opgave 6:** Simon opretter kortet "Ret navnet på Golles Quiz til Cucaracha Bar – Golle's Quiz". Forventet: "✏️ Rettelse" med kun `name` ændret og samme id (`golles-quiz-cucaracha`) → træk til Approved → automatisk merge.
-2. **Plan-modellen tilbage til flash** efter kl. 09, når Gemini-kvoten er nulstillet. n8n kører nu `gemini-3.5-flash-lite` i noden "Gemini (plan)", mens repoet har `gemini-3.5-flash`. Importen i 1.2 tager repoets version. Før kl. 09 sættes noden til lite efter importen.
+2. **Plan-modellen flash ✅** (importen 15/12 tog repoets version `gemini-3.5-flash`).
 3. **Opdatér spec-templaten** med `newTags` og et eksempel på en rettelse.
 4. **Vis resultatet af tjekket på PR'en** (validering + sammenligning med planen), ikke kun på issuet.
    - **App-tests, så runneren har noget at køre:** på en ny branch: `npx expo install jest-expo jest @testing-library/react-native` og et `test`-script i `app/package.json`. Simon skriver den første test selv (fx at QuizCard viser navn og starttid), og skillen `react-native-testing` hjælper. Claude kobler `npm test` på runnerens validering.
@@ -167,7 +183,7 @@ Board og PR'er: ingen åbne opgaver eller PR'er.
 1. Kør notebooken i Colab (Fil → Upload notesbog).
 2. Saml de rigtige ratings (15 personer × 5 quizzer). Spørg underviseren, om metoden er godkendt.
 3. Skærmbilleder med forklaringer til Wiseflow: det tegnede træ (som ekstra afsnit kan det tegnes med `dtreeviz`, som viser fordelingen i hver node: `!pip install dtreeviz` i Colab; Simon skriver koden), dybde-sammenligningen, confusion matrices, sammenligningstabellen og anbefalingerne.
-4. Valgfrit: flere brugere (`NUMBER_OF_USERS`). Før `simulate_data.py` køres igen: PR #35 har fjernet tagget `No sign-up`, så fjern det fra `casual`. Husk også, at #33 giver 18 quizzer, og at PR #42 har ændret quizdataene (fx Farfars om onsdagen). Tallene ændrer sig.
+4. Valgfrit: flere rigtige personer i `ml/real_ratings.csv`. Kør notebooken igen og ret tallene i konklusionen.
 5. Få anbefalingerne ud til Suggest-knappen (erstatter den midlertidige regel i `suggestionMatching.js` via `fetchSuggestion` i `app/src/features/logbook/api/suggestionService.js`). Ikke besluttet: publicér modellen på en webserver (ML-ekstraopgaven), eller kør træet i appen.
 
 **Åbne beslutninger (Simon)**
@@ -182,15 +198,15 @@ Board og PR'er: ingen åbne opgaver eller PR'er.
 
 **Simons huskeliste**
 - Fjern valgmuligheden `Questions for you` i Factory-feltet (Settings → Planning → Issue fields → Factory).
-- Slet workflowet "Intake" og credentialen "Intake-nøgle" i n8n **før** næste `export-workflows.ps1`.
+- Slet credentialen "Intake-nøgle" i n8n (workflowet er allerede slettet).
 - Fjern `INTAKE_KEY` fra `factory/.env`.
 
 **Maskineskift (bærbar ↔ stationær)**
 - **Ny maskine:** installer Docker Desktop, Node.js LTS og Git → `git clone` → kopiér `factory/.env` manuelt (aldrig i Git; skabelon `factory/.env.example`) → `powershell -ExecutionPolicy Bypass -File scripts\setup.ps1` → opret ejerkonto i n8n → `scripts\import-workflows.ps1` → opret credentials inde fra hver node ("Create new credential"): Gemini, Neo4j Basic Auth (`neo4j` / NEO4J_PASSWORD) og GitHub API (fine-grained token, rettigheder i guiden linje 163, inkl. Actions: Read and write) → kopiér `app/.env.local` manuelt (Firebase-config, aldrig i Git) → `npm ci` i `app/` → `npx expo start` → ADHD-pluginnet: `claude plugin marketplace add ayghri/i-have-adhd` → `claude plugin install i-have-adhd@i-have-adhd` → Firebase til Claude: `claude plugin marketplace add firebase/agent-skills` → `claude plugin install firebase@firebase` → `npx -y firebase-tools@15.32.1 login` i et eget PowerShell-vindue (spørgsmålene kan ikke besvares via `!`). → kopiér afsnittet "Filfordeling" fra den globale `~/.claude/CLAUDE.md` → installér skills (se næste punkt).
 - **Skills (stationæren har dem, bærbaren mangler dem én gang):** Claude henter med `git clone --depth 1` og kopierer mapperne til `~/.claude/skills/` (aldrig i projektets `.claude/`, så coding-agenten ikke ser dem): `czlonkowski/n8n-skills` → `skills/n8n-expression-syntax`, `n8n-code-javascript`, `n8n-error-handling`, `n8n-workflow-patterns` · `callstackincubator/agent-skills` → `plugins/vendored/.agents/skills/react-native-testing` · `anthropics/skills` → `skills/doc-coauthoring`.
-- **Før skift:** `scripts\export-workflows.ps1` → commit → push → `unpublish:workflow --id=SamtaleWorkflow1` (Samtale er det eneste workflow, der poller, og må kun køre på én maskine).
-- **Efter skift:** `git pull` → `npm ci` i `app/` → `scripts\import-workflows.ps1` → vælg credentials i noderne igen ("Neo4j – synk quizzer": Neo4j; "Refine": Neo4j, Gemini og GitHub; "Samtale": GitHub i "Hent åbne issues", "Start runneren" og de tre "Sæt …"-noder) → `publish:workflow --id=Rf3nQzPl4nWrk001` (Refine **først**) → `publish:workflow --id=SamtaleWorkflow1` → `docker compose -f factory/docker-compose.yml restart n8n` → tjek efter 1–2 min under Executions, at Samtale har kørt → kør "Neo4j – synk quizzer" én gang.
-- `import:workflow` afpublicerer, og n8n starter ikke altid Samtales timer igen uden genstart. `list:workflow --active=true` viser kun databasen, ikke om timeren kører.
+- **Før skift:** `scripts\export-workflows.ps1` → commit → push → `unpublish:workflow --id=SamtaleWorkflow1` (Flyt kort er det eneste workflow, der poller, og må kun køre på én maskine).
+- **Efter skift:** `git pull` → `npm ci` i `app/` → `scripts\import-workflows.ps1` → vælg credentials i noderne igen ("Neo4j – synk quizzer": Neo4j; "Refine": Neo4j, Gemini og GitHub; "Flyt kort": GitHub i "Hent åbne issues", "Start runneren" og de tre "Sæt …"-noder) → `publish:workflow --id=Rf3nQzPl4nWrk001` (Refine **først**) → `publish:workflow --id=SamtaleWorkflow1` → `docker compose -f factory/docker-compose.yml restart n8n` → tjek efter 1–2 min under Executions, at Flyt kort har kørt → kør "Neo4j – synk quizzer" én gang.
+- `import:workflow` afpublicerer, og n8n starter ikke altid timeren i Flyt kort igen uden genstart. `list:workflow --active=true` viser kun databasen, ikke om timeren kører.
 - Porte (kun 127.0.0.1): n8n **15678**, Neo4j **17474** (HTTP) / **17687** (Bolt). Compose-projektnavnet er `pubquiz-factory`, og volumes hedder `factory_*`.
 - Credentials skal vælges igen efter import, fordi id'erne er forskellige på de to maskiner (udskudt). Forslag: flyt dem krypteret med `n8n export:credentials` / `import:credentials`. Forklar Simon, hvad `N8N_ENCRYPTION_KEY` bruges til, samtidig.
 

@@ -11,6 +11,19 @@ Alle tre fag i eksamensprojektet skal afleveres fredag kl. 12. Vi tager ét fag 
 | Tor 17 | Mobile | Skærmbilleder + forklaringer på GitHub |
 | Fre 18 | Buffer | **Afleveret kl. 10** |
 
+## Ny rækkefølge (Simon, 14/12): alt praktisk før tekst
+Går forud for tabellen ovenfor. Indholdet i afsnittene nedenfor gælder stadig.
+
+| Dag | Hvad |
+|---|---|
+| Man 14 | Fabrikken ✅ og ML ✅ |
+| Tir 15 | Alt det praktiske: Mobile-kode, telefontest, PR, skærmbilleder, `mobile.md`, udkast til AI-rapporten |
+| Ons 16 | Forståelse + vejledning i AI Agenter |
+| Tor 17 | Forståelse + rapporten skrives færdig |
+| Fre 18 | Forståelse om morgenen, oprydning, **afleveret kl. 10** (3 afleveringer i Wiseflow) |
+
+**ML blev anderledes end afsnittet "Onsdag: ML" nedenfor:** én notebook (`ml/quiz_recommendation.ipynb`) efter Jons Colab, kun rigtige data, og intet træ i appen.
+
 ## Krav og status
 
 **AI** (tjekket mod [projektbeskrivelsen](https://vogelsang.github.io/AI-Agenter-E2026-public/projects/factory-project.html); afleveres i Wiseflow som rapport + repo-link)
@@ -39,7 +52,7 @@ Projektets kerne: *du skriver en specifikation, agenten bygger, og du styrer, hv
 
 **Beslut først (du):** skal auto-merge slås fra, så alle PR'er går til Your QA? **Anbefaling: ja**, fordi Basic A siger "intet merges uden dit review". Siger du nej, begrundes det i rapporten (reviewet sker på planen).
 
-1. **09:00** (begge, 30 min): start Docker, tjek Samtale. "merge" PR #38 og #37, importér Refine (trinene står i `CLAUDE.md`, Fase 1 punkt 1.2).
+1. **09:00** (begge, 30 min): start Docker, tjek Flyt kort. "merge" PR #38 og #37, importér Refine (trinene står i `CLAUDE.md`, Fase 1 punkt 1.2).
 2. **Du (2 t):** omskriv `factory/prompts/refine-prompt.md` med egne ord ud fra `aflevering/prompt-regler.md`. Claude lægger den ind i n8n og tester.
 3. **Du (30 min):** opgave 5: #33 → Approved. Opgave 6: kortet med rettelsen af Golles Quiz.
 4. **Claude (3 t):**

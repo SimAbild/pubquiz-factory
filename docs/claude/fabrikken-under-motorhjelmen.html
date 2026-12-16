@@ -1,0 +1,979 @@
+<!DOCTYPE html><html lang="da"><head><meta charset="utf-8"><title>Fabrikken under motorhjelmen</title><style>
+:root{--bg:#faf8f4;--ink:#1b1a17;--mute:#6b6358;--line:#d9d2c6;--acc:#9a3412}
+*{box-sizing:border-box}
+body{margin:0;font-family:Segoe UI,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.5}
+header{padding:22px 32px;border-bottom:1px solid var(--line);background:#fff}
+header h1{margin:0 0 4px;font-size:24px}
+header p{margin:2px 0;color:var(--mute)}
+.wrap{display:flex}
+nav{position:sticky;top:0;align-self:flex-start;height:100vh;overflow:auto;width:250px;flex:none;padding:16px 14px;border-right:1px solid var(--line);background:#fff;font-size:13px}
+nav a{display:block;padding:3px 6px;color:var(--ink);text-decoration:none;border-radius:4px}
+nav a:hover{background:#f1ece4}
+nav .sub{padding-left:16px;color:var(--mute)}
+main{flex:1;min-width:0;padding:10px 32px 80px}
+h2{margin:34px 0 6px;font-size:21px;color:var(--acc);border-bottom:2px solid var(--line);padding-bottom:4px}
+h3{margin:24px 0 4px;font-size:17px}
+h4{margin:18px 0 4px;font-size:15px}
+h5{margin:10px 0 3px;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--mute)}
+.lead{background:#fff;border:1px solid var(--line);border-left:5px solid var(--acc);padding:10px 14px;border-radius:6px;margin:10px 0}
+.scroll{overflow:auto;border:1px solid var(--line);background:#fff;border-radius:8px;padding:8px;margin:8px 0}
+details{background:#fff;border:1px solid var(--line);border-radius:8px;margin:6px 0;padding:0}
+details>summary{cursor:pointer;padding:7px 12px;list-style:none}
+details>summary::-webkit-details-marker{display:none}
+details>summary:before{content:"▸ ";color:var(--mute)}
+details[open]>summary:before{content:"▾ "}
+details[open]>summary{border-bottom:1px solid var(--line);background:#fcfaf6}
+details>*:not(summary){margin-left:14px;margin-right:14px}
+details>p{margin-top:8px}
+.chip{display:inline-block;border:1px solid;border-radius:10px;padding:0 8px;font-size:11px;font-weight:600}
+.mono{font-family:Consolas,monospace;font-size:11px;color:var(--mute)}
+code{font-family:Consolas,monospace;font-size:12px;background:#f1ece4;padding:0 3px;border-radius:3px}
+pre{font-family:Consolas,monospace;font-size:12px;line-height:1.45;background:#1f2430;color:#e6e6e6;padding:10px 12px;border-radius:6px;overflow:auto;margin-top:8px;margin-bottom:0;white-space:pre}
+.expl{background:#eefaf0;border-left:4px solid #2f7d4a;padding:7px 11px;margin:0 14px 12px 14px;border-radius:0 6px 6px 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:10px}
+table{border-collapse:collapse;width:100%;font-size:13px;background:#fff}
+th,td{border:1px solid var(--line);padding:4px 8px;text-align:left;vertical-align:top}
+th{background:#f1ece4}
+table.kv th{width:34%;font-weight:600}
+table.kv code{white-space:pre-wrap;word-break:break-word}
+.example{margin:8px 14px 12px 14px;background:#fffdf3;border:1px solid #e8dfa8;border-radius:6px;padding:9px 12px}
+.legend span{margin-right:10px}
+.job{margin:10px 0 2px;color:var(--mute)}
+.q{background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px 12px;margin:6px 0}
+svg a{cursor:pointer}
+svg.seq{width:100%;height:auto}
+@media(max-width:900px){nav{display:none}.two{grid-template-columns:1fr}}
+</style></head><body>
+<header><h1>Fabrikken under motorhjelmen</h1><p>Personligt overblik til Simon: hvad der sker, hvilken node eller fil der gør det, og hvordan koden er bygget. Genereret fra de rigtige filer i repoet (<code>factory/n8n-workflows</code>, <code>.github/workflows</code>, <code>scripts</code>, <code>factory/agent</code>).</p><p>Sådan bruger du det: <b>1)</b> se det store flow, <b>2)</b> klik ind på et workflow, <b>3)</b> åbn nodekortene og kodeforklaringerne ét ad gangen, <b>4)</b> svar på spørgsmålene nederst i hver del.</p></header>
+<div class="wrap"><nav><a href="#s1">1. Hele flowet</a><a href="#s2">2. Tilstande</a><a href="#s3">3. Flyt kort</a><a href="#s4">4. Refine</a><a href="#s5">5. Neo4j – synk quizzer</a><a href="#s6">6. Runner og Actions</a><a href="#s7">7. Agentens regler</a><a href="#s8">8. Scripts</a><a href="#s9">9. Datastrukturer</a><a href="#s10">10. Ordliste</a></nav><main>
+
+<h2 id="s1">1. Hele flowet i et eksempel</h2>
+<div class="lead">Eksempel (illustrativt, ikke en rigtig kørsel): <b>"Tilføj Alexandra Hus Kapiche, hver onsdag kl. 19:00"</b>. Klik <b>Næste</b>, gæt svaret, og tryk <b>Vis svaret</b>. Alle kald i detaljer er foldet sammen nedenunder.</div>
+<div id="trin">
+<style>
+#trin{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px;margin:12px 0}
+#trin .aktorer{display:flex;flex-wrap:wrap;gap:8px}
+#trin .aktor{flex:1;min-width:110px;text-align:center;padding:12px 6px;border:2px solid var(--line);border-radius:8px;opacity:.35;font-weight:600}
+#trin .aktor.aktiv{opacity:1;border-color:var(--acc);background:#fde8d7}
+#trin .tekst{font-size:19px;margin:16px 0;min-height:88px}
+#trin .kort{display:flex;flex-wrap:wrap;gap:6px;font-size:12px}
+#trin .kort span{padding:3px 10px;border:1px solid var(--line);border-radius:12px;color:var(--mute)}
+#trin .kort span.aktiv{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700}
+#trin .knapper{display:flex;gap:8px;margin-top:16px;align-items:center}
+#trin button{font:inherit;padding:8px 18px;border:1px solid var(--acc);border-radius:6px;background:#fff;color:var(--acc);cursor:pointer}
+#trin button:disabled{opacity:.3;cursor:default}
+</style>
+<div class="aktorer"></div>
+<div class="tekst" aria-live="polite"></div>
+<div class="kort"></div>
+<div class="knapper"><button type="button" data-ret="-1">Tilbage</button><button type="button" data-ret="1">Næste</button><span class="mono"></span></div>
+</div>
+<script>
+(function(){
+var aktorer=['Mig','Flyt kort','Refine','GitHub Actions (runner)','Claude Code'];
+var tilstande=['Ideas','Refining','Ready for approval','Approved','Building','Your QA','Done'];
+var trin=[
+ {hvem:[0],staar:0,tekst:'<b>Jeg opretter et kort:</b> "Tilføj Alexandra Hus Kapiche, hver onsdag kl. 19:00".',gaet:'Kortet ligger i Ideas. Hvem opdager det?'},
+ {hvem:[1],staar:1,tekst:'<b>Flyt kort</b> spørger GitHub hvert minut, ser det nye kort, sætter Refining og kalder Refine.',gaet:'Hvem skriver planen, og hvad skal den først finde ud af?'},
+ {hvem:[2],staar:2,tekst:'<b>Refine</b> laver et udkast (Gemini), søger efter lignende quizzer (Ollama + Neo4j) og skriver planen som kommentar.',gaet:'Planen er klar. Hvem må godkende den?'},
+ {hvem:[0],staar:3,tekst:'<b>Jeg læser planen</b> og trækker kortet til Approved. factory-board.yml sætter labelen.',gaet:'Hvem starter bygningen, og hvor mange kort bygges ad gangen?'},
+ {hvem:[1,3,4],staar:4,tekst:'<b>Flyt kort</b> starter runneren for ét kort. Inde i runneren retter <b>Claude Code</b> filen, committer, pusher og opretter pull requesten.',gaet:'Agenten er færdig. Hvem tjekker dens arbejde?'},
+ {hvem:[3],staar:5,tekst:'<b>Runneren</b> validerer, kører app-tests og sammenligner med planen. Grønt giver Your QA, rødt giver Stuck.',gaet:'Alt er grønt. Bliver det merget automatisk?'},
+ {hvem:[0],staar:6,tekst:'<b>Nej. Jeg reviewer</b> pull requesten og trækker kortet til Done. factory-board.yml merger. Bagefter kører jeg Neo4j-synken i hånden.',gaet:''}
+];
+var rod=document.getElementById('trin'),nr=0,gaetter=false;
+var tekst=rod.querySelector('.tekst'),knapper=rod.querySelectorAll('button'),taeller=rod.querySelector('.knapper .mono');
+function felt(klasse,navn,aktiv){return '<'+(klasse?'div class="'+klasse+(aktiv?' aktiv':'')+'"':'span class="'+(aktiv?'aktiv':'')+'"')+'>'+navn+'</'+(klasse?'div':'span')+'>';}
+function tegn(){
+ var s=trin[nr];
+ rod.querySelector('.aktorer').innerHTML=aktorer.map(function(a,i){return felt('aktor',a,!gaetter&&s.hvem.indexOf(i)>-1);}).join('');
+ rod.querySelector('.kort').innerHTML=tilstande.map(function(n,i){return felt('',n,s.staar===i);}).join('');
+ tekst.innerHTML=gaetter?'<b>Gæt først:</b> '+s.gaet:s.tekst;
+ knapper[0].disabled=nr===0&&!gaetter;
+ knapper[1].disabled=nr===trin.length-1;
+ knapper[1].textContent=gaetter?'Vis svaret':'Næste';
+ taeller.textContent='Trin '+(nr+1)+' af '+trin.length;
+}
+knapper[0].onclick=function(){if(gaetter){gaetter=false;}else{nr--;}tegn();};
+knapper[1].onclick=function(){if(gaetter){gaetter=false;nr++;}else{gaetter=true;}tegn();};
+tegn();
+})();
+</script>
+<details><summary>Alle 24 kald i detaljer</summary>
+<div class="scroll"><svg class="seq" viewBox="0 0 1180 994" width="1180" height="994" xmlns="http://www.w3.org/2000/svg" font-family="Arial"><defs><marker id="sq" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#44403c"/></marker></defs><rect x="8" y="8" width="124" height="34" rx="8" fill="#fde8d7" stroke="#9a3412"/><text x="70" y="29" text-anchor="middle" font-size="11" font-weight="bold">Mig</text><line x1="70" y1="42" x2="70" y2="984" stroke="#cfc8ba" stroke-dasharray="4 4"/><rect x="173" y="8" width="124" height="34" rx="8" fill="#f3f4f6" stroke="#6b7280"/><text x="235" y="29" text-anchor="middle" font-size="11" font-weight="bold">GitHub</text><line x1="235" y1="42" x2="235" y2="984" stroke="#cfc8ba" stroke-dasharray="4 4"/><rect x="343" y="8" width="124" height="34" rx="8" fill="#e8f1fb" stroke="#6b8fc9"/><text x="405" y="29" text-anchor="middle" font-size="11" font-weight="bold">Flyt kort</text><line x1="405" y1="42" x2="405" y2="984" stroke="#cfc8ba" stroke-dasharray="4 4"/><rect x="513" y="8" width="124" height="34" rx="8" fill="#e8f1fb" stroke="#6b8fc9"/><text x="575" y="29" text-anchor="middle" font-size="11" font-weight="bold">Refine</text><line x1="575" y1="42" x2="575" y2="984" stroke="#cfc8ba" stroke-dasharray="4 4"/><rect x="683" y="8" width="124" height="34" rx="8" fill="#f6e7ff" stroke="#9b6bc9"/><text x="745" y="29" text-anchor="middle" font-size="11" font-weight="bold">Gemini · Ollama · Neo4j</text><line x1="745" y1="42" x2="745" y2="984" stroke="#cfc8ba" stroke-dasharray="4 4"/><rect x="853" y="8" width="124" height="34" rx="8" fill="#f3f4f6" stroke="#6b7280"/><text x="915" y="29" text-anchor="middle" font-size="11" font-weight="bold">GitHub Actions</text><line x1="915" y1="42" x2="915" y2="984" stroke="#cfc8ba" stroke-dasharray="4 4"/><rect x="1008" y="8" width="124" height="34" rx="8" fill="#f6e7ff" stroke="#9b6bc9"/><text x="1070" y="29" text-anchor="middle" font-size="11" font-weight="bold">Claude Code</text><line x1="1070" y1="42" x2="1070" y2="984" stroke="#cfc8ba" stroke-dasharray="4 4"/><circle cx="14" cy="76" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="80" text-anchor="middle" font-size="10" font-weight="bold">1</text><line x1="74" y1="76" x2="231" y2="76" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="78" y="71" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Opretter issue: &quot;Tilføj Alexandra Hus Kapiche, hver onsdag kl. 19:00&quot;</text><rect x="1040" y="66" width="132" height="20" rx="10" fill="#fde8d7" stroke="#44403c" stroke-width=".8"/><text x="1106" y="80" text-anchor="middle" font-size="10" font-weight="bold">Ideas</text><circle cx="14" cy="114" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="118" text-anchor="middle" font-size="10" font-weight="bold">2</text><line x1="401" y1="114" x2="239" y2="114" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="243" y="109" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Hvert minut: GraphQL &quot;Hent åbne issues&quot;</text><circle cx="14" cy="152" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="156" text-anchor="middle" font-size="10" font-weight="bold">3</text><rect x="399" y="143" width="12" height="18" fill="#fff6d6" stroke="#b08900"/><text x="419" y="156" font-size="11" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="3">Code &quot;Hvad har admin gjort?&quot; → erNytKort → handling: planlæg</text><circle cx="14" cy="190" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="194" text-anchor="middle" font-size="10" font-weight="bold">4</text><line x1="401" y1="190" x2="239" y2="190" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="243" y="185" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Sæt Refining (label)</text><rect x="1040" y="180" width="132" height="20" rx="10" fill="#f6e7ff" stroke="#44403c" stroke-width=".8"/><text x="1106" y="194" text-anchor="middle" font-size="10" font-weight="bold">Refining</text><circle cx="14" cy="228" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="232" text-anchor="middle" font-size="10" font-weight="bold">5</text><line x1="409" y1="228" x2="571" y2="228" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="413" y="223" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Planlæg med Refine (issueNumber)</text><circle cx="14" cy="266" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="270" text-anchor="middle" font-size="10" font-weight="bold">6</text><line x1="571" y1="266" x2="239" y2="266" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="243" y="261" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Hent issue + kommentarer, Hent prompt/tags/quizzer, Find link</text><circle cx="14" cy="304" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="308" text-anchor="middle" font-size="10" font-weight="bold">7</text><line x1="579" y1="304" x2="741" y2="304" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="583" y="299" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Gemini: udkast (omgang 1)</text><circle cx="14" cy="342" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="346" text-anchor="middle" font-size="10" font-weight="bold">8</text><line x1="579" y1="342" x2="741" y2="342" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="583" y="337" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Ollama: embedding af søgetekst. Neo4j: vektorsøgning</text><circle cx="14" cy="380" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="384" text-anchor="middle" font-size="10" font-weight="bold">9</text><rect x="569" y="371" width="12" height="18" fill="#fff6d6" stroke="#b08900"/><text x="589" y="384" font-size="11" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="3">Code &quot;Markér mulige dubletter&quot; (lighed ≥ 0,96 → dublet)</text><circle cx="14" cy="418" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="422" text-anchor="middle" font-size="10" font-weight="bold">10</text><line x1="579" y1="418" x2="741" y2="418" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="583" y="413" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Gemini: endelig plan (omgang 2, med lignende quizzer)</text><circle cx="14" cy="456" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="460" text-anchor="middle" font-size="10" font-weight="bold">11</text><line x1="571" y1="456" x2="239" y2="456" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="243" y="451" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Code &quot;Formatér plan&quot; → kommentar + Sæt Ready for approval</text><rect x="1040" y="446" width="132" height="20" rx="10" fill="#fde8d7" stroke="#44403c" stroke-width=".8"/><text x="1106" y="460" text-anchor="middle" font-size="10" font-weight="bold">Ready for approval</text><circle cx="14" cy="494" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="498" text-anchor="middle" font-size="10" font-weight="bold">12</text><line x1="74" y1="494" x2="231" y2="494" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="78" y="489" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Læser planen og trækker kortet til Approved</text><rect x="1040" y="484" width="132" height="20" rx="10" fill="#fde8d7" stroke="#44403c" stroke-width=".8"/><text x="1106" y="498" text-anchor="middle" font-size="10" font-weight="bold">Approved</text><circle cx="14" cy="532" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="536" text-anchor="middle" font-size="10" font-weight="bold">13</text><line x1="911" y1="532" x2="239" y2="532" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="243" y="527" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">factory-board.yml: Ready for approval → Approved (label)</text><circle cx="14" cy="570" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="574" text-anchor="middle" font-size="10" font-weight="bold">14</text><line x1="401" y1="570" x2="239" y2="570" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="243" y="565" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Næste minut: GraphQL igen</text><circle cx="14" cy="608" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="612" text-anchor="middle" font-size="10" font-weight="bold">15</text><rect x="399" y="599" width="12" height="18" fill="#fff6d6" stroke="#b08900"/><text x="419" y="612" font-size="11" text-anchor="start" paint-order="stroke" stroke="#fff" stroke-width="3">Code: erGodkendt + intet i Building → handling: byg</text><circle cx="14" cy="646" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="650" text-anchor="middle" font-size="10" font-weight="bold">16</text><line x1="409" y1="646" x2="911" y2="646" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="413" y="641" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Start runneren: workflow_dispatch runner.yml (issue=N)</text><circle cx="14" cy="684" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="688" text-anchor="middle" font-size="10" font-weight="bold">17</text><line x1="401" y1="684" x2="239" y2="684" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="243" y="679" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Sæt Building</text><rect x="1040" y="674" width="132" height="20" rx="10" fill="#f6e7ff" stroke="#44403c" stroke-width=".8"/><text x="1106" y="688" text-anchor="middle" font-size="10" font-weight="bold">Building</text><circle cx="14" cy="722" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="726" text-anchor="middle" font-size="10" font-weight="bold">18</text><line x1="919" y1="722" x2="1066" y2="722" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="1062" y="717" font-size="11" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="3">Job agent: claude-code-action med opgave.md + regler.md</text><circle cx="14" cy="760" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="764" text-anchor="middle" font-size="10" font-weight="bold">19</text><line x1="1066" y1="760" x2="239" y2="760" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="1062" y="755" font-size="11" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="3">Ændrer quizzes.json, push issue-N, opretter pull request</text><circle cx="14" cy="798" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="802" text-anchor="middle" font-size="10" font-weight="bold">20</text><rect x="909" y="789" width="12" height="18" fill="#fff6d6" stroke="#b08900"/><text x="901" y="802" font-size="11" text-anchor="end" paint-order="stroke" stroke="#fff" stroke-width="3">Job test (npm test) → job resultat: validate-quizzes.js + check-pr-matches-plan.js</text><circle cx="14" cy="836" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="840" text-anchor="middle" font-size="10" font-weight="bold">21</text><line x1="911" y1="836" x2="239" y2="836" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="243" y="831" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Kommentar på PR&#x27;en og issuet, label Your QA</text><rect x="1040" y="826" width="132" height="20" rx="10" fill="#fde8d7" stroke="#44403c" stroke-width=".8"/><text x="1106" y="840" text-anchor="middle" font-size="10" font-weight="bold">Your QA</text><circle cx="14" cy="874" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="878" text-anchor="middle" font-size="10" font-weight="bold">22</text><line x1="74" y1="874" x2="231" y2="874" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="78" y="869" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Reviewer og trækker kortet til Done</text><rect x="1040" y="864" width="132" height="20" rx="10" fill="#fde8d7" stroke="#44403c" stroke-width=".8"/><text x="1106" y="878" text-anchor="middle" font-size="10" font-weight="bold">Done</text><circle cx="14" cy="912" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="916" text-anchor="middle" font-size="10" font-weight="bold">23</text><line x1="911" y1="912" x2="239" y2="912" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="243" y="907" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">factory-board.yml: gh pr merge --squash, label Done</text><circle cx="14" cy="950" r="9" fill="#fff" stroke="#44403c"/><text x="14" y="954" text-anchor="middle" font-size="10" font-weight="bold">24</text><line x1="74" y1="950" x2="401" y2="950" stroke="#44403c" stroke-width="1.4" marker-end="url(#sq)"/><text x="78" y="945" font-size="11" paint-order="stroke" stroke="#fff" stroke-width="3">Kører &quot;Neo4j – synk quizzer&quot; i hånden (Kapiche ind i Neo4j)</text><text x="1106" y="54" text-anchor="middle" font-size="10" font-weight="bold">Kortet står nu i</text></svg></div>
+</details>
+
+<h2 id="s2">2. Tilstandene (labels)</h2>
+<p>Hvert kort har <b>én label</b> = tilstanden. Boardets kolonne (feltet Factory) er kun et spejl, og <code>sync-factory-field.sh</code> sørger for, at de to er ens. Labels er sandheden.</p>
+<div class="scroll"><svg class="seq" viewBox="0 0 1200 200" width="1200" height="200" xmlns="http://www.w3.org/2000/svg" font-family="Arial"><defs><marker id="st" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#44403c"/></marker><marker id="sr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b42318"/></marker></defs><rect x="8" y="60" width="124" height="44" rx="8" fill="#fde8d7" stroke="#44403c"/><text x="70" y="86" text-anchor="middle" font-size="12" font-weight="bold">Ideas</text><rect x="178" y="60" width="124" height="44" rx="8" fill="#f6e7ff" stroke="#44403c"/><text x="240" y="86" text-anchor="middle" font-size="12" font-weight="bold">Refining</text><rect x="348" y="60" width="124" height="44" rx="8" fill="#fde8d7" stroke="#44403c"/><text x="410" y="86" text-anchor="middle" font-size="12" font-weight="bold">Ready for approval</text><rect x="518" y="60" width="124" height="44" rx="8" fill="#fde8d7" stroke="#44403c"/><text x="580" y="86" text-anchor="middle" font-size="12" font-weight="bold">Approved</text><rect x="688" y="60" width="124" height="44" rx="8" fill="#f6e7ff" stroke="#44403c"/><text x="750" y="86" text-anchor="middle" font-size="12" font-weight="bold">Building</text><rect x="858" y="60" width="124" height="44" rx="8" fill="#fde8d7" stroke="#44403c"/><text x="920" y="86" text-anchor="middle" font-size="12" font-weight="bold">Your QA</text><rect x="1028" y="60" width="124" height="44" rx="8" fill="#fde8d7" stroke="#44403c"/><text x="1090" y="86" text-anchor="middle" font-size="12" font-weight="bold">Done</text><line x1="134" y1="82" x2="176" y2="82" stroke="#44403c" stroke-width="1.5" marker-end="url(#st)"/><line x1="304" y1="82" x2="346" y2="82" stroke="#44403c" stroke-width="1.5" marker-end="url(#st)"/><line x1="474" y1="82" x2="516" y2="82" stroke="#44403c" stroke-width="1.5" marker-end="url(#st)"/><line x1="644" y1="82" x2="686" y2="82" stroke="#44403c" stroke-width="1.5" marker-end="url(#st)"/><line x1="814" y1="82" x2="856" y2="82" stroke="#44403c" stroke-width="1.5" marker-end="url(#st)"/><line x1="984" y1="82" x2="1026" y2="82" stroke="#44403c" stroke-width="1.5" marker-end="url(#st)"/><text x="155.0" y="54" text-anchor="middle" font-size="10" fill="#6b6358">Flyt kort</text><text x="325.0" y="54" text-anchor="middle" font-size="10" fill="#6b6358">Refine</text><text x="495.0" y="54" text-anchor="middle" font-size="10" fill="#6b6358">jeg</text><text x="665.0" y="54" text-anchor="middle" font-size="10" fill="#6b6358">Flyt kort</text><text x="835.0" y="54" text-anchor="middle" font-size="10" fill="#6b6358">runner</text><text x="1005.0" y="54" text-anchor="middle" font-size="10" fill="#6b6358">jeg</text><rect x="178" y="140" width="124" height="40" rx="8" fill="#fff6d6" stroke="#b08900"/><text x="240" y="164" text-anchor="middle" font-size="12" font-weight="bold">Waiting for you</text><path d="M240,104 L240,140" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#st)"/><text x="248" y="126" font-size="10" fill="#6b6358">Refine spørger</text><path d="M750,104 C750,150 302,160 302,160" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#st)"/><text x="600" y="168" font-size="10" fill="#6b6358">agenten spørger</text><path d="M302,170 C410,196 550,196 570,104" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#st)" stroke-dasharray="4 3"/><text x="420" y="192" font-size="10" fill="#6b6358">mit svar → Refining (Refine) eller Approved (agent)</text><rect x="688" y="8" width="124" height="34" rx="8" fill="#ffe4e0" stroke="#b42318"/><text x="750" y="29" text-anchor="middle" font-size="12" font-weight="bold">Stuck</text><path d="M750,60 L750,42" stroke="#b42318" stroke-width="1.3" stroke-dasharray="4 3" fill="none" marker-end="url(#sr)"/><text x="820" y="26" font-size="10" fill="#b42318">fejl eller over 30 min</text></svg></div>
+<table><tr><th>Label</th><th>Sættes af</th><th>Hvor i filerne</th></tr>
+<tr><td>Ideas</td><td>mig (nyt kort)</td><td>boardet</td></tr>
+<tr><td>Refining</td><td>Flyt kort</td><td>node "Sæt Refining"</td></tr>
+<tr><td>Ready for approval</td><td>Refine</td><td>node "Sæt Ready for approval"</td></tr>
+<tr><td>Waiting for you</td><td>Refine eller agenten</td><td>node "Sæt Waiting for you" / <code>regler.md</code></td></tr>
+<tr><td>Approved</td><td>mig (træk), factory-board.yml, Flyt kort efter mit svar til agenten</td><td><code>factory-board.yml</code>, node "Sæt Approved"</td></tr>
+<tr><td>Building</td><td>Flyt kort, runner.yml</td><td>node "Sæt Building", step "Sæt Building"</td></tr>
+<tr><td>Your QA</td><td>runner.yml</td><td>step "Your QA"</td></tr>
+<tr><td>Stuck</td><td>runner.yml, Refine (ved fejl)</td><td>step "Stuck", node "Sæt Stuck"</td></tr>
+<tr><td>Done</td><td>factory-board.yml</td><td>step "Godkendt eller merget med træk?"</td></tr>
+<tr><td>Flagged</td><td>runner.yml (ekstra label)</td><td>step "Your QA" + <code>check-pr-matches-plan.js</code></td></tr></table>
+
+<h2 id="s3">3. Flyt kort (n8n-workflow, 11 noder)</h2>
+<div class="lead"><b>Opgave:</b> hvert minut aflæse boardet, afgøre hvad jeg har gjort, og flytte kortet til næste trin (Refine eller runneren). Workflow-id: <code>SamtaleWorkflow1</code>.</div>
+<p class="legend"><span class="chip" style="background:#fde8d7;border-color:#9a3412">Start</span><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span><span class="chip" style="background:#e3f5e6;border-color:#2f7d4a">Code</span><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span><span class="chip" style="background:#f6e7ff;border-color:#9b6bc9">AI</span> &nbsp; Stiplet lilla = sprogmodel eller parser til AI-noden. Rød stiplet = fejludgang. Klik på en boks for nodekortet.</p>
+<div class="scroll"><svg class="nodes" viewBox="0 0 669 452" width="669" height="452" xmlns="http://www.w3.org/2000/svg" font-family="Arial"><defs><marker id="m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#44403c"/></marker><marker id="mr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b42318"/></marker></defs><path d="M240,64 C240,76 340,76 340,87" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M440,64 C440,76 340,76 340,87" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,122 C340,134 340,134 340,145" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,180 C340,192 340,192 340,203" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,238 C340,250 340,250 340,261" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,296 C340,308 140,308 140,319" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><text x="196" y="308" font-size="10" font-weight="bold" fill="#44403c" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Planlæg</text><path d="M340,296 C340,308 340,308 340,319" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><text x="340" y="308" font-size="10" font-weight="bold" fill="#44403c" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Svar til agenten</text><path d="M340,296 C340,308 540,308 540,319" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><text x="484" y="308" font-size="10" font-weight="bold" fill="#44403c" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">Byg</text><path d="M140,354 C140,366 240,366 240,377" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M540,354 C540,366 440,366 440,377" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><a href="#flyt-hvert-minut"><rect x="151" y="30" width="178" height="34" rx="7" fill="#fde8d7" stroke="#9a3412" stroke-width="1.2"/><text x="240" y="51" text-anchor="middle" font-size="11">Hvert minut</text></a><a href="#flyt-nar-du-klikker-execute"><rect x="351" y="30" width="178" height="34" rx="7" fill="#fde8d7" stroke="#9a3412" stroke-width="1.2"/><text x="440" y="51" text-anchor="middle" font-size="11">Når du klikker Execute</text></a><a href="#flyt-indstillinger"><rect x="251" y="88" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="340" y="109" text-anchor="middle" font-size="11">Indstillinger</text></a><a href="#flyt-hent-abne-issues"><rect x="251" y="146" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="340" y="167" text-anchor="middle" font-size="11">Hent åbne issues</text></a><a href="#flyt-hvad-har-admin-gjort"><rect x="251" y="204" width="178" height="34" rx="7" fill="#e3f5e6" stroke="#2f7d4a" stroke-width="2.2"/><text x="340" y="225" text-anchor="middle" font-size="11">Hvad har admin gjort?</text></a><a href="#flyt-hvad-skal-der-ske"><rect x="251" y="262" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="340" y="283" text-anchor="middle" font-size="11">Hvad skal der ske?</text></a><a href="#flyt-saet-refining"><rect x="51" y="320" width="178" height="34" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2"/><text x="140" y="341" text-anchor="middle" font-size="11">Sæt Refining</text></a><a href="#flyt-saet-approved"><rect x="251" y="320" width="178" height="34" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2"/><text x="340" y="341" text-anchor="middle" font-size="11">Sæt Approved</text></a><a href="#flyt-start-runneren"><rect x="451" y="320" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="540" y="341" text-anchor="middle" font-size="11">Start runneren</text></a><a href="#flyt-planlaeg-med-refine"><rect x="151" y="378" width="178" height="34" rx="7" fill="#fde8d7" stroke="#9a3412" stroke-width="1.2"/><text x="240" y="399" text-anchor="middle" font-size="11">Planlæg med Refine</text></a><a href="#flyt-saet-building"><rect x="351" y="378" width="178" height="34" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2"/><text x="440" y="399" text-anchor="middle" font-size="11">Sæt Building</text></a></svg></div>
+<h3>Nodekort (klik for at åbne)</h3><details class="node" id="flyt-hvert-minut"><summary><span class="chip" style="background:#fde8d7;border-color:#9a3412">Start</span> <b>Hvert minut</b> <span class="mono">scheduleTrigger</span></summary>
+<p>Starter workflowet hver 60. sekund. Det kaldes polling: n8n spørger GitHub, fordi GitHub ikke kan kalde n8n på min PC.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Interval</th><td><code>hvert 1. minut</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">(start)<br>→ Indstillinger</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Schedule Trigger</b> → Trigger Interval: <i>Minutes</i> → hver 1.</p></div></div></details>
+<details class="node" id="flyt-nar-du-klikker-execute"><summary><span class="chip" style="background:#fde8d7;border-color:#9a3412">Start</span> <b>Når du klikker Execute</b> <span class="mono">manualTrigger</span></summary>
+<p>Manuel start, så jeg kan teste workflowet uden at vente et minut.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><td>(ingen)</td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">(start)<br>→ Indstillinger</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Manual Trigger</b>. Bruges kun til test.</p></div></div></details>
+<details class="node" id="flyt-indstillinger"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Indstillinger</b> <span class="mono">set</span></summary>
+<p>Samler konstanterne ét sted (ejer, repo, admin, grænser). Andre noder læser dem med $(&#x27;Indstillinger&#x27;).first().json.navn, så et navn kun står ét sted.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>githubOwner (string)</th><td><code>SimAbild</code></td></tr><tr><th>githubRepo (string)</th><td><code>pubquiz-factory</code></td></tr><tr><th>admin (string)</th><td><code>SimAbild</code></td></tr><tr><th>factoryFelt (string)</th><td><code>Factory</code></td></tr><tr><th>runnerWorkflow (string)</th><td><code>runner.yml</code></td></tr><tr><th>runnerBranch (string)</th><td><code>main</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hvert minut, Når du klikker Execute<br>→ Hent åbne issues</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Edit Fields (Set)</b> → Add Field → navn, type og værdi. Et udtryk skrives med <code>{{ … }}</code> (fast tekst uden).</p></div></div></details>
+<details class="node" id="flyt-hent-abne-issues"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Hent åbne issues</b> <span class="mono">httpRequest</span></summary>
+<p>Spørger GitHub om alle åbne issues med labels, boardfelt (Factory) og de 10 seneste kommentarer. Det er ét GraphQL-kald, så der ikke skal et kald til pr. issue.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>POST</code></td></tr><tr><th>URL</th><td><code>https://api.github.com/graphql</code></td></tr><tr><th>Login</th><td><code>githubApi</code></td></tr><tr><th>Body (JSON)</th><td><code>={{ JSON.stringify({
+  query: `query($owner: String!, $repo: String!) {
+  repository(owner: $owner, name: $repo) {
+    issues(states: OPEN, first: 50, orderBy: {field: UPDATED_AT, direction: DESC}) {
+      nodes {
+        number
+        title
+        author { login }
+        labels(first: 20) { nodes { name } }
+        issueFieldValues(first: 20) {
+          nodes { ... on IssueFieldSingleSelectValue { name field { ... on IssueFieldSingleSelect { name } } } }
+        }
+        comments(last: 10) { nodes { author { login } body } }
+      }
+    }
+  }
+}`,
+  variables: { owner: $json.githubOwner, repo: $json.githubRepo }
+}) }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Indstillinger<br>→ Hvad har admin gjort?</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="flyt-hvad-har-admin-gjort"><summary><span class="chip" style="background:#e3f5e6;border-color:#2f7d4a">Code</span> <b>Hvad har admin gjort?</b> <span class="mono">code</span></summary>
+<p>Fabrikkens hjerne. Code-noden gennemgår hvert issue og afgør, om jeg har gjort noget, der kræver handling: planlæg, svar til agenten eller byg. Se kodeforklaringen nedenfor.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Mode</th><td><code>runOnceForAllItems (standard)</code></td></tr><tr><th>Kode</th><td><code>4489 tegn, vist i kodeforklaringen</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hent åbne issues<br>→ Hvad skal der ske?</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Code</b> → Language: JavaScript → Mode (se ovenfor) → indsæt koden. Noden skal returnere <code>{ json: … }</code>.</p></div></div></details>
+<details class="node" id="flyt-hvad-skal-der-ske"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Hvad skal der ske?</b> <span class="mono">switch</span></summary>
+<p>Sender hvert resultat fra Code-noden til den rigtige udgang efter feltet handling: Planlæg, Svar til agenten eller Byg.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Udgang «Planlæg»</th><td><code>hvis ={{ $json.handling }} equals &#x27;planlæg&#x27;</code></td></tr><tr><th>Udgang «Svar til agenten»</th><td><code>hvis ={{ $json.handling }} equals &#x27;agent&#x27;</code></td></tr><tr><th>Udgang «Byg»</th><td><code>hvis ={{ $json.handling }} equals &#x27;byg&#x27;</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hvad har admin gjort?<br>→ Sæt Refining, Sæt Approved, Start runneren</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Switch</b> → Mode: <i>Rules</i> → én regel pr. udgang → slå <i>Rename Output</i> til og navngiv udgangene.</p></div></div></details>
+<details class="node" id="flyt-start-runneren"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Start runneren</b> <span class="mono">httpRequest</span></summary>
+<p>Starter GitHub Actions-workflowet runner.yml via workflow_dispatch med issue-nummeret som input. Det er det eneste sted, n8n starter agenten.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>POST</code></td></tr><tr><th>URL</th><td><code>=https://api.github.com/repos/{{ $(&#x27;Indstillinger&#x27;).first().json.githubOwner }}/{{ $(&#x27;Indstillinger&#x27;).first().json.githubRepo }}/actions/workflows/{{ $(&#x27;Indstillinger&#x27;).first().json.runnerWorkflow }}/dispatches</code></td></tr><tr><th>Login</th><td><code>githubApi</code></td></tr><tr><th>Body (JSON)</th><td><code>={{ JSON.stringify({ ref: $(&#x27;Indstillinger&#x27;).first().json.runnerBranch, inputs: { issue: String($json.issueNumber) } }) }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hvad skal der ske?<br>→ Sæt Building</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="flyt-saet-approved"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span> <b>Sæt Approved</b> <span class="mono">github</span></summary>
+<p>Når jeg har svaret agenten, sættes Approved igen. Næste minut ser Flyt kort kortet som godkendt og starter runneren.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Handling</th><td><code>issue → edit</code></td></tr><tr><th>Issue-nummer</th><td><code>={{ $json.issueNumber }}</code></td></tr><tr><th>Labels</th><td><code>Approved</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hvad skal der ske?<br>→ (slut)</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>GitHub</b> → Resource: <i>Issue</i> → Operation (<i>Edit</i> eller <i>Create Comment</i>) → vælg credentialen "GitHub API" → udfyld ejer, repo og issue-nummer.</p></div></div></details>
+<details class="node" id="flyt-saet-refining"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span> <b>Sæt Refining</b> <span class="mono">github</span></summary>
+<p>Sætter labelen Refining på issuet, så kortet flytter kolonne, mens Refine arbejder.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Handling</th><td><code>issue → edit</code></td></tr><tr><th>Issue-nummer</th><td><code>={{ $json.issueNumber }}</code></td></tr><tr><th>Labels</th><td><code>Refining</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hvad skal der ske?<br>→ Planlæg med Refine</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>GitHub</b> → Resource: <i>Issue</i> → Operation (<i>Edit</i> eller <i>Create Comment</i>) → vælg credentialen "GitHub API" → udfyld ejer, repo og issue-nummer.</p></div></div></details>
+<details class="node" id="flyt-planlaeg-med-refine"><summary><span class="chip" style="background:#fde8d7;border-color:#9a3412">Start</span> <b>Planlæg med Refine</b> <span class="mono">executeWorkflow</span></summary>
+<p>Kalder workflowet Refine med issue-nummeret. &quot;Wait for sub-workflow&quot; er slået fra, så Flyt kort ikke venter på Refine, men er klar til næste minut.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Kalder workflow</th><td><code>Refine</code></td></tr><tr><th>Input</th><td><code>{&quot;issueNumber&quot;: &quot;={{ $json.number }}&quot;}</code></td></tr><tr><th>Wait for sub-workflow</th><td><code>nej</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Sæt Refining<br>→ (slut)</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Execute Workflow</b> → Source: <i>Database</i> → vælg workflowet → map inputs. Slå "Wait for sub-workflow" fra, hvis du ikke vil vente.</p></div></div></details>
+<details class="node" id="flyt-saet-building"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span> <b>Sæt Building</b> <span class="mono">github</span></summary>
+<p>Sætter Building lige efter, at runneren er startet. Det gør, at ingen andre kort bliver bygget samtidig.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Handling</th><td><code>issue → edit</code></td></tr><tr><th>Issue-nummer</th><td><code>={{ $(&#x27;Hvad skal der ske?&#x27;).item.json.issueNumber }}</code></td></tr><tr><th>Labels</th><td><code>Building</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Start runneren<br>→ (slut)</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>GitHub</b> → Resource: <i>Issue</i> → Operation (<i>Edit</i> eller <i>Create Comment</i>) → vælg credentialen "GitHub API" → udfyld ejer, repo og issue-nummer.</p></div></div></details>
+<h3>Code-noden: kode og forklaring</h3><details class="code" id="flyt-kode-hvad-har-admin-gjort"><summary><span class="chip" style="background:#e3f5e6;border-color:#2f7d4a">Code</span> <b>Hvad har admin gjort?</b> <span class="mono">kodeforklaring · 4489 tegn · mode: runOnceForAllItems</span></summary>
+<p>Fabrikkens hjerne. Koden er skrevet som <b>små funktioner, én pr. regel</b>, og en løkke til sidst bruger dem. Læs den nedefra og op: først løkken (hvad kan ske), derefter funktionerne (hvordan hver regel afgøres).</p>
+<pre>// Code-node: Flyt kort — hvad har admin gjort siden sidst?
+// Én funktion pr. regel. Kun admins egne handlinger tæller: kort, admin har oprettet, og kommentarer
+// fra admin. Fremmede, bots og Refines egne kommentarer (markøren &quot;&lt;!-- refine-&quot;) ignoreres.</pre>
+<pre>const { admin, factoryFelt } = $(&#x27;Indstillinger&#x27;).first().json;
+const FABRIK_LABELS = [&#x27;Ideas&#x27;, &#x27;Refining&#x27;, &#x27;Ready for approval&#x27;, &#x27;Approved&#x27;,
+  &#x27;Building&#x27;, &#x27;Waiting for you&#x27;, &#x27;Stuck&#x27;, &#x27;Your QA&#x27;, &#x27;Done&#x27;];
+// Kort, hvor en rettelse fra admin betyder: lav en ny plan
+const VENTER_PAA_ADMIN = [&#x27;Ready for approval&#x27;, &#x27;Stuck&#x27;];</pre><div class="expl">Henter admin og factoryFelt fra noden "Indstillinger" (en <b>destructuring</b>: to felter plukkes ud af objektet). <code>$('Node').first().json</code> er n8n's måde at læse en anden nodes data på. <code>FABRIK_LABELS</code> er de ni labels, der hører til fabrikken. <code>VENTER_PAA_ADMIN</code> er de to tilstande, hvor kortet venter på mig, og hvor en kommentar fra mig derfor betyder "lav en ny plan".</div>
+<pre>const fabrikLabels = (issue) =&gt; issue.labels.nodes.map((l) =&gt; l.name).filter((navn) =&gt; FABRIK_LABELS.includes(navn));
+const factoryVaerdi = (issue) =&gt; issue.issueFieldValues.nodes.find((v) =&gt; v.field?.name === factoryFelt)?.name ?? null;
+const oprettetAfAdmin = (issue) =&gt; issue.author?.login === admin;</pre><div class="expl">Tre små hjælpere. <code>fabrikLabels</code> giver issuets labels, men kun de ni fabrik-labels (andre labels ignoreres). <code>factoryVaerdi</code> læser boardfeltet Factory. <code>oprettetAfAdmin</code> er sand, hvis jeg oprettede issuet. Det er sikkerheden: kun mine kort tæller.</div>
+<pre>// Nyt kort: admin har lagt det i Ideas på boardet, og det har ingen label endnu
+const erNytKort = (issue) =&gt; oprettetAfAdmin(issue) &amp;&amp; fabrikLabels(issue).length === 0 &amp;&amp; factoryVaerdi(issue) === &#x27;Ideas&#x27;;</pre><div class="expl">Reglerne for <b>nyt kort</b>: jeg har oprettet det, det har ingen fabrik-label, og boardet viser Ideas. Eller jeg har sat labelen Ideas i hånden.</div>
+<pre>// Labelen Ideas sat med hånden
+const harIdeasLabel = (issue) =&gt; oprettetAfAdmin(issue) &amp;&amp; fabrikLabels(issue).includes(&#x27;Ideas&#x27;);</pre><div class="expl">Se ovenfor: <code>harIdeasLabel</code> er den manuelle variant.</div>
+<pre>// Seneste kommentar er admins svar — ikke Refines egen kommentar (Refine skriver også som admin)
+const erAdminSvar = (kommentar) =&gt; kommentar.author?.login === admin &amp;&amp; !kommentar.body.includes(&#x27;&lt;!-- refine-&#x27;);
+const adminHarSvaret = (issue) =&gt; {
+  const kommentar = issue.comments.nodes.at(-1);
+  return Boolean(kommentar) &amp;&amp; erAdminSvar(kommentar);
+};</pre><div class="expl"><code>erAdminSvar</code>: en kommentar er mit svar, hvis jeg skrev den, og den ikke indeholder markøren <code>&lt;!-- refine-</code>. Refine skriver også som mig (samme token), så markøren er den eneste måde at kende Refines kommentarer på. <code>adminHarSvaret</code> kigger kun på den <i>seneste</i> kommentar.</div>
+<pre>// Den seneste kommentar fra fabrikken (Refine, agenten eller runneren) — alt andet end admins svar
+const senesteFraFabrikken = (issue) =&gt; issue.comments.nodes.filter((kommentar) =&gt; !erAdminSvar(kommentar)).at(-1);
+// Waiting for you bruges af både Refine og agenten: den seneste kommentar fra fabrikken viser,
+// hvem der spurgte (Refines spørgsmål har markøren, agentens kommer fra Claude)
+const refineSpurgte = (issue) =&gt; Boolean(senesteFraFabrikken(issue)?.body.includes(&#x27;&lt;!-- refine-spoergsmaal --&gt;&#x27;));</pre><div class="expl"><code>senesteFraFabrikken</code> finder den seneste kommentar, der <i>ikke</i> er mit svar. <code>refineSpurgte</code> tjekker, om den har markøren for et spørgsmål. Waiting for you bruges nemlig af både Refine og agenten, og svaret skal til den, der spurgte.</div>
+<pre>// Admin har trukket til Approved, men har skrevet en rettelse efter planen (fx i samme minut).
+// Rettelsen vinder: der laves en ny plan, og den gamle bygges ikke. Et svar til agenten er ikke
+// en rettelse, for så er den seneste kommentar fra fabrikken agentens spørgsmål, ikke planen.
+const rettetEfterPlanen = (issue) =&gt; oprettetAfAdmin(issue) &amp;&amp; fabrikLabels(issue).includes(&#x27;Approved&#x27;)
+  &amp;&amp; adminHarSvaret(issue) &amp;&amp; Boolean(senesteFraFabrikken(issue)?.body.includes(&#x27;&lt;!-- refine-plan --&gt;&#x27;));</pre><div class="expl"><code>rettetEfterPlanen</code> fanger, at jeg trækker til Approved og samtidig har skrevet en rettelse efter planen. Rettelsen vinder: der laves en ny plan, og den gamle bygges ikke.</div>
+<pre>const venterPaaAdmin = (issue) =&gt; fabrikLabels(issue).some((navn) =&gt; VENTER_PAA_ADMIN.includes(navn));
+const venterPaaSvar = (issue) =&gt; fabrikLabels(issue).includes(&#x27;Waiting for you&#x27;);
+
+// Godkendt af admin (træk til Approved, eller Flyt kort efter et svar til agenten)
+const erGodkendt = (issue) =&gt; oprettetAfAdmin(issue) &amp;&amp; fabrikLabels(issue).includes(&#x27;Approved&#x27;) &amp;&amp; !rettetEfterPlanen(issue);
+const bygges = (issue) =&gt; fabrikLabels(issue).includes(&#x27;Building&#x27;);</pre><div class="expl">Fire simple tilstandstjek: venter kortet på mig (Ready for approval eller Stuck), venter det på et svar (Waiting for you), er det godkendt (Approved og ikke rettet), bygges det (Building).</div>
+<pre>const handlinger = [];
+const svar = $input.first().json;
+if (svar.errors) throw new Error(&#x27;GitHub GraphQL: &#x27; + svar.errors.map((e) =&gt; e.message).join(&#x27;; &#x27;));
+const issues = svar.data.repository.issues.nodes;</pre><div class="expl">Selve løkken. Listen <code>handlinger</code> samler resultaterne. Først tjekkes GraphQL-svaret for fejl (<code>throw</code> stopper workflowet synligt i stedet for at gøre ingenting). Derefter får hvert issue én <b>handling</b> eller ingen.</div>
+<pre>for (const issue of issues) {
+  let handling = null;
+  let grund = &#x27;&#x27;;
+  if (erNytKort(issue)) { handling = &#x27;planlæg&#x27;; grund = &#x27;nyt kort i Ideas&#x27;; }
+  else if (harIdeasLabel(issue)) { handling = &#x27;planlæg&#x27;; grund = &#x27;labelen Ideas&#x27;; }
+  else if (venterPaaAdmin(issue) &amp;&amp; adminHarSvaret(issue)) { handling = &#x27;planlæg&#x27;; grund = &#x27;svar/rettelse fra admin&#x27;; }
+  else if (venterPaaSvar(issue) &amp;&amp; adminHarSvaret(issue) &amp;&amp; refineSpurgte(issue)) { handling = &#x27;planlæg&#x27;; grund = &#x27;svar til Refine&#x27;; }
+  else if (venterPaaSvar(issue) &amp;&amp; adminHarSvaret(issue)) { handling = &#x27;agent&#x27;; grund = &#x27;svar til agenten&#x27;; }
+  else if (rettetEfterPlanen(issue)) { handling = &#x27;planlæg&#x27;; grund = &#x27;rettelse efter planen vinder over godkendelsen&#x27;; }
+  if (handling) handlinger.push({ json: { issueNumber: issue.number, titel: issue.title, handling, grund } });
+}</pre><div class="expl"><b>Beslutningstabellen</b> står her som en if / else if-kæde. Første sande regel vinder: nyt kort → planlæg · label Ideas → planlæg · svar eller rettelse, mens kortet venter på mig → planlæg · svar til Refines spørgsmål → planlæg · svar til agentens spørgsmål → <b>agent</b> · rettelse efter planen → planlæg.</div>
+<pre>// Én opgave ad gangen: runneren startes kun, når intet kort er i Building — og så med det ældste
+const naesteBuild = issues.filter(erGodkendt).sort((a, b) =&gt; a.number - b.number)[0];
+if (naesteBuild &amp;&amp; !issues.some(bygges)) {
+  handlinger.push({ json: { issueNumber: naesteBuild.number, titel: naesteBuild.title, handling: &#x27;byg&#x27;, grund: &#x27;ældste godkendte, intet i Building&#x27; } });
+}
+return handlinger;</pre><div class="expl"><b>Byg</b> er en særregel uden for løkken: tag det ældste godkendte kort (<code>sort</code> efter nummer), og kun hvis <i>intet</i> kort er i Building. Derfor bygges kun ét kort ad gangen. <code>return handlinger</code> sender listen videre som items til Switch.</div>
+<div class="example"><b>Gennemspillet eksempel</b> — tre åbne issues kommer ind:
+<table class="kv"><tr><th>Issue</th><th>Tilstand</th><th>Hvad Code-noden ser</th><th>Handling</th></tr>
+<tr><td>#60 «Tilføj Alexandra Hus Kapiche …»</td><td>Ideas på boardet, ingen label</td><td><code>erNytKort</code> er sand</td><td><b>planlæg</b> ("nyt kort i Ideas")</td></tr>
+<tr><td>#58</td><td>Approved</td><td><code>erGodkendt</code> er sand, og intet kort er i Building</td><td><b>byg</b> ("ældste godkendte, intet i Building")</td></tr>
+<tr><td>#59</td><td>Approved</td><td>også godkendt, men #58 er ældre</td><td>ingen (venter, én ad gangen)</td></tr></table>
+Output fra noden: to items, <code>{issueNumber: 60, handling: 'planlæg', …}</code> og <code>{issueNumber: 58, handling: 'byg', …}</code>. Switch sender dem hver sin vej.</div>
+</details>
+<h4>Prøv selv: kan du forklare …</h4><div class="q">Hvorfor spørger Flyt kort GitHub hvert minut og venter ikke på, at GitHub ringer?</div><div class="q">Hvad gør &quot;Hvad har admin gjort?&quot;, og hvorfor er det en Code-node og ikke mange If-noder?</div><div class="q">Hvorfor kan Flyt kort kun bygge ét kort ad gangen, og hvor står den regel?</div><div class="q">Hvad sker der, hvis jeg trækker til Approved og samtidig skriver en rettelse?</div>
+
+<h2 id="s4">4. Refine (n8n-workflow, 36 noder)</h2>
+<div class="lead"><b>Opgave:</b> lave en plan ud fra mit issue. Seks faser: <b>A</b> hent materiale (prompt, tags, quizzer, issue, kommentarer, link) · <b>B</b> udkast med Gemini · <b>C</b> embedding og Neo4j-søgning · <b>D</b> markér dubletter · <b>E</b> endelig plan med Gemini · <b>F</b> kommentar på issuet og ny label. Fejl i B, C og E ender i "Refine fejlede" → Stuck.</div>
+<p class="legend"><span class="chip" style="background:#fde8d7;border-color:#9a3412">Start</span><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span><span class="chip" style="background:#e3f5e6;border-color:#2f7d4a">Code</span><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span><span class="chip" style="background:#f6e7ff;border-color:#9b6bc9">AI</span> &nbsp; Stiplet lilla = sprogmodel eller parser til AI-noden. Rød stiplet = fejludgang. Klik på en boks for nodekortet.</p>
+<div class="scroll"><svg class="nodes" viewBox="0 0 869 1496" width="869" height="1496" xmlns="http://www.w3.org/2000/svg" font-family="Arial"><defs><marker id="m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#44403c"/></marker><marker id="mr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b42318"/></marker></defs><path d="M240,64 C240,76 340,76 340,87" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,180 C340,192 340,192 340,203" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,238 C340,250 340,250 340,261" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,296 C340,308 340,308 340,319" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,470 C340,482 340,482 340,493" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,528 C340,540 340,540 340,551" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,586 C340,598 340,598 340,609" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,644 C340,656 340,656 340,667" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><text x="340" y="656" font-size="10" font-weight="bold" fill="#44403c" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">ja</text><path d="M340,644 C340,714 340,714 340,783" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><text x="340" y="772" font-size="10" font-weight="bold" fill="#44403c" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">nej</text><path d="M340,702 C340,714 340,714 340,725" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,760 C340,772 340,772 340,783" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,818 C340,830 340,830 340,841" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,876 C340,888 340,888 340,899" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,876 C340,1033 440,1033 440,1189" fill="none" stroke="#b42318" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#mr)"/><text x="412" y="1178" font-size="10" font-weight="bold" fill="#b42318" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">fejl</text><path d="M340,934 C340,946 340,946 340,957" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,992 C340,1004 340,1004 340,1015" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,992 C340,1091 440,1091 440,1189" fill="none" stroke="#b42318" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#mr)"/><text x="412" y="1178" font-size="10" font-weight="bold" fill="#b42318" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">fejl</text><path d="M340,1050 C340,1062 340,1062 340,1073" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,1050 C340,1120 440,1120 440,1189" fill="none" stroke="#b42318" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#mr)"/><text x="412" y="1178" font-size="10" font-weight="bold" fill="#b42318" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">fejl</text><path d="M340,1108 C340,1120 340,1120 340,1131" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,1166 C340,1178 240,1178 240,1189" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,1166 C340,1178 440,1178 440,1189" fill="none" stroke="#b42318" stroke-width="1.3" stroke-dasharray="5 3" marker-end="url(#mr)"/><text x="412" y="1178" font-size="10" font-weight="bold" fill="#b42318" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">fejl</text><path d="M240,1224 C240,1236 440,1236 440,1247" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M140,1340 C140,1352 240,1352 240,1363" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M240,1398 C240,1410 240,1410 240,1421" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M440,1224 C440,1236 240,1236 240,1247" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M240,1282 C240,1294 340,1294 340,1305" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,122 C340,134 340,134 340,145" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M440,64 C440,105 340,105 340,145" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,412 C340,424 340,424 340,435" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M440,1282 C440,1294 540,1294 540,1305" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><text x="512" y="1294" font-size="10" font-weight="bold" fill="#44403c" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">ja</text><path d="M440,1282 C440,1294 140,1294 140,1305" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><text x="224" y="1294" font-size="10" font-weight="bold" fill="#44403c" text-anchor="middle" paint-order="stroke" stroke="#fff" stroke-width="3">nej</text><path d="M540,1340 C540,1352 440,1352 440,1363" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M440,1398 C440,1410 440,1410 440,1421" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M340,354 C340,366 340,366 340,377" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M451,859.0 L430,859.0" stroke="#9b6bc9" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m)"/><path d="M651,859.0 L430,859.0" stroke="#9b6bc9" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m)"/><path d="M451,1149.0 L430,1149.0" stroke="#9b6bc9" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m)"/><path d="M651,1149.0 L430,1149.0" stroke="#9b6bc9" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#m)"/><a href="#refine-nar-du-klikker-execute"><rect x="151" y="30" width="178" height="34" rx="7" fill="#fde8d7" stroke="#9a3412" stroke-width="1.2"/><text x="240" y="51" text-anchor="middle" font-size="11">Når du klikker Execute</text></a><a href="#refine-nar-flyt-kort-kalder"><rect x="351" y="30" width="178" height="34" rx="7" fill="#fde8d7" stroke="#9a3412" stroke-width="1.2"/><text x="440" y="51" text-anchor="middle" font-size="11">Når Flyt kort kalder</text></a><a href="#refine-testissue-manuel"><rect x="251" y="88" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="340" y="109" text-anchor="middle" font-size="11">Testissue (manuel)</text></a><a href="#refine-indstillinger"><rect x="251" y="146" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="340" y="167" text-anchor="middle" font-size="11">Indstillinger</text></a><a href="#refine-hent-prompt"><rect x="251" y="204" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="340" y="225" text-anchor="middle" font-size="11">Hent prompt</text></a><a href="#refine-hent-tags"><rect x="251" y="262" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="340" y="283" text-anchor="middle" font-size="11">Hent tags</text></a><a href="#refine-hent-quizzer"><rect x="251" y="320" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="340" y="341" text-anchor="middle" font-size="11">Hent quizzer</text></a><a href="#refine-hent-issuet"><rect x="251" y="378" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="340" y="399" text-anchor="middle" font-size="11">Hent issuet</text></a><a href="#refine-hent-kommentarer"><rect x="251" y="436" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="340" y="457" text-anchor="middle" font-size="11">Hent kommentarer</text></a><a href="#refine-byg-admin-besked"><rect x="251" y="494" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="340" y="515" text-anchor="middle" font-size="11">Byg admin-besked</text></a><a href="#refine-find-link"><rect x="251" y="552" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="340" y="573" text-anchor="middle" font-size="11">Find link</text></a><a href="#refine-har-link"><rect x="251" y="610" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="340" y="631" text-anchor="middle" font-size="11">Har link?</text></a><a href="#refine-hent-linkets-side"><rect x="251" y="668" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="340" y="689" text-anchor="middle" font-size="11">Hent linkets side</text></a><a href="#refine-lav-siden-om-til-tekst"><rect x="251" y="726" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="340" y="747" text-anchor="middle" font-size="11">Lav siden om til tekst</text></a><a href="#refine-byg-prompt"><rect x="251" y="784" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="340" y="805" text-anchor="middle" font-size="11">Byg prompt</text></a><a href="#refine-lav-udkast-med-gemini"><rect x="251" y="842" width="178" height="34" rx="7" fill="#f6e7ff" stroke="#9b6bc9" stroke-width="1.2"/><text x="340" y="863" text-anchor="middle" font-size="11">Lav udkast med Gemini</text></a><a href="#refine-gemini-lite-udkast"><rect x="451" y="842" width="178" height="34" rx="7" fill="#f6e7ff" stroke="#9b6bc9" stroke-width="1.2"/><text x="540" y="863" text-anchor="middle" font-size="11">Gemini lite (udkast)</text></a><a href="#refine-tjek-udkastets-form"><rect x="651" y="842" width="178" height="34" rx="7" fill="#f6e7ff" stroke="#9b6bc9" stroke-width="1.2"/><text x="740" y="863" text-anchor="middle" font-size="11">Tjek udkastets form</text></a><a href="#refine-byg-sogetekst"><rect x="251" y="900" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="340" y="921" text-anchor="middle" font-size="11">Byg søgetekst</text></a><a href="#refine-embed-sogetekst"><rect x="251" y="958" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="340" y="979" text-anchor="middle" font-size="11">Embed søgetekst</text></a><a href="#refine-find-lignende-quizzer"><rect x="251" y="1016" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="340" y="1037" text-anchor="middle" font-size="11">Find lignende quizzer</text></a><a href="#refine-mark-r-mulige-dubletter"><rect x="251" y="1074" width="178" height="34" rx="7" fill="#e3f5e6" stroke="#2f7d4a" stroke-width="2.2"/><text x="340" y="1095" text-anchor="middle" font-size="11">Markér mulige dubletter</text></a><a href="#refine-lav-plan-med-gemini"><rect x="251" y="1132" width="178" height="34" rx="7" fill="#f6e7ff" stroke="#9b6bc9" stroke-width="1.2"/><text x="340" y="1153" text-anchor="middle" font-size="11">Lav plan med Gemini</text></a><a href="#refine-gemini-plan"><rect x="451" y="1132" width="178" height="34" rx="7" fill="#f6e7ff" stroke="#9b6bc9" stroke-width="1.2"/><text x="540" y="1153" text-anchor="middle" font-size="11">Gemini (plan)</text></a><a href="#refine-tjek-svarets-form"><rect x="651" y="1132" width="178" height="34" rx="7" fill="#f6e7ff" stroke="#9b6bc9" stroke-width="1.2"/><text x="740" y="1153" text-anchor="middle" font-size="11">Tjek svarets form</text></a><a href="#refine-plan-klar"><rect x="151" y="1190" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="240" y="1211" text-anchor="middle" font-size="11">Plan klar</text></a><a href="#refine-refine-fejlede"><rect x="351" y="1190" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="440" y="1211" text-anchor="middle" font-size="11">Refine fejlede</text></a><a href="#refine-skriv-fejlen-pa-issuet"><rect x="151" y="1248" width="178" height="34" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2"/><text x="240" y="1269" text-anchor="middle" font-size="11">Skriv fejlen på issuet</text></a><a href="#refine-har-sporgsmal"><rect x="351" y="1248" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="440" y="1269" text-anchor="middle" font-size="11">Har spørgsmål?</text></a><a href="#refine-format-r-plan-som-kommentar"><rect x="51" y="1306" width="178" height="34" rx="7" fill="#e3f5e6" stroke="#2f7d4a" stroke-width="2.2"/><text x="140" y="1321" text-anchor="middle" font-size="11">Formatér plan som</text><text x="140" y="1333" text-anchor="middle" font-size="11">kommentar</text></a><a href="#refine-saet-stuck"><rect x="251" y="1306" width="178" height="34" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2"/><text x="340" y="1327" text-anchor="middle" font-size="11">Sæt Stuck</text></a><a href="#refine-format-r-sporgsmal-som-kommentar"><rect x="451" y="1306" width="178" height="34" rx="7" fill="#e3f5e6" stroke="#2f7d4a" stroke-width="2.2"/><text x="540" y="1321" text-anchor="middle" font-size="11">Formatér spørgsmål som</text><text x="540" y="1333" text-anchor="middle" font-size="11">kommentar</text></a><a href="#refine-skriv-planen-pa-issuet"><rect x="151" y="1364" width="178" height="34" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2"/><text x="240" y="1385" text-anchor="middle" font-size="11">Skriv planen på issuet</text></a><a href="#refine-skriv-sporgsmalene-pa-issuet"><rect x="351" y="1364" width="178" height="34" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2"/><text x="440" y="1379" text-anchor="middle" font-size="11">Skriv spørgsmålene på</text><text x="440" y="1391" text-anchor="middle" font-size="11">issuet</text></a><a href="#refine-saet-ready-for-approval"><rect x="151" y="1422" width="178" height="34" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2"/><text x="240" y="1443" text-anchor="middle" font-size="11">Sæt Ready for approval</text></a><a href="#refine-saet-waiting-for-you"><rect x="351" y="1422" width="178" height="34" rx="7" fill="#f3f4f6" stroke="#6b7280" stroke-width="1.2"/><text x="440" y="1443" text-anchor="middle" font-size="11">Sæt Waiting for you</text></a></svg></div>
+<h3>Nodekort (klik for at åbne)</h3><details class="node" id="refine-nar-flyt-kort-kalder"><summary><span class="chip" style="background:#fde8d7;border-color:#9a3412">Start</span> <b>Når Flyt kort kalder</b> <span class="mono">executeWorkflowTrigger</span></summary>
+<p>Indgangen, når Flyt kort kalder Refine. Modtager ét input: issueNumber.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Input</th><td><code>issueNumber (number)</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">(start)<br>→ Indstillinger</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>When Executed by Another Workflow</b> → Input Data Mode: <i>Define using fields</i> → felt <code>issueNumber</code> (number).</p></div></div></details>
+<details class="node" id="refine-nar-du-klikker-execute"><summary><span class="chip" style="background:#fde8d7;border-color:#9a3412">Start</span> <b>Når du klikker Execute</b> <span class="mono">manualTrigger</span></summary>
+<p>Manuel start, så jeg kan teste Refine uden at Flyt kort kalder. Den går via &quot;Testissue (manuel)&quot;, som sætter et fast issue-nummer.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><td>(ingen)</td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">(start)<br>→ Testissue (manuel)</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Manual Trigger</b>. Bruges kun til test.</p></div></div></details>
+<details class="node" id="refine-testissue-manuel"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Testissue (manuel)</b> <span class="mono">set</span></summary>
+<p>Kun til test: sætter issueNumber til det faste tal 19 (et gammelt testissue), så Refine kan køres i hånden.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>issueNumber (number)</th><td><code>={{ 19 }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Når du klikker Execute<br>→ Indstillinger</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Edit Fields (Set)</b> → Add Field → navn, type og værdi. Et udtryk skrives med <code>{{ … }}</code> (fast tekst uden).</p></div></div></details>
+<details class="node" id="refine-indstillinger"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Indstillinger</b> <span class="mono">set</span></summary>
+<p>Samler Refines konstanter: dubletGrænse (0,96), antalLignende (5 quizzer fra Neo4j), ejer og repo, og tilladtForfatter (kun kommentarer fra mig tæller). &quot;Include Other Input Fields&quot; er slået til, så issueNumber fra triggeren følger med. Andre noder læser dem med $(&#x27;Indstillinger&#x27;).first().json.navn.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>dubletGrænse (number)</th><td><code>={{ 0.96 }}</code></td></tr><tr><th>antalLignende (number)</th><td><code>={{ 5 }}</code></td></tr><tr><th>githubOwner (string)</th><td><code>SimAbild</code></td></tr><tr><th>githubRepo (string)</th><td><code>pubquiz-factory</code></td></tr><tr><th>tilladtForfatter (string)</th><td><code>SimAbild</code></td></tr><tr><th>Include Other Input Fields</th><td><code>ja</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Testissue (manuel), Når Flyt kort kalder<br>→ Hent prompt</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Edit Fields (Set)</b> → Add Field → navn, type og værdi. Et udtryk skrives med <code>{{ … }}</code> (fast tekst uden).</p></div></div></details>
+<details class="node" id="refine-hent-prompt"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Hent prompt</b> <span class="mono">httpRequest</span></summary>
+<p>Henter refine-prompt.md fra GitHub (main) som tekst. Prompten ligger i repoet og ikke i n8n, så den versionsstyres.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>GET</code></td></tr><tr><th>URL</th><td><code>https://raw.githubusercontent.com/SimAbild/pubquiz-factory/main/factory/prompts/refine-prompt.md</code></td></tr><tr><th>Svar hentes som</th><td><code>text</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Indstillinger<br>→ Hent tags</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="refine-hent-tags"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Hent tags</b> <span class="mono">httpRequest</span></summary>
+<p>Henter app/data/tags.json, så AI&#x27;en kun bruger tags, der findes.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>GET</code></td></tr><tr><th>URL</th><td><code>https://raw.githubusercontent.com/SimAbild/pubquiz-factory/main/app/data/tags.json</code></td></tr><tr><th>Svar hentes som</th><td><code>text</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hent prompt<br>→ Hent quizzer</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="refine-hent-quizzer"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Hent quizzer</b> <span class="mono">httpRequest</span></summary>
+<p>Henter app/data/quizzes.json: appens nuværende quizzer. Bruges til rettelser (currentData) og til &quot;Nu → Efter&quot; i kommentaren.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>GET</code></td></tr><tr><th>URL</th><td><code>https://raw.githubusercontent.com/SimAbild/pubquiz-factory/main/app/data/quizzes.json</code></td></tr><tr><th>Svar hentes som</th><td><code>text</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hent tags<br>→ Hent issuet</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="refine-hent-issuet"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Hent issuet</b> <span class="mono">httpRequest</span></summary>
+<p>Henter issuets titel og tekst fra GitHub&#x27;s REST-API.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>GET</code></td></tr><tr><th>URL</th><td><code>=https://api.github.com/repos/{{ $(&#x27;Indstillinger&#x27;).first().json.githubOwner }}/{{ $(&#x27;Indstillinger&#x27;).first().json.githubRepo }}/issues/{{ $(&#x27;Indstillinger&#x27;).first().json.issueNumber }}</code></td></tr><tr><th>Login</th><td><code>githubApi</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hent quizzer<br>→ Hent kommentarer</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="refine-hent-kommentarer"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Hent kommentarer</b> <span class="mono">httpRequest</span></summary>
+<p>Henter issuets kommentarer fra GitHub som tekst. Næste node laver teksten om til en liste med JSON.parse.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>GET</code></td></tr><tr><th>URL</th><td><code>=https://api.github.com/repos/{{ $(&#x27;Indstillinger&#x27;).first().json.githubOwner }}/{{ $(&#x27;Indstillinger&#x27;).first().json.githubRepo }}/issues/{{ $(&#x27;Indstillinger&#x27;).first().json.issueNumber }}/comments</code></td></tr><tr><th>Login</th><td><code>githubApi</code></td></tr><tr><th>Svar hentes som</th><td><code>text</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hent issuet<br>→ Byg admin-besked</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="refine-byg-admin-besked"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Byg admin-besked</b> <span class="mono">set</span></summary>
+<p>Sætter hele samtalen sammen til én tekst: issuets titel og tekst + kommentarer. Med tages: Refines tidligere spørgsmål (kun de nummererede linjer, skrevet som &quot;Refine spurgte: …&quot;) og mine egne kommentarer (&quot;Svar/rettelse fra admin: …&quot;). Refines planer og fejl (&lt;!-- refine-… --&gt;) og andres kommentarer tages ikke med.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>issueNumber (number)</th><td><code>={{ $(&#x27;Hent issuet&#x27;).item.json.number }}</code></td></tr><tr><th>titel (string)</th><td><code>={{ $(&#x27;Hent issuet&#x27;).item.json.title }}</code></td></tr><tr><th>adminMessage (string)</th><td><code>={{ [
+  $(&#x27;Hent issuet&#x27;).item.json.title,
+  $(&#x27;Hent issuet&#x27;).item.json.body || &#x27;&#x27;,
+  ...JSON.parse($json.data)
+    .filter(comment =&gt; comment.body.includes(&#x27;&lt;!-- refine-spoergsmaal --&gt;&#x27;)
+      || (comment.user.login === $(&#x27;Indstillinger&#x27;).first().json.tilladtForfatter &amp;&amp; !comment.body.includes(&#x27;&lt;!-- refine-&#x27;)))
+    .map(comment =&gt; comment.body.includes(&#x27;&lt;!-- refine-spoergsmaal --&gt;&#x27;)
+      ? &#x27;Refine spurgte: &#x27; + comment.body.split(&#x27;\n&#x27;).filter(linje =&gt; /^\d+\. /.test(linje)).join(&#x27; &#x27;)
+      : &#x27;Svar/rettelse fra admin: &#x27; + comment.body)
+].join(&#x27;\n\n&#x27;) }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hent kommentarer<br>→ Find link</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Edit Fields (Set)</b> → Add Field → navn, type og værdi. Et udtryk skrives med <code>{{ … }}</code> (fast tekst uden).</p></div></div></details>
+<details class="node" id="refine-find-link"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Find link</b> <span class="mono">set</span></summary>
+<p>Finder første URL i beskeden med et regulært udtryk og fjerner tegnsætning efter linket (fx kommaet i &quot;…/quiz, det koster&quot;).</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>link (string)</th><td><code>={{ (($json.adminMessage.match(/https?:\/\/[^\s&lt;&gt;&quot;]+/) || [&quot;&quot;])[0]).replace(/[.,;:!?)]+$/, &quot;&quot;) }}</code></td></tr><tr><th>Include Other Input Fields</th><td><code>ja</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Byg admin-besked<br>→ Har link?</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Edit Fields (Set)</b> → Add Field → navn, type og værdi. Et udtryk skrives med <code>{{ … }}</code> (fast tekst uden).</p></div></div></details>
+<details class="node" id="refine-har-link"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Har link?</b> <span class="mono">if</span></summary>
+<p>If-node: findes der et link? Ja → hent siden. Nej → hop direkte til Byg prompt.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Betingelse</th><td><code>={{ $json.link }}  notEmpty  &#x27;&#x27;</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Find link<br>→ Hent linkets side, Byg prompt</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>If</b> → Conditions: værdi, operator og sammenligning. Udgang 1 er "true", udgang 2 er "false".</p></div></div></details>
+<details class="node" id="refine-hent-linkets-side"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Hent linkets side</b> <span class="mono">httpRequest</span></summary>
+<p>Henter siden på linket som tekst. Gemini kan ikke selv åbne links, så n8n gør det. Fejler hentningen, fortsætter workflowet alligevel (onError: continue) uden sidetekst.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>GET</code></td></tr><tr><th>URL</th><td><code>={{ $json.link }}</code></td></tr><tr><th>Svar hentes som</th><td><code>text</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Har link?<br>→ Lav siden om til tekst</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="refine-lav-siden-om-til-tekst"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Lav siden om til tekst</b> <span class="mono">markdown</span></summary>
+<p>Markdown-node: laver HTML om til læsbar tekst, så AI&#x27;en ikke skal læse tags og scripts.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Mode</th><td><code>htmlToMarkdown</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hent linkets side<br>→ Byg prompt</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Markdown</b> → Mode: <i>HTML to Markdown</i> → HTML: det hentede indhold.</p></div></div></details>
+<details class="node" id="refine-byg-prompt"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Byg prompt</b> <span class="mono">set</span></summary>
+<p>Fylder prompten ud: tager teksten fra &quot;## Rolle&quot; og erstatter pladsholderne {{ADMIN_MESSAGE}}, {{PAGE_TEXT}} (højst 12.000 tegn) og {{TAGS}}.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>issueNumber (number)</th><td><code>={{ $(&#x27;Find link&#x27;).item.json.issueNumber }}</code></td></tr><tr><th>promptSkabelon (string)</th><td><code>={{ $(&#x27;Hent prompt&#x27;).first().json.data
+  .slice($(&#x27;Hent prompt&#x27;).first().json.data.indexOf(&#x27;## Rolle&#x27;))
+  .replace(/\{\{ADMIN_MESSAGE\}\}/, () =&gt; $(&#x27;Find link&#x27;).item.json.adminMessage)
+  .replace(/\{\{PAGE_TEXT\}\}/, () =&gt; ($json.pageText || &#x27;&#x27;).slice(0, 12000))
+  .replace(/\{\{TAGS\}\}/, () =&gt; JSON.parse($(&#x27;Hent tags&#x27;).first().json.data).map(tag =&gt; tag.name + &#x27; (&#x27; + tag.description + &#x27;)&#x27;).join(&#x27;, &#x27;)) }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Har link?, Lav siden om til tekst<br>→ Lav udkast med Gemini</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Edit Fields (Set)</b> → Add Field → navn, type og værdi. Et udtryk skrives med <code>{{ … }}</code> (fast tekst uden).</p></div></div></details>
+<details class="node" id="refine-gemini-lite-udkast"><summary><span class="chip" style="background:#f6e7ff;border-color:#9b6bc9">AI</span> <b>Gemini lite (udkast)</b> <span class="mono">lmChatGoogleGemini</span></summary>
+<p>Sprogmodellen til omgang 1: gemini-3.5-flash-lite, temperature 0,2 (lav = stabile svar).</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Model</th><td><code>models/gemini-3.5-flash-lite</code></td></tr><tr><th>Temperature</th><td><code>0.2</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">(start)<br>→ Lav udkast med Gemini</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Google Gemini Chat Model</b> → vælg model og temperature → vælg credentialen "Gemini" → forbind til LLM Chain'ens Model-indgang.</p></div></div></details>
+<details class="node" id="refine-lav-udkast-med-gemini"><summary><span class="chip" style="background:#f6e7ff;border-color:#9b6bc9">AI</span> <b>Lav udkast med Gemini</b> <span class="mono">chainLlm</span></summary>
+<p>Omgang 1. Spørger Gemini med tom liste af lignende quizzer ([]). Udkastet bruges kun til at vide, hvad der skal søges efter i Neo4j. Prøver igen ved fejl (Retry On Fail), og en fejl der bliver ved går ud af den nederste udgang til &quot;Refine fejlede&quot;.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Prompt</th><td><code>={{ $json.promptSkabelon.replace(/\{\{SIMILAR_QUIZZES\}\}/, () =&gt; &#x27;[]&#x27;) }}</code></td></tr><tr><th>Kræver bestemt svarform</th><td><code>ja (output parser)</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Byg prompt, Gemini lite (udkast), Tjek udkastets form<br>→ Byg søgetekst, Refine fejlede</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Basic LLM Chain</b> → Prompt: <i>Define below</i> → slå <i>Require Specific Output Format</i> til. Tilslut en model og en parser nedenunder.</p></div></div></details>
+<details class="node" id="refine-tjek-udkastets-form"><summary><span class="chip" style="background:#f6e7ff;border-color:#9b6bc9">AI</span> <b>Tjek udkastets form</b> <span class="mono">outputParserStructured</span></summary>
+<p>Structured Output Parser: kræver, at svaret er JSON med præcis spec-templatens felter. Passer svaret ikke, afvises det.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Skema: krævede felter</th><td><code>understanding, quiz, sources, uiChange, similarQuizzes, newTags, questions, acceptanceCriteria</code></td></tr><tr><th>Andre felter tilladt</th><td><code>nej</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">(start)<br>→ Lav udkast med Gemini</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Structured Output Parser</b> → Schema Type: <i>Define using JSON Schema</i> → indsæt skemaet → forbind til LLM Chain'ens Output Parser-indgang.</p></div></div></details>
+<details class="node" id="refine-byg-sogetekst"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Byg søgetekst</b> <span class="mono">set</span></summary>
+<p>Laver udkastet om til en kort tekst i samme form som quizzerne i Neo4j: &quot;Navn at Sted. Days: … Tags: …&quot;. Samme form giver bedre lighed.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>søgetekst (string)</th><td><code>={{ $json.output.quiz.name }} at {{ $json.output.quiz.venue || &#x27;&#x27; }}. Days: {{ $json.output.quiz.days.join(&#x27;, &#x27;) }}. Tags: {{ $json.output.quiz.tags.join(&#x27;, &#x27;) }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Lav udkast med Gemini<br>→ Embed søgetekst</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Edit Fields (Set)</b> → Add Field → navn, type og værdi. Et udtryk skrives med <code>{{ … }}</code> (fast tekst uden).</p></div></div></details>
+<details class="node" id="refine-embed-sogetekst"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Embed søgetekst</b> <span class="mono">httpRequest</span></summary>
+<p>Sender søgeteksten til Ollama (nomic-embed-text), som svarer med en vektor på 768 tal. Teksten får præfikset &quot;search_document: &quot;, som modellen er lavet til. Samme præfiks bruges i Neo4j-synk, så de to kan sammenlignes. En fejl går til &quot;Refine fejlede&quot;.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>POST</code></td></tr><tr><th>URL</th><td><code>http://ollama:11434/api/embed</code></td></tr><tr><th>Body (JSON)</th><td><code>={{ JSON.stringify({ model: &#x27;nomic-embed-text&#x27;, input: &#x27;search_document: &#x27; + $json.søgetekst }) }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Byg søgetekst<br>→ Find lignende quizzer, Refine fejlede</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="refine-find-lignende-quizzer"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Find lignende quizzer</b> <span class="mono">httpRequest</span></summary>
+<p>Vektorsøgning i Neo4j (HTTP mod Neo4j&#x27;s query-API med brugernavn og adgangskode): de 5 quizzer, hvis vektor ligger tættest på søgevektoren, med lighed (score) mellem 0 og 1. En fejl går til &quot;Refine fejlede&quot;.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>POST</code></td></tr><tr><th>URL</th><td><code>http://neo4j:7474/db/neo4j/query/v2</code></td></tr><tr><th>Login</th><td><code>httpBasicAuth</code></td></tr><tr><th>Body (JSON)</th><td><code>={{ JSON.stringify({
+  statement: `CALL db.index.vector.queryNodes(&#x27;quiz_embedding&#x27;, $antal, $embedding) YIELD node, score
+RETURN {
+  id: node.id,
+  name: node.name,
+  venue: node.venue,
+  days: node.days,
+  tags: [(node)-[:HAS_TAG]-&gt;(t:Tag) | t.name],
+  score: score
+} AS quiz`,
+  parameters: {
+    antal: $(&#x27;Indstillinger&#x27;).first().json.antalLignende,
+    embedding: $json.embeddings[0]
+  }
+}) }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Embed søgetekst<br>→ Markér mulige dubletter, Refine fejlede</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="refine-mark-r-mulige-dubletter"><summary><span class="chip" style="background:#e3f5e6;border-color:#2f7d4a">Code</span> <b>Markér mulige dubletter</b> <span class="mono">code</span></summary>
+<p>Code-node: markerer quizzer som mulig dublet (lighed ≥ 0,96 eller nævnt ved navn) og lægger deres nuværende data på. Se kodeforklaringen nedenfor.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Mode</th><td><code>runOnceForEachItem</code></td></tr><tr><th>Kode</th><td><code>1769 tegn, vist i kodeforklaringen</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Find lignende quizzer<br>→ Lav plan med Gemini</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Code</b> → Language: JavaScript → Mode (se ovenfor) → indsæt koden. Noden skal returnere <code>{ json: … }</code>.</p></div></div></details>
+<details class="node" id="refine-gemini-plan"><summary><span class="chip" style="background:#f6e7ff;border-color:#9b6bc9">AI</span> <b>Gemini (plan)</b> <span class="mono">lmChatGoogleGemini</span></summary>
+<p>Sprogmodellen til omgang 2: gemini-3.5-flash, temperature 0,2.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Model</th><td><code>models/gemini-3.5-flash</code></td></tr><tr><th>Temperature</th><td><code>0.2</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">(start)<br>→ Lav plan med Gemini</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Google Gemini Chat Model</b> → vælg model og temperature → vælg credentialen "Gemini" → forbind til LLM Chain'ens Model-indgang.</p></div></div></details>
+<details class="node" id="refine-lav-plan-med-gemini"><summary><span class="chip" style="background:#f6e7ff;border-color:#9b6bc9">AI</span> <b>Lav plan med Gemini</b> <span class="mono">chainLlm</span></summary>
+<p>Omgang 2. Samme prompt, men nu med de lignende quizzer fra Neo4j indsat i stedet for [] (det er RAG). Svaret er selve planen. Prøver igen ved fejl, og en fejl der bliver ved går til &quot;Refine fejlede&quot;.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Prompt</th><td><code>={{ $(&#x27;Byg prompt&#x27;).item.json.promptSkabelon.replace(/\{\{SIMILAR_QUIZZES\}\}/, () =&gt; JSON.stringify($json.similarQuizzes, null, 2)) }}</code></td></tr><tr><th>Kræver bestemt svarform</th><td><code>ja (output parser)</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Markér mulige dubletter, Gemini (plan), Tjek svarets form<br>→ Plan klar, Refine fejlede</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Basic LLM Chain</b> → Prompt: <i>Define below</i> → slå <i>Require Specific Output Format</i> til. Tilslut en model og en parser nedenunder.</p></div></div></details>
+<details class="node" id="refine-tjek-svarets-form"><summary><span class="chip" style="background:#f6e7ff;border-color:#9b6bc9">AI</span> <b>Tjek svarets form</b> <span class="mono">outputParserStructured</span></summary>
+<p>Samme Structured Output Parser som i omgang 1, nu på den endelige plan.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Skema: krævede felter</th><td><code>understanding, quiz, sources, uiChange, similarQuizzes, newTags, questions, acceptanceCriteria</code></td></tr><tr><th>Andre felter tilladt</th><td><code>nej</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">(start)<br>→ Lav plan med Gemini</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Structured Output Parser</b> → Schema Type: <i>Define using JSON Schema</i> → indsæt skemaet → forbind til LLM Chain'ens Output Parser-indgang.</p></div></div></details>
+<details class="node" id="refine-plan-klar"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Plan klar</b> <span class="mono">set</span></summary>
+<p>Samler issue-nummer og planen (output fra Gemini) i ét objekt til de næste noder.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>issueNumber (number)</th><td><code>={{ $(&#x27;Byg prompt&#x27;).item.json.issueNumber }}</code></td></tr><tr><th>plan (object)</th><td><code>={{ $json.output }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Lav plan med Gemini<br>→ Har spørgsmål?</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Edit Fields (Set)</b> → Add Field → navn, type og værdi. Et udtryk skrives med <code>{{ … }}</code> (fast tekst uden).</p></div></div></details>
+<details class="node" id="refine-refine-fejlede"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Refine fejlede</b> <span class="mono">set</span></summary>
+<p>Samlepunkt for fejl: Gemini-, Ollama- og Neo4j-kald, der fejler, ender her. Sætter fejlteksten.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>issueNumber (number)</th><td><code>={{ $(&#x27;Byg prompt&#x27;).item.json.issueNumber }}</code></td></tr><tr><th>fejl (string)</th><td><code>={{ $json.error?.message ?? $json.error }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Lav udkast med Gemini, Embed søgetekst, Find lignende quizzer, Lav plan med Gemini<br>→ Skriv fejlen på issuet</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Edit Fields (Set)</b> → Add Field → navn, type og værdi. Et udtryk skrives med <code>{{ … }}</code> (fast tekst uden).</p></div></div></details>
+<details class="node" id="refine-har-sporgsmal"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Har spørgsmål?</b> <span class="mono">if</span></summary>
+<p>If-node: har planen spørgsmål (questions.length &gt; 0)? Ja → spørgsmålsgrenen. Nej → plangrenen.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Betingelse</th><td><code>={{ $json.plan.questions.length }}  gt  0</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Plan klar<br>→ Formatér spørgsmål som kommentar, Formatér plan som kommentar</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>If</b> → Conditions: værdi, operator og sammenligning. Udgang 1 er "true", udgang 2 er "false".</p></div></div></details>
+<details class="node" id="refine-skriv-fejlen-pa-issuet"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span> <b>Skriv fejlen på issuet</b> <span class="mono">github</span></summary>
+<p>Skriver fejlen som kommentar, så jeg kan se den, og skriver &quot;skriv en kommentar for at prøve igen&quot;.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Handling</th><td><code>issue → createComment</code></td></tr><tr><th>Issue-nummer</th><td><code>={{ $json.issueNumber }}</code></td></tr><tr><th>Tekst</th><td><code>={{ &#x27;&lt;!-- refine-fejl --&gt;\n## ⚠️ Refine kunne ikke lave en plan\n\n**Fejl:** &#x27; + $json.fejl + &#x27;\n\nSkriv en kommentar her for at prøve igen.&#x27; }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Refine fejlede<br>→ Sæt Stuck</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>GitHub</b> → Resource: <i>Issue</i> → Operation (<i>Edit</i> eller <i>Create Comment</i>) → vælg credentialen "GitHub API" → udfyld ejer, repo og issue-nummer.</p></div></div></details>
+<details class="node" id="refine-format-r-plan-som-kommentar"><summary><span class="chip" style="background:#e3f5e6;border-color:#2f7d4a">Code</span> <b>Formatér plan som kommentar</b> <span class="mono">code</span></summary>
+<p>Code-node: laver planen om til en læsbar kommentar med tabeller og lister. Se kodeforklaringen nedenfor.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Mode</th><td><code>runOnceForEachItem</code></td></tr><tr><th>Kode</th><td><code>3244 tegn, vist i kodeforklaringen</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Har spørgsmål?<br>→ Skriv planen på issuet</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Code</b> → Language: JavaScript → Mode (se ovenfor) → indsæt koden. Noden skal returnere <code>{ json: … }</code>.</p></div></div></details>
+<details class="node" id="refine-format-r-sporgsmal-som-kommentar"><summary><span class="chip" style="background:#e3f5e6;border-color:#2f7d4a">Code</span> <b>Formatér spørgsmål som kommentar</b> <span class="mono">code</span></summary>
+<p>Code-node: laver Refines spørgsmål til en kommentar. Viser også, hvad Refine har forstået indtil nu.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Mode</th><td><code>runOnceForEachItem</code></td></tr><tr><th>Kode</th><td><code>1390 tegn, vist i kodeforklaringen</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Har spørgsmål?<br>→ Skriv spørgsmålene på issuet</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Code</b> → Language: JavaScript → Mode (se ovenfor) → indsæt koden. Noden skal returnere <code>{ json: … }</code>.</p></div></div></details>
+<details class="node" id="refine-saet-stuck"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span> <b>Sæt Stuck</b> <span class="mono">github</span></summary>
+<p>Sætter labelen Stuck.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Handling</th><td><code>issue → edit</code></td></tr><tr><th>Issue-nummer</th><td><code>={{ $(&#x27;Refine fejlede&#x27;).item.json.issueNumber }}</code></td></tr><tr><th>Labels</th><td><code>Stuck</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Skriv fejlen på issuet<br>→ (slut)</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>GitHub</b> → Resource: <i>Issue</i> → Operation (<i>Edit</i> eller <i>Create Comment</i>) → vælg credentialen "GitHub API" → udfyld ejer, repo og issue-nummer.</p></div></div></details>
+<details class="node" id="refine-skriv-planen-pa-issuet"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span> <b>Skriv planen på issuet</b> <span class="mono">github</span></summary>
+<p>GitHub-node: opretter kommentaren på issuet.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Handling</th><td><code>issue → createComment</code></td></tr><tr><th>Issue-nummer</th><td><code>={{ $json.issueNumber }}</code></td></tr><tr><th>Tekst</th><td><code>={{ $json.kommentar }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Formatér plan som kommentar<br>→ Sæt Ready for approval</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>GitHub</b> → Resource: <i>Issue</i> → Operation (<i>Edit</i> eller <i>Create Comment</i>) → vælg credentialen "GitHub API" → udfyld ejer, repo og issue-nummer.</p></div></div></details>
+<details class="node" id="refine-skriv-sporgsmalene-pa-issuet"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span> <b>Skriv spørgsmålene på issuet</b> <span class="mono">github</span></summary>
+<p>GitHub-node: opretter spørgsmåls-kommentaren.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Handling</th><td><code>issue → createComment</code></td></tr><tr><th>Issue-nummer</th><td><code>={{ $json.issueNumber }}</code></td></tr><tr><th>Tekst</th><td><code>={{ $json.kommentar }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Formatér spørgsmål som kommentar<br>→ Sæt Waiting for you</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>GitHub</b> → Resource: <i>Issue</i> → Operation (<i>Edit</i> eller <i>Create Comment</i>) → vælg credentialen "GitHub API" → udfyld ejer, repo og issue-nummer.</p></div></div></details>
+<details class="node" id="refine-saet-ready-for-approval"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span> <b>Sæt Ready for approval</b> <span class="mono">github</span></summary>
+<p>GitHub-node: sætter labelen Ready for approval. Nu er det min tur.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Handling</th><td><code>issue → edit</code></td></tr><tr><th>Issue-nummer</th><td><code>={{ $(&#x27;Formatér plan som kommentar&#x27;).item.json.issueNumber }}</code></td></tr><tr><th>Labels</th><td><code>Ready for approval</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Skriv planen på issuet<br>→ (slut)</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>GitHub</b> → Resource: <i>Issue</i> → Operation (<i>Edit</i> eller <i>Create Comment</i>) → vælg credentialen "GitHub API" → udfyld ejer, repo og issue-nummer.</p></div></div></details>
+<details class="node" id="refine-saet-waiting-for-you"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span> <b>Sæt Waiting for you</b> <span class="mono">github</span></summary>
+<p>GitHub-node: sætter labelen Waiting for you. Flyt kort ser mit svar og kalder Refine igen.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Handling</th><td><code>issue → edit</code></td></tr><tr><th>Issue-nummer</th><td><code>={{ $(&#x27;Formatér spørgsmål som kommentar&#x27;).item.json.issueNumber }}</code></td></tr><tr><th>Labels</th><td><code>Waiting for you</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Skriv spørgsmålene på issuet<br>→ (slut)</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>GitHub</b> → Resource: <i>Issue</i> → Operation (<i>Edit</i> eller <i>Create Comment</i>) → vælg credentialen "GitHub API" → udfyld ejer, repo og issue-nummer.</p></div></div></details>
+<h3>Code-noderne: kode og forklaring</h3><details class="code" id="refine-kode-mark-r-mulige-dubletter"><summary><span class="chip" style="background:#e3f5e6;border-color:#2f7d4a">Code</span> <b>Markér mulige dubletter</b> <span class="mono">kodeforklaring · 1769 tegn · mode: runOnceForEachItem</span></summary>
+<p>Input: Neo4j's svar (<code>$json</code>), dvs. de 5 mest lignende quizzer med score. Output: <code>{ similarQuizzes: [...] }</code> med <code>possibleDuplicate</code> og <code>currentData</code>.</p>
+<pre>// Code-node: hvilke quizzer i appen kan beskeden handle om?
+// 1. Vektorsøgningen i Neo4j: quizzer, der ligner (score ≥ dubletGrænse = mulig dublet).
+// 2. Navne-match: quizzer, admin nævner ved navn, fx &quot;Ret navnet på Golles Quiz&quot;. En kort rettelse
+//    mangler dag og tags, så vektorsøgningen finder den ikke altid.
+// En mulig dublet får quizzens nuværende data med (currentData), så Refine kan rette den i stedet
+// for at lave en ny quiz.</pre>
+<pre>const { dubletGrænse } = $(&#x27;Indstillinger&#x27;).first().json;
+const quizzerIAppen = JSON.parse($(&#x27;Hent quizzer&#x27;).first().json.data);
+const adminBesked = $(&#x27;Find link&#x27;).first().json.adminMessage;</pre><div class="expl">Læser grænsen (0,96) fra Indstillinger, appens quizzer fra "Hent quizzer" (teksten laves til objekter med <code>JSON.parse</code>) og min besked fra "Find link".</div>
+<pre>// Små bogstaver uden accenter, så &quot;Cafe&quot; matcher &quot;Café&quot;
+const normaliser = (tekst) =&gt; tekst.normalize(&#x27;NFD&#x27;).replace(/[̀-ͯ]/g, &#x27;&#x27;).toLowerCase();
+const nævntVedNavn = (quiz) =&gt; normaliser(adminBesked).includes(normaliser(quiz.name));
+const nuværendeData = (id) =&gt; quizzerIAppen.find((quiz) =&gt; quiz.id === id);</pre><div class="expl"><code>normaliser</code> fjerner accenter og små/store bogstaver, så "Cafe" matcher "Café". <code>nævntVedNavn</code> er sand, hvis quizzens navn står i min besked. Det fanger korte rettelser som "Ret navnet på Golles Quiz", hvor vektorsøgningen ikke altid finder quizzen.</div>
+<pre>const fraNeo4j = $json.data.values.map((række) =&gt; række[0]).map((quiz) =&gt; ({
+  ...quiz,
+  score: Math.round(quiz.score * 1000) / 1000,
+  possibleDuplicate: quiz.score &gt;= dubletGrænse || nævntVedNavn(quiz),
+}));</pre><div class="expl">Tager Neo4j's svar (hver række har ét felt: quizzen), runder scoren til 3 decimaler og sætter <code>possibleDuplicate</code> til sand, hvis <b>scoren ≥ 0,96 eller navnet er nævnt</b>.</div>
+<pre>// Nævnt ved navn, men ikke fundet af vektorsøgningen: score 1, fordi admin selv peger på den
+const kunNævnt = quizzerIAppen
+  .filter((quiz) =&gt; nævntVedNavn(quiz) &amp;&amp; !fraNeo4j.some((fundet) =&gt; fundet.id === quiz.id))
+  .map((quiz) =&gt; ({ id: quiz.id, name: quiz.name, venue: quiz.venue, days: quiz.days, tags: quiz.tags, score: 1, possibleDuplicate: true }));</pre><div class="expl">Quizzer, jeg har nævnt ved navn, men som vektorsøgningen ikke fandt, lægges til med score 1 ("jeg pegede selv på den").</div>
+<pre>const similarQuizzes = [...fraNeo4j, ...kunNævnt].map((quiz) =&gt; {
+  const currentData = quiz.possibleDuplicate ? nuværendeData(quiz.id) : undefined;
+  return currentData ? { ...quiz, currentData } : quiz;
+});
+
+return { json: { similarQuizzes } };</pre><div class="expl">Samler de to lister. En mulig dublet får <code>currentData</code> (quizzens nuværende data fra appen) med, så Gemini kan rette præcis den quiz og lade resten være. Resultatet <code>{ similarQuizzes }</code> bruges i omgang 2.</div>
+</details><details class="code" id="refine-kode-format-r-plan-som-kommentar"><summary><span class="chip" style="background:#e3f5e6;border-color:#2f7d4a">Code</span> <b>Formatér plan som kommentar</b> <span class="mono">kodeforklaring · 3244 tegn · mode: runOnceForEachItem</span></summary>
+<p>Input: planen fra Gemini. Output: <code>{ issueNumber, kommentar }</code>. Det er en Code-node, fordi en kommentar med tabeller og lister er for lang til et n8n-udtryk.</p>
+<pre>// Code-node: en læsbar kommentar med tabel og lister er for lang til et n8n-udtryk</pre>
+<pre>const plan = $json.plan;
+const quiz = plan.quiz;
+const vis = (værdi) =&gt; (Array.isArray(værdi) ? værdi.join(&#x27;, &#x27;) : String(værdi)).replace(/\|/g, &#x27;\\|&#x27;);
+const visFelt = (værdi) =&gt; (værdi === null || værdi === undefined ? &#x27;*(tom)*&#x27; : vis(værdi));
+const erTom = (værdi) =&gt; værdi === null || (Array.isArray(værdi) &amp;&amp; værdi.length === 0);</pre><div class="expl">Planen kommer fra "Plan klar". <code>vis</code> gør lister til tekst og beskytter tabelcellernes <code>|</code>-tegn. <code>visFelt</code> viser tomme felter som <i>(tom)</i>. <code>erTom</code> er sand for null og tomme lister.</div>
+<pre>// Findes planens id allerede i appen, er planen en rettelse af den quiz
+const quizzerIAppen = JSON.parse($(&#x27;Hent quizzer&#x27;).first().json.data);
+const nuværende = quizzerIAppen.find((eksisterende) =&gt; eksisterende.id === quiz.id);
+const ændredeFelter = nuværende
+  ? Object.keys(quiz).filter((felt) =&gt; JSON.stringify(quiz[felt]) !== JSON.stringify(nuværende[felt]))
+  : [];
+// Mulige dubletter ud over den quiz, der rettes
+const andreDubletter = plan.similarQuizzes.filter((lignende) =&gt; lignende.id !== quiz.id);</pre><div class="expl"><b>Er det en rettelse?</b> Findes planens <code>id</code> i appen, er planen en rettelse af den quiz. <code>ændredeFelter</code> er de felter, hvor planen afviger fra den nuværende quiz (sammenlignet som tekst med <code>JSON.stringify</code>). <code>andreDubletter</code> er mulige dubletter ud over den quiz, der rettes.</div>
+<pre>const udfyldt = Object.entries(quiz).filter(([, værdi]) =&gt; !erTom(værdi));
+const mangler = Object.entries(quiz).filter(([, værdi]) =&gt; erTom(værdi)).map(([felt]) =&gt; &#x27;`&#x27; + felt + &#x27;`&#x27;);</pre><div class="expl">Deler felterne i udfyldte og manglende, så kommentaren kan sige "Ikke oplyst: …".</div>
+<pre>const linjer = [
+  &#x27;&lt;!-- refine-plan --&gt;&#x27;,
+  &#x27;## 🤖 Plan fra Refine&#x27;,
+  &#x27;&#x27;,
+  &#x27;**Sådan har jeg forstået det:** &#x27; + plan.understanding,
+];</pre><div class="expl">Kommentaren bygges som en liste af tekstlinjer. Første linje er markøren <code>&lt;!-- refine-plan --&gt;</code>: den bruges af Flyt kort, runneren og <code>check-pr-matches-plan.js</code> til at finde planen igen.</div>
+<pre>if (nuværende) {
+  linjer.push(&#x27;&#x27;, &#x27;### ✏️ Rettelse af `&#x27; + quiz.id + &#x27;`, som findes i appen&#x27;);
+  if (ændredeFelter.length === 0) {
+    linjer.push(&#x27;Planen ændrer ingenting: quizzen står allerede sådan i appen.&#x27;);
+  } else {
+    linjer.push(
+      &#x27;| Felt | Nu | Efter |&#x27;,
+      &#x27;|---|---|---|&#x27;,
+      ...ændredeFelter.map((felt) =&gt; &#x27;| `&#x27; + felt + &#x27;` | &#x27; + visFelt(nuværende[felt]) + &#x27; | &#x27; + visFelt(quiz[felt]) + &#x27; |&#x27;),
+      &#x27;&#x27;,
+      &#x27;Alle andre felter er uændrede.&#x27;,
+    );
+  }
+}</pre><div class="expl">Er det en rettelse, vises en <b>Nu → Efter</b>-tabel med kun de ændrede felter. Ændrer planen ingenting, står der, at quizzen allerede står sådan i appen.</div>
+<pre>linjer.push(
+  &#x27;&#x27;,
+  &#x27;### Quiz-data&#x27;,
+  &#x27;| Felt | Værdi | Kilde |&#x27;,
+  &#x27;|---|---|---|&#x27;,
+  ...udfyldt.map(([felt, værdi]) =&gt; &#x27;| `&#x27; + felt + &#x27;` | &#x27; + vis(værdi) + &#x27; | &#x27; + (plan.sources[felt] || &#x27;&#x27;) + &#x27; |&#x27;),
+  &#x27;&#x27;,
+  &#x27;**Ikke oplyst:** &#x27; + (mangler.join(&#x27;, &#x27;) || &#x27;intet&#x27;),
+  &#x27;&#x27;,
+  &#x27;### UI-ændring&#x27;,
+  plan.uiChange === &#x27;no&#x27; ? &#x27;Nej, appen kan vise quizzen, som den er.&#x27; : plan.uiChange,
+);</pre><div class="expl">Tabellen med alle udfyldte felter og deres <b>kilde</b> (besked, link eller lignende quiz) + hvad der ikke er oplyst + om appen skal ændres.</div>
+<pre>if (plan.newTags.length &gt; 0) {
+  linjer.push(&#x27;&#x27;, &#x27;### 🆕 Nye tags (tilføjes i tags.json, når du godkender)&#x27;, ...plan.newTags.map((tag) =&gt; &#x27;- **&#x27; + tag.name + &#x27;**: &#x27; + tag.description));
+}
+if (andreDubletter.length &gt; 0) {
+  linjer.push(
+    &#x27;&#x27;, &#x27;### ⚠️ Mulig dublet&#x27;,
+    ...andreDubletter.map((q) =&gt; &#x27;- **&#x27; + q.name + &#x27;** (`&#x27; + q.id + &#x27;`), lighed &#x27; + q.score),
+    &#x27;&#x27;,
+    nuværende ? &#x27;&#x27; : &#x27;Planen laver en **ny** quiz. Er det en rettelse af en af dem, så skriv det i en kommentar.&#x27;,
+  );
+}
+if (plan.questions.length &gt; 0) {
+  linjer.push(&#x27;&#x27;, &#x27;### ❓ Spørgsmål til admin&#x27;, ...plan.questions.map((spørgsmål, i) =&gt; (i + 1) + &#x27;. &#x27; + spørgsmål));
+}</pre><div class="expl">Valgfrie afsnit: nye tags, mulige dubletter og spørgsmål. Er planen en <i>ny</i> quiz med mulige dubletter, står der: "Er det en rettelse af en af dem, så skriv det i en kommentar."</div>
+<pre>linjer.push(
+  &#x27;&#x27;,
+  &#x27;### Acceptkriterier&#x27;,
+  ...plan.acceptanceCriteria.map((kriterie) =&gt; &#x27;- [ ] &#x27; + kriterie),
+  &#x27;&#x27;,
+  &#x27;---&#x27;,
+  &#x27;**Godkend:** træk kortet til **Approved** på boardet. **Ret:** skriv en kommentar her, så laver jeg en ny plan.&#x27;,
+  &#x27;&#x27;,
+  &#x27;&lt;details&gt;&lt;summary&gt;Planen som JSON (til agenten)&lt;/summary&gt;&#x27;,
+  &#x27;&#x27;,
+  &#x27;```json&#x27;,
+  JSON.stringify(plan, null, 2),
+  &#x27;```&#x27;,
+  &#x27;&lt;/details&gt;&#x27;,
+);</pre><div class="expl">Acceptkriterier som tjekliste, en linje med hvordan jeg godkender (træk til Approved) eller retter (skriv en kommentar), og planen som JSON i en <code>&lt;details&gt;</code>. JSON-blokken er det, agenten og <code>check-pr-matches-plan.js</code> læser.</div>
+<pre>return { json: { issueNumber: $json.issueNumber, kommentar: linjer.join(&#x27;\n&#x27;) } };</pre><div class="expl">Returnerer ét objekt med issue-nummer og den færdige kommentar. Næste node (GitHub) skriver kommentaren.</div>
+</details><details class="code" id="refine-kode-format-r-sporgsmal-som-kommentar"><summary><span class="chip" style="background:#e3f5e6;border-color:#2f7d4a">Code</span> <b>Formatér spørgsmål som kommentar</b> <span class="mono">kodeforklaring · 1390 tegn · mode: runOnceForEachItem</span></summary>
+<p>Samme idé som plan-noden, men kortere: viser det, Refine har forstået, og de spørgsmål jeg skal svare på.</p>
+<pre>// Code-node: Refine mangler et svar fra admin, før planen kan blive færdig.
+// Viser også det, Refine har forstået indtil nu, så admin kan fange en misforståelse.</pre>
+<pre>const plan = $json.plan;
+const vis = (værdi) =&gt; (Array.isArray(værdi) ? værdi.join(&#x27;, &#x27;) : String(værdi)).replace(/\|/g, &#x27;\\|&#x27;);
+const erTom = (værdi) =&gt; værdi === null || (Array.isArray(værdi) &amp;&amp; værdi.length === 0);
+const udfyldt = Object.entries(plan.quiz).filter(([, værdi]) =&gt; !erTom(værdi));</pre><div class="expl">Samme små hjælpere som i plan-noden.</div>
+<pre>const linjer = [
+  &#x27;&lt;!-- refine-spoergsmaal --&gt;&#x27;,
+  &#x27;## ❓ Refine har brug for et svar&#x27;,
+  &#x27;&#x27;,
+  &#x27;**Sådan har jeg forstået det indtil nu:** &#x27; + plan.understanding,
+  &#x27;&#x27;,
+  &#x27;| Felt | Værdi |&#x27;,
+  &#x27;|---|---|&#x27;,
+  ...udfyldt.map(([felt, værdi]) =&gt; &#x27;| `&#x27; + felt + &#x27;` | &#x27; + vis(værdi) + &#x27; |&#x27;),
+];</pre><div class="expl">Kommentaren starter med markøren <code>&lt;!-- refine-spoergsmaal --&gt;</code>, og derefter kommer en tabel over de felter, Refine har udfyldt indtil nu. Den bruger Flyt kort til at vide, at det var <i>Refine</i>, der spurgte (ikke agenten), og "Byg admin-besked" til at tage spørgsmålene med næste gang.</div>
+<pre>if (plan.newTags.length &gt; 0) {
+  linjer.push(&#x27;&#x27;, &#x27;**🆕 Forslag til nye tags:** &#x27; + plan.newTags.map((tag) =&gt; tag.name + &#x27; (&#x27; + tag.description + &#x27;)&#x27;).join(&#x27;, &#x27;));
+}
+if (plan.similarQuizzes.length &gt; 0) {
+  linjer.push(&#x27;&#x27;, &#x27;**⚠️ Mulig dublet:** &#x27; + plan.similarQuizzes.map((q) =&gt; q.name + &#x27; (&#x27; + q.score + &#x27;)&#x27;).join(&#x27;, &#x27;));
+}</pre><div class="expl">Viser nye tags og mulige dubletter, hvis der er nogen, så jeg kan fange en misforståelse, mens jeg svarer.</div>
+<pre>linjer.push(
+  &#x27;&#x27;,
+  &#x27;### Spørgsmål&#x27;,
+  ...plan.questions.map((spørgsmål, i) =&gt; (i + 1) + &#x27;. &#x27; + spørgsmål),
+  &#x27;&#x27;,
+  &#x27;---&#x27;,
+  &#x27;**Svar her i en kommentar**, så laver jeg en ny plan med dit svar. Er noget ukendt, så skriv det.&#x27;,
+);
+
+return { json: { issueNumber: $json.issueNumber, kommentar: linjer.join(&#x27;\n&#x27;) } };</pre><div class="expl">De nummererede spørgsmål og en opfordring til at svare i en kommentar. <code>return</code> sender kommentaren videre til GitHub-noden.</div>
+</details>
+<h4>Prøv selv: kan du forklare …</h4><div class="q">Hvorfor kører Gemini to gange, og hvad bruges udkastet til?</div><div class="q">Hvad er en embedding, og hvad finder Neo4j?</div><div class="q">Hvordan afgør &quot;Markér mulige dubletter&quot;, at en quiz er en dublet?</div><div class="q">Hvad sker der, hvis Gemini, Ollama eller Neo4j fejler?</div>
+
+<h2 id="s5">5. Neo4j – synk quizzer (n8n-workflow, 9 noder)</h2>
+<div class="lead"><b>Opgave:</b> lægge alle quizzer fra <code>quizzes.json</code> ind i Neo4j med en embedding, så Refine kan finde lignende quizzer (RAG). Køres i dag <b>i hånden</b> efter en merge (en automatisk kørsel er under "videre arbejde"). Graf: <code>(Quiz)-[:HAS_TAG]-&gt;(Tag)</code>, og Quiz har <code>embedding</code> (768 tal).</div>
+<p class="legend"><span class="chip" style="background:#fde8d7;border-color:#9a3412">Start</span><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span><span class="chip" style="background:#f3f4f6;border-color:#6b7280">GitHub</span><span class="chip" style="background:#e3f5e6;border-color:#2f7d4a">Code</span><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span><span class="chip" style="background:#f6e7ff;border-color:#9b6bc9">AI</span> &nbsp; Stiplet lilla = sprogmodel eller parser til AI-noden. Rød stiplet = fejludgang. Klik på en boks for nodekortet.</p>
+<div class="scroll"><svg class="nodes" viewBox="0 0 269 568" width="269" height="568" xmlns="http://www.w3.org/2000/svg" font-family="Arial"><defs><marker id="m" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#44403c"/></marker><marker id="mr" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#b42318"/></marker></defs><path d="M140,64 C140,76 140,76 140,87" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M140,122 C140,134 140,134 140,145" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M140,180 C140,192 140,192 140,203" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M140,238 C140,250 140,250 140,261" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M140,296 C140,308 140,308 140,319" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M140,354 C140,366 140,366 140,377" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M140,412 C140,424 140,424 140,435" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><path d="M140,470 C140,482 140,482 140,493" fill="none" stroke="#44403c" stroke-width="1.3" marker-end="url(#m)"/><a href="#synk-when-clicking-execute-workflow"><rect x="51" y="30" width="178" height="34" rx="7" fill="#fde8d7" stroke="#9a3412" stroke-width="1.2"/><text x="140" y="45" text-anchor="middle" font-size="11">When clicking ‘Execute</text><text x="140" y="57" text-anchor="middle" font-size="11">workflow’</text></a><a href="#synk-regel-unikt-quiz-id"><rect x="51" y="88" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="140" y="109" text-anchor="middle" font-size="11">Regel: unikt quiz-id</text></a><a href="#synk-regel-unikt-tag-navn"><rect x="51" y="146" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="140" y="167" text-anchor="middle" font-size="11">Regel: unikt tag-navn</text></a><a href="#synk-opret-vektorindeks"><rect x="51" y="204" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="140" y="225" text-anchor="middle" font-size="11">Opret vektorindeks</text></a><a href="#synk-hent-quizzer"><rect x="51" y="262" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="140" y="283" text-anchor="middle" font-size="11">Hent quizzer</text></a><a href="#synk-byg-embed-tekst"><rect x="51" y="320" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="140" y="341" text-anchor="middle" font-size="11">Byg embed-tekst</text></a><a href="#synk-saml-quizzer"><rect x="51" y="378" width="178" height="34" rx="7" fill="#fff6d6" stroke="#b08900" stroke-width="1.2"/><text x="140" y="399" text-anchor="middle" font-size="11">Saml quizzer</text></a><a href="#synk-ollama-embed"><rect x="51" y="436" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="140" y="457" text-anchor="middle" font-size="11">Ollama embed</text></a><a href="#synk-neo4j-gem"><rect x="51" y="494" width="178" height="34" rx="7" fill="#e8f1fb" stroke="#6b8fc9" stroke-width="1.2"/><text x="140" y="515" text-anchor="middle" font-size="11">Neo4j gem</text></a></svg></div>
+<h3>Nodekort (klik for at åbne)</h3><details class="node" id="synk-when-clicking-execute-workflow"><summary><span class="chip" style="background:#fde8d7;border-color:#9a3412">Start</span> <b>When clicking ‘Execute workflow’</b> <span class="mono">manualTrigger</span></summary>
+<p>Manuel start. Workflowet køres i hånden efter en merge.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><td>(ingen)</td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">(start)<br>→ Regel: unikt quiz-id</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Manual Trigger</b>. Bruges kun til test.</p></div></div></details>
+<details class="node" id="synk-regel-unikt-quiz-id"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Regel: unikt quiz-id</b> <span class="mono">httpRequest</span></summary>
+<p>Cypher: CREATE CONSTRAINT … IF NOT EXISTS. To quizzer kan ikke få samme id. Uden en sådan regel kan MERGE give dubletter.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>POST</code></td></tr><tr><th>URL</th><td><code>http://neo4j:7474/db/neo4j/query/v2</code></td></tr><tr><th>Login</th><td><code>httpBasicAuth</code></td></tr><tr><th>Body (JSON)</th><td><code>{&quot;statement&quot;:&quot;CREATE CONSTRAINT quiz_id IF NOT EXISTS FOR (q:Quiz) REQUIRE q.id IS UNIQUE&quot;}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">When clicking ‘Execute workflow’<br>→ Regel: unikt tag-navn</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="synk-regel-unikt-tag-navn"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Regel: unikt tag-navn</b> <span class="mono">httpRequest</span></summary>
+<p>Samme regel for tags: ét tag pr. navn.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>POST</code></td></tr><tr><th>URL</th><td><code>http://neo4j:7474/db/neo4j/query/v2</code></td></tr><tr><th>Login</th><td><code>httpBasicAuth</code></td></tr><tr><th>Body (JSON)</th><td><code>{&quot;statement&quot;:&quot;CREATE CONSTRAINT tag_name IF NOT EXISTS FOR (t:Tag) REQUIRE t.name IS UNIQUE&quot;}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Regel: unikt quiz-id<br>→ Opret vektorindeks</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="synk-opret-vektorindeks"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Opret vektorindeks</b> <span class="mono">httpRequest</span></summary>
+<p>Opretter indekset quiz_embedding: 768 dimensioner og cosinus-lighed. Uden et indeks kan Neo4j ikke lave vektorsøgning.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>POST</code></td></tr><tr><th>URL</th><td><code>http://neo4j:7474/db/neo4j/query/v2</code></td></tr><tr><th>Login</th><td><code>httpBasicAuth</code></td></tr><tr><th>Body (JSON)</th><td><code>{&quot;statement&quot;:&quot;CREATE VECTOR INDEX quiz_embedding IF NOT EXISTS FOR (q:Quiz) ON q.embedding OPTIONS {indexConfig: {`vector.dimensions`: 768, `vector.similarity_function`: &#x27;cosine&#x27;}}&quot;}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Regel: unikt tag-navn<br>→ Hent quizzer</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="synk-hent-quizzer"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Hent quizzer</b> <span class="mono">httpRequest</span></summary>
+<p>Henter app/data/quizzes.json som JSON (ikke tekst).</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>GET</code></td></tr><tr><th>URL</th><td><code>https://raw.githubusercontent.com/SimAbild/pubquiz-factory/main/app/data/quizzes.json</code></td></tr><tr><th>Svar hentes som</th><td><code>json</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Opret vektorindeks<br>→ Byg embed-tekst</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="synk-byg-embed-tekst"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Byg embed-tekst</b> <span class="mono">set</span></summary>
+<p>Laver teksten, der skal embeddes, for hver quiz: &quot;Navn at Sted. Days: … Tags: …&quot;.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>embedText (string)</th><td><code>={{ $json.name }} at {{ $json.venue }}. Days: {{ $json.days.join(&#x27;, &#x27;) }}. Tags: {{ $json.tags.join(&#x27;, &#x27;) }}</code></td></tr><tr><th>Include Other Input Fields</th><td><code>ja</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Hent quizzer<br>→ Saml quizzer</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Edit Fields (Set)</b> → Add Field → navn, type og værdi. Et udtryk skrives med <code>{{ … }}</code> (fast tekst uden).</p></div></div></details>
+<details class="node" id="synk-saml-quizzer"><summary><span class="chip" style="background:#fff6d6;border-color:#b08900">Set / If / Switch</span> <b>Saml quizzer</b> <span class="mono">aggregate</span></summary>
+<p>Aggregate: samler alle quizzer i ét item med listen quizzes, så Ollama kan embedde alle i ét kald.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Samler</th><td><code>aggregateAllItemData → felt quizzes</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Byg embed-tekst<br>→ Ollama embed</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>Aggregate</b> → <i>All Item Data</i> → Put output in field: <code>quizzes</code>.</p></div></div></details>
+<details class="node" id="synk-ollama-embed"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Ollama embed</b> <span class="mono">httpRequest</span></summary>
+<p>Ét kald til Ollama med alle tekster. Svaret er en liste af vektorer i samme rækkefølge.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>POST</code></td></tr><tr><th>URL</th><td><code>http://ollama:11434/api/embed</code></td></tr><tr><th>Body (JSON)</th><td><code>={{ JSON.stringify({ model: &#x27;nomic-embed-text&#x27;, input: $json.quizzes.map(quiz =&gt; &#x27;search_document: &#x27; + quiz.embedText) }) }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Saml quizzer<br>→ Neo4j gem</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+<details class="node" id="synk-neo4j-gem"><summary><span class="chip" style="background:#e8f1fb;border-color:#6b8fc9">HTTP-kald</span> <b>Neo4j gem</b> <span class="mono">httpRequest</span></summary>
+<p>Ét Cypher-kald i tre trin: (1) sletter quizzer, der ikke længere findes i quizzes.json, (2) MERGE hver quiz og sæt name, venue, days, embedText og embedding, (3) sletter quizzens gamle HAS_TAG-forbindelser og laver nye for hvert tag. Tags uden quizzer slettes ikke.</p>
+<div class="two"><div><h5>Indstillinger</h5><table class="kv"><tr><th>Metode</th><td><code>POST</code></td></tr><tr><th>URL</th><td><code>http://neo4j:7474/db/neo4j/query/v2</code></td></tr><tr><th>Login</th><td><code>httpBasicAuth</code></td></tr><tr><th>Body (JSON)</th><td><code>={{ JSON.stringify({
+  statement: `MATCH (gammel:Quiz) WHERE NOT gammel.id IN [quiz IN $quizzes | quiz.id]
+DETACH DELETE gammel
+WITH count(*) AS slettet
+UNWIND $quizzes AS quiz
+MERGE (q:Quiz {id: quiz.id})
+SET q.name = quiz.name,
+    q.venue = quiz.venue,
+    q.days = quiz.days,
+    q.embedText = quiz.embedText,
+    q.embedding = quiz.embedding
+WITH q, quiz
+OPTIONAL MATCH (q)-[old:HAS_TAG]-&gt;(:Tag)
+DELETE old
+WITH DISTINCT q, quiz
+UNWIND quiz.tags AS tagName
+MERGE (t:Tag {name: tagName})
+MERGE (q)-[:HAS_TAG]-&gt;(t)`,
+  parameters: {
+    quizzes: $(&#x27;Saml quizzer&#x27;).first().json.quizzes.map((quiz, i) =&gt; ({ ...quiz, embedding: $json.embeddings[i] }))
+  }
+}) }}</code></td></tr></table></div>
+<div><h5>Kommer fra → går til</h5><p class="mono">Ollama embed<br>→ (slut)</p>
+<h5>Sådan bygger du den</h5><p>Tilføj <b>HTTP Request</b> → Method og URL → (Authentication) → (Send Body → JSON). Svaret kan hentes som tekst eller JSON.</p></div></div></details>
+
+<h2 id="s6">6. Runner og Actions</h2>
+<div class="lead"><b>Tre workflows i <code>.github/workflows</code>.</b> <code>runner.yml</code> bygger (tre jobs: <code>agent</code> → <code>test</code> → <code>resultat</code>). <code>factory-board.yml</code> holder labels og boardet i takt og merger, når jeg trækker til Done. <code>validate.yml</code> validerer quizdata på alle pull requests. Hvert trin nedenfor viser den rigtige kode.</div>
+<h4>runner.yml (Actions)</h4>
+<p class="job">Job: <code>agent</code></p>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Hent koden</b></summary><p>Checker repoet ud på runner-maskinen (actions/checkout).</p><pre>      - name: Hent koden
+        uses: actions/checkout@v7</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Sæt Building</b></summary><p>Fjerner labelerne Approved og Ready for approval og sætter Building. Flyt kort har normalt gjort det, men her sikres det også ved start i hånden. <code>sync-factory-field.sh</code> spejler labelen over på boardet.</p><pre>      - name: Sæt Building
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Flyt kort har normalt allerede sat Building; her sikres det også ved start i hånden
+          gh issue edit &quot;$ISSUE&quot; --remove-label Approved --remove-label &quot;Ready for approval&quot; --add-label Building
+          bash scripts/sync-factory-field.sh &quot;$ISSUE&quot; || echo &quot;::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)&quot;</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Opret branchen issue-N</b></summary><p>Sætter git-identiteten og opretter branchen <code>issue-N</code> (<code>checkout -B</code> nulstiller den, hvis den findes).</p><pre>      - name: Opret branchen issue-N
+        run: |
+          git config user.name &quot;pubquiz-agent&quot;
+          git config user.email &quot;41898282+github-actions[bot]@users.noreply.github.com&quot;
+          git checkout -B &quot;$BRANCH&quot;</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Byg opgaveprompten</b></summary><p>Tager alt under stregen i <code>factory/agent/opgave.md</code> og indsætter issue-nummeret. Resultatet gives videre til næste trin som output.</p><pre>      - name: Byg opgaveprompten
+        id: opgave
+        run: |
+          # Alt under stregen i opgave.md, med issue-nummeret udfyldt
+          {
+            echo &#x27;tekst&lt;&lt;SLUT_PAA_OPGAVE&#x27;
+            awk &#x27;fundet { print } /^---$/ { fundet = 1 }&#x27; factory/agent/opgave.md | sed &quot;s/{{ISSUE_NUMBER}}/$ISSUE/g&quot;
+            echo &#x27;SLUT_PAA_OPGAVE&#x27;
+          } &gt;&gt; &quot;$GITHUB_OUTPUT&quot;</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Kør coding-agenten</b></summary><p>Starter Claude Code via claude-code-action. Opgaven er prompten ovenfra. Reglerne (<code>regler.md</code>) er systemprompt. Kun værktøjerne Read, Glob, Grep, Edit, Write og Bash(git/gh/node/npm) er tilladt. <code>settings.json</code> slår CLAUDE.md og hukommelse fra.</p><pre>      - name: Kør coding-agenten
+        # Uden github_token bruger action&#x27;en Claude GitHub App&#x27;ens token. PR&#x27;er fra en app udløser
+        # valideringen; PR&#x27;er fra GITHUB_TOKEN gør ikke (GitHubs regel mod uendelige kæder).
+        uses: anthropics/claude-code-action@v1
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          prompt: ${{ steps.opgave.outputs.tekst }}
+          # Agenten læser hverken CLAUDE.md (Simons læringsnoter) eller hukommelse — kun sine regler
+          settings: factory/agent/settings.json
+          claude_args: &gt;-
+            --append-system-prompt-file factory/agent/regler.md
+            --allowedTools &quot;Read,Glob,Grep,Edit,Write,Bash(git:*),Bash(gh:*),Bash(node:*),Bash(npm:*)&quot;
+
+  # Projektkravet &quot;Check the agent&#x27;s work&quot;: app-testene fra main køres mod agentens kode og data.
+  # Eget job uden skriverettigheder, fordi agentens kode bliver udført her.</pre></details>
+<p class="job">Job: <code>test</code></p>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Hent main</b></summary><p>Test-jobbet henter main (ikke agentens branch), så testene og valideringen ikke kan ændres af agenten.</p><pre>      - name: Hent main
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          persist-credentials: false</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Installer Node.js</b></summary><p>Installerer Node 24.</p><pre>      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Installer appens pakker</b></summary><p>Installerer appens pakker (<code>npm ci</code>).</p><pre>      - name: Installer appens pakker
+        run: npm --prefix app ci</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Læg agentens kode og data oven på main</b></summary><p>Lægger agentens <code>app/src</code> og <code>app/data</code> oven på main. Findes branchen ikke, stillede agenten et spørgsmål, og der er intet at teste.</p><pre>      - name: Læg agentens kode og data oven på main
+        run: |
+          # Ingen branch = agenten stillede et spørgsmål, og der er intet at teste
+          if git fetch -q --depth 1 origin &quot;$BRANCH&quot;; then
+            git checkout -q FETCH_HEAD -- app/src app/data
+          fi</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Kør app-testene</b></summary><p>Kører appens tests mod agentens kode og data. Jobbet har kun læserettigheder, fordi agentens kode udføres her.</p><pre>      - name: Kør app-testene
+        run: npm --prefix app test
+
+  # Kører altid efter agent-jobbet — også når det fejlede eller blev stoppet af tidsgrænsen.
+  # Runneren merger aldrig. En PR går til Your QA, hvor admins træk til Done merger. Fejl → Stuck.</pre></details>
+<p class="job">Job: <code>resultat</code></p>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Hent koden</b></summary><p>Checker repoet ud på runner-maskinen (actions/checkout).</p><pre>      - name: Hent koden
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # main og agentens branch skal kunne sammenlignes</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Hvad blev resultatet?</b></summary><p>Finder ud af, hvordan det gik: PR oprettet, spørgsmål stillet (labelen Waiting for you), eller stuck (agenten stoppede uden noget, fejlede eller løb tør for tid).</p><pre>      - name: Hvad blev resultatet?
+        id: resultat
+        run: |
+          PR=$(gh pr list --head &quot;$BRANCH&quot; --state open --json number --jq &#x27;.[0].number // empty&#x27;)
+          if [ &quot;$AGENT_RESULTAT&quot; = &quot;success&quot; ] &amp;&amp; [ -n &quot;$PR&quot; ]; then
+            echo &quot;udfald=pr&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+            echo &quot;pr=$PR&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+          elif [ &quot;$AGENT_RESULTAT&quot; = &quot;success&quot; ] &amp;&amp; gh issue view &quot;$ISSUE&quot; --json labels --jq &#x27;.labels[].name&#x27; | grep -qx &quot;Waiting for you&quot;; then
+            # Agenten satte labelen med app-tokenet, så factory-board.yml har allerede spejlet den
+            echo &quot;udfald=spoergsmaal&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+            echo &quot;Agenten har stillet et spørgsmål på issuet.&quot;
+          elif [ &quot;$AGENT_RESULTAT&quot; = &quot;success&quot; ]; then
+            echo &quot;udfald=stuck&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+            echo &quot;grund=Coding-agenten stoppede uden PR eller spørgsmål.&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+          else
+            echo &quot;udfald=stuck&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+            echo &quot;grund=Coding-agenten fejlede eller brugte for lang tid (agent-jobbet: $AGENT_RESULTAT).&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+          fi
+
+      # Projektkravet &quot;Check the agent&#x27;s work&quot;: runneren kører selv valideringen og tjekker PR&#x27;en mod planen</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Tjek PR&#x27;en mod planen</b></summary><p>Henter data fra main og fra PR'en, finder den seneste plan på issuet, kører <code>validate-quizzes.js</code> (fra main) og derefter <code>check-pr-matches-plan.js</code>. Resultatet bliver <code>dom=plan</code> (præcis planen), <code>qa</code> (afviger) eller <code>stuck</code> (rød validering eller rødt test).</p><pre>      - name: Tjek PR&#x27;en mod planen
+        id: tjek
+        if: steps.resultat.outputs.udfald == &#x27;pr&#x27;
+        env:
+          PR: ${{ steps.resultat.outputs.pr }}
+        run: |
+          mkdir -p /tmp/tjek/main /tmp/tjek/pr
+          git fetch -q origin main &quot;$BRANCH&quot;
+          for FIL in quizzes.json tags.json; do
+            git show &quot;origin/main:app/data/$FIL&quot; &gt; &quot;/tmp/tjek/main/$FIL&quot;
+            git show &quot;origin/$BRANCH:app/data/$FIL&quot; &gt; &quot;/tmp/tjek/pr/$FIL&quot;
+          done
+          gh pr diff &quot;$PR&quot; --name-only &gt; /tmp/tjek/filer.txt
+          # Den seneste plan på issuet — den, admin godkendte
+          gh api &quot;repos/$GH_REPO/issues/$ISSUE/comments?per_page=100&quot; \
+            --jq &#x27;[.[] | select(.body | contains(&quot;&lt;!-- refine-plan --&gt;&quot;))] | last | .body // &quot;&quot;&#x27; &gt; /tmp/tjek/plan.md
+
+          # Valideringen fra main (som agenten ikke kan ændre) køres på PR&#x27;ens data
+          git checkout -q &quot;origin/$BRANCH&quot; -- app/data
+          if ! node scripts/validate-quizzes.js &gt; /tmp/tjek/validering.txt 2&gt;&amp;1; then
+            cat /tmp/tjek/validering.txt
+            echo &quot;validering=❌ fejlede&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+            echo &quot;dom=stuck&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+            echo &quot;grund=Valideringen af PR&#x27;ens data fejlede: $(tail -n 5 /tmp/tjek/validering.txt | tr &#x27;\n&#x27; &#x27; &#x27;)&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+            exit 0
+          fi
+          echo &quot;validering=✅ bestået&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+
+          if [ &quot;$TEST_RESULTAT&quot; != &quot;success&quot; ]; then
+            echo &quot;dom=stuck&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+            echo &quot;grund=App-testene fejlede på PR&#x27;ens kode og data.&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
+            exit 0
+          fi
+
+          set +e
+          node scripts/check-pr-matches-plan.js /tmp/tjek/plan.md /tmp/tjek/filer.txt /tmp/tjek/main /tmp/tjek/pr &gt; /tmp/tjek/afvigelser.txt 2&gt;&amp;1
+          KODE=$?
+          set -e
+          cat /tmp/tjek/afvigelser.txt
+          if [ &quot;$KODE&quot; -eq 0 ]; then echo &quot;dom=plan&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;; else echo &quot;dom=qa&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;; fi</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Skriv resultatet på PR&#x27;en</b></summary><p>Skriver tabellen "Fabrikkens tjek" som kommentar på pull requesten: validering, app-tests og sammenligning med planen.</p><pre>      - name: Skriv resultatet på PR&#x27;en
+        if: steps.resultat.outputs.udfald == &#x27;pr&#x27;
+        env:
+          PR: ${{ steps.resultat.outputs.pr }}
+          VALIDERING: ${{ steps.tjek.outputs.validering }}
+          DOM: ${{ steps.tjek.outputs.dom }}
+        run: |
+          TESTS=&quot;❌ fejlede&quot;
+          if [ &quot;$TEST_RESULTAT&quot; = &quot;success&quot; ]; then TESTS=&quot;✅ bestået&quot;; fi
+          PLAN=&quot;➖ ikke tjekket&quot;
+          if [ &quot;$DOM&quot; = &quot;plan&quot; ]; then PLAN=&quot;✅ præcis planen&quot;; fi
+          if [ &quot;$DOM&quot; = &quot;qa&quot; ]; then PLAN=&quot;⚠️ afviger&quot;; fi
+          {
+            echo &quot;## Fabrikkens tjek&quot;
+            echo
+            echo &quot;| Tjek | Resultat |&quot;
+            echo &quot;|---|---|&quot;
+            echo &quot;| Validering af quizdata | $VALIDERING |&quot;
+            echo &quot;| App-tests | $TESTS |&quot;
+            echo &quot;| Sammenligning med planen | $PLAN |&quot;
+            if [ &quot;$DOM&quot; = &quot;qa&quot; ]; then echo; sed &#x27;s/^/- /&#x27; /tmp/tjek/afvigelser.txt; fi
+            echo
+            echo &quot;Kørsel: $RUN_URL&quot;
+          } &gt; /tmp/tjek/pr-kommentar.md
+          gh pr comment &quot;$PR&quot; --body-file /tmp/tjek/pr-kommentar.md || echo &quot;::warning::Kunne ikke skrive på PR&#x27;en&quot;
+
+      # Intet merges uden admins review: enhver PR går til Your QA, også når den er præcis planen</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Your QA</b></summary><p>Skriver en kommentar på issuet, skifter label fra Building til Your QA, sætter Flagged hvis afvigelserne indeholder FLAGGED, og spejler labelen til boardet. Intet merges her.</p><pre>      - name: Your QA
+        if: steps.tjek.outputs.dom == &#x27;plan&#x27; || steps.tjek.outputs.dom == &#x27;qa&#x27;
+        env:
+          PR: ${{ steps.resultat.outputs.pr }}
+          DOM: ${{ steps.tjek.outputs.dom }}
+        run: |
+          {
+            if [ &quot;$DOM&quot; = &quot;plan&quot; ]; then
+              echo &quot;✅ **PR #$PR er klar til dit review.** Den er præcis den plan, du godkendte, og validering og app-tests er grønne.&quot;
+              echo
+              echo &quot;**Godkend:** træk kortet til **Done** på boardet. **Afvis:** luk PR&#x27;en og skriv på issuet, hvad der skal ændres.&quot;
+            else
+              echo &quot;🔍 **PR #$PR afviger fra den plan, du godkendte:**&quot;
+              echo
+              sed &#x27;s/^/- /&#x27; /tmp/tjek/afvigelser.txt
+              echo
+              echo &quot;**Merge alligevel:** træk kortet til **Done** på boardet. **Afvis:** luk PR&#x27;en og skriv på issuet, hvad der skal ændres.&quot;
+            fi
+          } &gt; /tmp/tjek/kommentar.md
+          gh issue comment &quot;$ISSUE&quot; --body-file /tmp/tjek/kommentar.md
+          gh issue edit &quot;$ISSUE&quot; --remove-label Building --add-label &quot;Your QA&quot;
+          if grep -q &#x27;^FLAGGED&#x27; /tmp/tjek/afvigelser.txt; then gh issue edit &quot;$ISSUE&quot; --add-label Flagged; fi
+          bash scripts/sync-factory-field.sh &quot;$ISSUE&quot; || echo &quot;::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)&quot;</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Stuck</b></summary><p>Skriver grunden på issuet, skifter Building til Stuck, og jobbet slutter med <code>exit 1</code>, så kørslen står rød.</p><pre>      - name: Stuck
+        if: steps.resultat.outputs.udfald == &#x27;stuck&#x27; || steps.tjek.outputs.dom == &#x27;stuck&#x27;
+        env:
+          GRUND: ${{ steps.resultat.outputs.grund || steps.tjek.outputs.grund }}
+        run: |
+          gh issue comment &quot;$ISSUE&quot; --body &quot;⚠️ $GRUND Se kørslen: $RUN_URL&quot;
+          gh issue edit &quot;$ISSUE&quot; --remove-label Building --add-label Stuck
+          bash scripts/sync-factory-field.sh &quot;$ISSUE&quot; || echo &quot;::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)&quot;
+          echo &quot;$GRUND&quot;
+          exit 1</pre></details><h4>factory-board.yml (Actions)</h4>
+<p class="job">Job: <code>board</code></p>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Hent koden</b></summary><p>Checker repoet ud på runner-maskinen (actions/checkout).</p><pre>      - name: Hent koden
+        uses: actions/checkout@v7
+
+      # Læser feltets nuværende værdi i stedet for eventets payload, hvis form ikke er dokumenteret</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Godkendt eller merget med træk?</b></summary><p>Kører, når nogen ændrer boardfeltet. Approved fra Ready for approval → skift label. Done fra Your QA → <code>gh pr merge --squash</code>, label Done og luk issuet. Kan PR'en ikke merges, bliver kortet i Your QA.</p><pre>      - name: Godkendt eller merget med træk?
+        if: github.event.action == &#x27;field_added&#x27;
+        run: |
+          FELT=$(gh api &quot;repos/$GH_REPO/issues/$ISSUE/issue-field-values&quot; \
+            --jq &quot;.[] | select(.issue_field_id == $FACTORY_FIELD_ID) | .single_select_option.name&quot;)
+          LABELS=$(gh issue view &quot;$ISSUE&quot; --json labels --jq &#x27;.labels[].name&#x27;)
+
+          if [ &quot;$FELT&quot; = &quot;Approved&quot; ] &amp;&amp; echo &quot;$LABELS&quot; | grep -qx &quot;Ready for approval&quot;; then
+            gh issue edit &quot;$ISSUE&quot; --remove-label &quot;Ready for approval&quot; --add-label Approved
+            echo &quot;Issue #$ISSUE er godkendt fra boardet — Flyt kort i n8n starter runneren.&quot;
+          fi
+
+          if [ &quot;$FELT&quot; = &quot;Done&quot; ] &amp;&amp; echo &quot;$LABELS&quot; | grep -qx &quot;Your QA&quot;; then
+            PR=$(gh pr list --head &quot;issue-$ISSUE&quot; --state open --json number --jq &#x27;.[0].number // empty&#x27;)
+            # Kan PR&#x27;en ikke merges (fx rødt tjek), hopper kortet tilbage til Your QA i næste trin
+            if [ -n &quot;$PR&quot; ] &amp;&amp; gh pr merge &quot;$PR&quot; --squash; then
+              gh issue edit &quot;$ISSUE&quot; --remove-label &quot;Your QA&quot; --remove-label Flagged --add-label Done
+              gh issue close &quot;$ISSUE&quot; --reason completed 2&gt;/dev/null || true   # lukkes normalt af &quot;Closes #N&quot;
+              echo &quot;PR #$PR er merget fra boardet.&quot;
+            else
+              echo &quot;::warning::PR&#x27;en for issue #$ISSUE kunne ikke merges — kortet bliver i Your QA.&quot;
+            fi
+          fi
+
+      # Admin har merget PR&#x27;en i hånden på GitHub → Your QA bliver til Done</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Lukket efter merge i hånden?</b></summary><p>Hvis jeg merger PR'en direkte på GitHub, og kortet står i Your QA, bliver det Done.</p><pre>      - name: Lukket efter merge i hånden?
+        if: github.event.action == &#x27;closed&#x27;
+        run: |
+          if gh issue view &quot;$ISSUE&quot; --json labels --jq &#x27;.labels[].name&#x27; | grep -qx &quot;Your QA&quot;; then
+            gh issue edit &quot;$ISSUE&quot; --remove-label &quot;Your QA&quot; --remove-label Flagged --add-label Done
+          fi
+
+      # Altid: feltet skal vise labelen. Ved et forkert træk sætter det kortet tilbage
+      # (scriptet lader et nyt kort i Ideas være).</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Spejl label → Factory</b></summary><p>Altid til sidst: boardfeltet Factory skal vise labelen. Et forkert træk bliver rettet tilbage, for labels er sandheden og boardet kun et spejl.</p><pre>      - name: Spejl label → Factory
+        run: bash scripts/sync-factory-field.sh &quot;$ISSUE&quot;</pre></details><h4>validate.yml (Actions)</h4>
+<p class="job">Job: <code>valider</code></p>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Hent koden</b></summary><p>Checker repoet ud på runner-maskinen (actions/checkout).</p><pre>      - name: Hent koden
+        uses: actions/checkout@v7</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Installer Node.js</b></summary><p>Installerer Node 24.</p><pre>      - name: Installer Node.js
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Kør valideringen</b></summary><p>Kører <code>node scripts/validate-quizzes.js</code>. En fejl gør PR'en rød. Tjekket er påkrævet i rulesettet på main.</p><pre>      - name: Kør valideringen
+        run: node scripts/validate-quizzes.js</pre></details>
+<h4>Prøv selv: kan du forklare …</h4><div class="q">Hvorfor kører test-jobbet fra main og ikke fra agentens branch?</div><div class="q">Hvad betyder dom=plan, qa og stuck?</div><div class="q">Hvem merger, og hvornår?</div><div class="q">Hvad må agenten ikke, og hvor står reglerne?</div>
+
+<h2 id="s7">7. Agentens regler (<code>factory/agent</code>)</h2>
+<details class="node" open><summary><b>opgave.md</b> · prompten agenten får</summary><p>Alt under stregen sendes til agenten med issue-nummeret indsat. Opgaven er at bygge planen på issuet, og den skal slutte med <code>RESULTAT: PR &lt;link&gt;</code> eller <code>RESULTAT: SPØRGSMÅL</code>.</p></details>
+<details class="node"><summary><b>regler.md</b> · systemprompten</summary><ul style="margin-left:14px"><li><b>Må ændre:</b> <code>app/data/quizzes.json</code>, <code>tags.json</code> (kun planens newTags), og app-kode når planens uiChange ikke er "no".</li><li><b>Skal stoppe og spørge</b> (kommentar + labelen Waiting for you) ved nye pakker, Firebase/hooks/api, filer uden for listen, sletning af en quiz eller en uklar plan.</li><li><b>Aldrig:</b> push til main, merge, force-push, ændre andre labels end Waiting for you, hemmeligheder.</li><li><b>Kvalitet før PR:</b> <code>node scripts/validate-quizzes.js</code> og lint ved app-kode. Ingen kommentarer i koden.</li></ul></details>
+<details class="node"><summary><b>settings.json</b> · sandkassen</summary><pre>{
+  &quot;claudeMdExcludes&quot;: [&quot;**/CLAUDE.md&quot;],
+  &quot;autoMemoryEnabled&quot;: false
+}
+</pre><p>Agenten læser ikke CLAUDE.md og har ingen hukommelse. Reglerne i regler.md er alt, den ved.</p></details>
+
+<h2 id="s8">8. Scripts</h2>
+<details class="node"><summary><b>validate-quizzes.js</b> · validerer quizzes.json</summary><p>Tjekker, at hver quiz har præcis de krævede felter, rigtige typer (tekst eller null, tal eller null), gyldige ugedage, tider (<code>HH:MM</code>), id-format og kendte tags. Samler alle fejl og afslutter med exit-kode 1, så pull requesten bliver rød. Køres af <code>validate.yml</code> og af runneren.</p></details>
+<details class="node"><summary><b>check-pr-matches-plan.js</b> · sammenligner PR'en med planen</summary><p>Læser planens JSON fra kommentaren (<code>&lt;!-- refine-plan --&gt;</code>) og sammenligner: ændrer PR'en kun de filer, planen nævner? Har planens quiz præcis planens værdier, felt for felt (<code>canonical</code> gør JSON ens uanset rækkefølge)? Er alle andre quizzer uændrede? Er tags.json præcis med de nye tags? Exit 0 = præcis planen, 1 = afviger (afvigelser listes), 2 = kunne ikke tjekke. Ændrer PR'en <code>.github/</code>, <code>scripts/</code>, <code>app/__tests__/</code> eller <code>app/package.json</code>, tilføjes en linje <code>FLAGGED</code>, som giver labelen Flagged.</p></details>
+<details class="node"><summary><b>sync-factory-field.sh</b> · label → boardfelt</summary><p>Finder issuets fabrik-label (den længst i flowet vinder), sammenligner med boardfeltet Factory og opdaterer feltet med <code>gh api</code>, hvis de er forskellige. Et nyt kort i Ideas uden label bliver stående. Et lukket issue giver Done.</p></details>
+<details class="node"><summary><b>export-workflows.ps1 / import-workflows.ps1</b></summary><p>Henter n8n-workflows ud som JSON i <code>factory/n8n-workflows</code> og læser dem ind igen (<code>n8n export:workflow</code> / <code>import:workflow</code> i Docker). JSON'en er det, der ligger i Git og afleveres.</p></details>
+<details class="node"><summary><b>start-agent.ps1</b> · Basic A: agenten startes i hånden</summary><p>Samme regler og prompt som runneren, men på min egen maskine på branchen <code>issue-N</code>.</p></details>
+
+<h2 id="s9">9. Datastrukturer</h2>
+<details class="node"><summary><b>Spec-template</b> (planen som JSON)</summary><p>Felterne: <code>understanding</code> (hvad AI'en har forstået), <code>quiz</code> (alle felter som i quizzes.json), <code>sources</code> (hvor hver værdi kommer fra), <code>uiChange</code> ("no" eller en beskrivelse), <code>similarQuizzes</code>, <code>newTags</code>, <code>questions</code> og <code>acceptanceCriteria</code>. Fil: <code>factory/prompts/spec-template.md</code>. Den samme form håndhæves af Structured Output Parser i Refine.</p></details>
+<details class="node"><summary><b>Markører i kommentarer</b></summary><p>Fabrikken kender sine egne kommentarer på en skjult HTML-kommentar i første linje: <code>&lt;!-- refine-plan --&gt;</code>, <code>&lt;!-- refine-spoergsmaal --&gt;</code>, <code>&lt;!-- refine-fejl --&gt;</code>. Refine skriver som mig, så markøren er eneste måde at skelne Refines kommentarer fra mine.</p></details>
+<details class="node"><summary><b>Neo4j-grafen</b></summary><table><tr><th>Node</th><th>Egenskaber</th></tr><tr><td>Quiz</td><td>id (unik), name, venue, days, embedText, embedding (768 tal)</td></tr><tr><td>Tag</td><td>name (unik)</td></tr><tr><td colspan="2">Relation: <code>(Quiz)-[:HAS_TAG]-&gt;(Tag)</code>. Indeks <code>quiz_embedding</code>: vektor, cosinus.</td></tr></table></details>
+
+<h2 id="s10">10. Ordliste</h2>
+<table><tr><th>Begreb</th><th>Betyder</th></tr>
+<tr><td>Polling</td><td>At spørge igen og igen (hvert minut), fordi den anden part ikke kan ringe til dig.</td></tr>
+<tr><td>Workflow</td><td>En kæde af noder i n8n, der løser én opgave.</td></tr>
+<tr><td>Node</td><td>Ét trin i et workflow (HTTP-kald, Code, If, Switch, …).</td></tr>
+<tr><td>Code-node</td><td>En node med JavaScript. Læser data med <code>$json</code> og <code>$('Node').first().json</code> og returnerer <code>{ json: … }</code>.</td></tr>
+<tr><td>Switch / If</td><td>Grenknudepunkter. If har to udgange (ja/nej), Switch en udgang pr. regel.</td></tr>
+<tr><td>Sub-workflow</td><td>Et workflow, der kaldes fra et andet (Refine kaldes fra Flyt kort).</td></tr>
+<tr><td>GraphQL</td><td>Et API, hvor du beder om præcis de felter, du vil have, i ét kald.</td></tr>
+<tr><td>workflow_dispatch</td><td>At starte et GitHub Actions-workflow med et API-kald eller en knap.</td></tr>
+<tr><td>Embedding</td><td>En tekst som en liste tal (768), så tekster med samme betydning ligger tæt på hinanden.</td></tr>
+<tr><td>Vektorsøgning</td><td>At finde de vektorer, der ligger tættest på en søgevektor (her cosinus-lighed 0–1).</td></tr>
+<tr><td>RAG</td><td>Retrieval-Augmented Generation: slå relevante data op først, og giv dem til modellen sammen med spørgsmålet.</td></tr>
+<tr><td>Structured Output Parser</td><td>n8n-node, der kræver, at AI-svaret er JSON efter et skema, og afviser andet.</td></tr>
+<tr><td>Temperature</td><td>Hvor tilfældigt modellen svarer. 0,2 = stabilt.</td></tr>
+<tr><td>Cypher</td><td>Neo4j's søgesprog (som SQL, men til grafer).</td></tr>
+<tr><td>MERGE</td><td>Cypher: opret, hvis den ikke findes, ellers brug den, der er. Kræver en unik regel (constraint), ellers kan der komme dubletter.</td></tr>
+<tr><td>concurrency</td><td>GitHub Actions: at samme issue ikke bygges af to kørsler samtidig.</td></tr>
+<tr><td>timeout-minutes</td><td>Maksimal tid for et job. Efter 30 minutter stoppes agenten og kortet bliver Stuck.</td></tr></table>
+
+</main></div></body></html>
