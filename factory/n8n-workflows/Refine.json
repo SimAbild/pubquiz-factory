@@ -8,17 +8,6 @@
   "isArchived": false,
   "nodes": [
     {
-      "parameters": {},
-      "type": "n8n-nodes-base.manualTrigger",
-      "typeVersion": 1,
-      "id": "b0000000-0000-4000-8000-000000000002",
-      "name": "Når du klikker Execute",
-      "position": [
-        -220,
-        -100
-      ]
-    },
-    {
       "parameters": {
         "assignments": {
           "assignments": [
@@ -64,8 +53,8 @@
       "notes": "Dublet-grænse målt 2026-12-01: dubletter 0,974–0,999, ikke-dubletter højst 0,951.",
       "notesInFlow": true,
       "position": [
-        220,
-        0
+        260,
+        120
       ]
     },
     {
@@ -84,8 +73,8 @@
       "id": "b0000000-0000-4000-8000-000000000001",
       "name": "Hent prompt",
       "position": [
-        440,
-        0
+        480,
+        120
       ]
     },
     {
@@ -104,8 +93,8 @@
       "id": "b0000000-0000-4000-8000-000000000006",
       "name": "Hent tags",
       "position": [
-        660,
-        0
+        700,
+        120
       ]
     },
     {
@@ -128,8 +117,8 @@
       "id": "b0000000-0000-4000-8000-000000000010",
       "name": "Find link",
       "position": [
-        1980,
-        0
+        260,
+        340
       ],
       "notes": "Tegnsætning efter linket (fx \"…/quiz, det koster\") tages ikke med.",
       "notesInFlow": true
@@ -164,8 +153,8 @@
       "id": "b0000000-0000-4000-8000-000000000012",
       "name": "Har link?",
       "position": [
-        2200,
-        0
+        480,
+        340
       ]
     },
     {
@@ -187,8 +176,8 @@
       "notes": "Gemini kan ikke selv åbne links, så n8n henter siden.",
       "notesInFlow": true,
       "position": [
-        2420,
-        200
+        700,
+        280
       ]
     },
     {
@@ -203,8 +192,8 @@
       "id": "b0000000-0000-4000-8000-000000000014",
       "name": "Lav siden om til tekst",
       "position": [
-        2640,
-        200
+        920,
+        280
       ]
     },
     {
@@ -232,8 +221,8 @@
       "id": "b0000000-0000-4000-8000-000000000017",
       "name": "Byg prompt",
       "position": [
-        2860,
-        0
+        1140,
+        340
       ]
     },
     {
@@ -254,8 +243,8 @@
       "notes": "Første omgang: uden lignende quizzer. Bruges kun til at vide, hvad vi skal søge efter.",
       "notesInFlow": true,
       "position": [
-        3080,
-        0
+        100,
+        700
       ]
     },
     {
@@ -276,8 +265,8 @@
         }
       },
       "position": [
-        3040,
-        220
+        40,
+        900
       ]
     },
     {
@@ -290,8 +279,8 @@
       "id": "b0000000-0000-4000-8000-000000000020",
       "name": "Tjek udkastets form",
       "position": [
-        3220,
-        220
+        260,
+        900
       ]
     },
     {
@@ -313,8 +302,8 @@
       "id": "b0000000-0000-4000-8000-000000000022",
       "name": "Byg søgetekst",
       "position": [
-        3400,
-        0
+        540,
+        700
       ]
     },
     {
@@ -332,8 +321,8 @@
       "id": "b0000000-0000-4000-8000-000000000023",
       "name": "Embed søgetekst",
       "position": [
-        3620,
-        0
+        760,
+        700
       ],
       "onError": "continueErrorOutput"
     },
@@ -360,8 +349,8 @@
         }
       },
       "position": [
-        3840,
-        0
+        980,
+        700
       ],
       "onError": "continueErrorOutput"
     },
@@ -375,8 +364,8 @@
       "id": "b0000000-0000-4000-8000-000000000026",
       "name": "Markér mulige dubletter",
       "position": [
-        4060,
-        0
+        1200,
+        700
       ],
       "notes": "Mulig dublet = score ≥ dubletGrænse eller nævnt ved navn. Får currentData med.",
       "notesInFlow": true
@@ -399,8 +388,8 @@
       "notes": "Anden omgang: med lignende quizzer fra Neo4j (RAG).",
       "notesInFlow": true,
       "position": [
-        4280,
-        0
+        100,
+        1200
       ]
     },
     {
@@ -421,8 +410,8 @@
         }
       },
       "position": [
-        4240,
-        220
+        40,
+        1400
       ]
     },
     {
@@ -435,8 +424,8 @@
       "id": "b0000000-0000-4000-8000-000000000029",
       "name": "Tjek svarets form",
       "position": [
-        4420,
-        220
+        260,
+        1400
       ]
     },
     {
@@ -464,8 +453,8 @@
       "id": "b0000000-0000-4000-8000-000000000032",
       "name": "Plan klar",
       "position": [
-        4640,
-        -100
+        460,
+        1200
       ]
     },
     {
@@ -483,6 +472,18 @@
               "name": "fejl",
               "value": "={{ $json.error?.message ?? $json.error }}",
               "type": "string"
+            },
+            {
+              "id": "f6a47a24-bd23-40a4-8824-be9d478ec400",
+              "name": "kommentar",
+              "value": "={{ '<!-- refine-fejl -->\\n## ⚠️ Refine kunne ikke lave en plan\\n\\n**Fejl:** ' + ($json.error?.message ?? $json.error) + '\\n\\nSkriv en kommentar her for at prøve igen.' }}",
+              "type": "string"
+            },
+            {
+              "id": "58ee1b21-28dc-4ad0-8fd0-3242e21a84e0",
+              "name": "status",
+              "value": "Stuck",
+              "type": "string"
             }
           ]
         },
@@ -492,11 +493,11 @@
       "typeVersion": 3.4,
       "id": "b0000000-0000-4000-8000-000000000035",
       "name": "Refine fejlede",
-      "notes": "Fejlen skrives på issuet, og issuet får Stuck.",
+      "notes": "Fejlen bliver til en kommentar, og issuet får Stuck.",
       "notesInFlow": true,
       "position": [
-        4640,
-        400
+        1000,
+        1460
       ]
     },
     {
@@ -525,8 +526,8 @@
       "notes": "Som tekst, så et issue uden kommentarer stadig giver ét item.",
       "notesInFlow": true,
       "position": [
-        1540,
-        0
+        1360,
+        120
       ]
     },
     {
@@ -560,22 +561,22 @@
       "id": "c0000000-0000-4000-8000-000000000014",
       "name": "Byg admin-besked",
       "position": [
-        1760,
-        0
+        40,
+        340
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Code-node: en læsbar kommentar med tabel og lister er for lang til et n8n-udtryk\nconst plan = $json.plan;\nconst quiz = plan.quiz;\nconst vis = (værdi) => (Array.isArray(værdi) ? værdi.join(', ') : String(værdi)).replace(/\\|/g, '\\\\|');\nconst visFelt = (værdi) => (værdi === null || værdi === undefined ? '*(tom)*' : vis(værdi));\nconst erTom = (værdi) => værdi === null || (Array.isArray(værdi) && værdi.length === 0);\n\n// Findes planens id allerede i appen, er planen en rettelse af den quiz\nconst quizzerIAppen = JSON.parse($('Hent quizzer').first().json.data);\nconst nuværende = quizzerIAppen.find((eksisterende) => eksisterende.id === quiz.id);\nconst ændredeFelter = nuværende\n  ? Object.keys(quiz).filter((felt) => JSON.stringify(quiz[felt]) !== JSON.stringify(nuværende[felt]))\n  : [];\n// Mulige dubletter ud over den quiz, der rettes\nconst andreDubletter = plan.similarQuizzes.filter((lignende) => lignende.id !== quiz.id);\n\nconst udfyldt = Object.entries(quiz).filter(([, værdi]) => !erTom(værdi));\nconst mangler = Object.entries(quiz).filter(([, værdi]) => erTom(værdi)).map(([felt]) => '`' + felt + '`');\n\nconst linjer = [\n  '<!-- refine-plan -->',\n  '## 🤖 Plan fra Refine',\n  '',\n  '**Sådan har jeg forstået det:** ' + plan.understanding,\n];\n\nif (nuværende) {\n  linjer.push('', '### ✏️ Rettelse af `' + quiz.id + '`, som findes i appen');\n  if (ændredeFelter.length === 0) {\n    linjer.push('Planen ændrer ingenting: quizzen står allerede sådan i appen.');\n  } else {\n    linjer.push(\n      '| Felt | Nu | Efter |',\n      '|---|---|---|',\n      ...ændredeFelter.map((felt) => '| `' + felt + '` | ' + visFelt(nuværende[felt]) + ' | ' + visFelt(quiz[felt]) + ' |'),\n      '',\n      'Alle andre felter er uændrede.',\n    );\n  }\n}\n\nlinjer.push(\n  '',\n  '### Quiz-data',\n  '| Felt | Værdi | Kilde |',\n  '|---|---|---|',\n  ...udfyldt.map(([felt, værdi]) => '| `' + felt + '` | ' + vis(værdi) + ' | ' + (plan.sources[felt] || '') + ' |'),\n  '',\n  '**Ikke oplyst:** ' + (mangler.join(', ') || 'intet'),\n  '',\n  '### UI-ændring',\n  plan.uiChange === 'no' ? 'Nej, appen kan vise quizzen, som den er.' : plan.uiChange,\n);\n\nif (plan.newTags.length > 0) {\n  linjer.push('', '### 🆕 Nye tags (tilføjes i tags.json, når du godkender)', ...plan.newTags.map((tag) => '- **' + tag.name + '**: ' + tag.description));\n}\nif (andreDubletter.length > 0) {\n  linjer.push(\n    '', '### ⚠️ Mulig dublet',\n    ...andreDubletter.map((q) => '- **' + q.name + '** (`' + q.id + '`), lighed ' + q.score),\n    '',\n    nuværende ? '' : 'Planen laver en **ny** quiz. Er det en rettelse af en af dem, så skriv det i en kommentar.',\n  );\n}\nif (plan.questions.length > 0) {\n  linjer.push('', '### ❓ Spørgsmål til admin', ...plan.questions.map((spørgsmål, i) => (i + 1) + '. ' + spørgsmål));\n}\n\nlinjer.push(\n  '',\n  '### Acceptkriterier',\n  ...plan.acceptanceCriteria.map((kriterie) => '- [ ] ' + kriterie),\n  '',\n  '---',\n  '**Godkend:** træk kortet til **Approved** på boardet. **Ret:** skriv en kommentar her, så laver jeg en ny plan.',\n  '',\n  '<details><summary>Planen som JSON (til agenten)</summary>',\n  '',\n  '```json',\n  JSON.stringify(plan, null, 2),\n  '```',\n  '</details>',\n);\n\nreturn { json: { issueNumber: $json.issueNumber, kommentar: linjer.join('\\n') } };\n"
+        "jsCode": "// Code-node: en læsbar kommentar med tabel og lister er for lang til et n8n-udtryk\nconst plan = $json.plan;\nconst quiz = plan.quiz;\nconst vis = (værdi) => (Array.isArray(værdi) ? værdi.join(', ') : String(værdi)).replace(/\\|/g, '\\\\|');\nconst visFelt = (værdi) => (værdi === null || værdi === undefined ? '*(tom)*' : vis(værdi));\nconst erTom = (værdi) => værdi === null || (Array.isArray(værdi) && værdi.length === 0);\n\n// Findes planens id allerede i appen, er planen en rettelse af den quiz\nconst quizzerIAppen = JSON.parse($('Hent quizzer').first().json.data);\nconst nuværende = quizzerIAppen.find((eksisterende) => eksisterende.id === quiz.id);\nconst ændredeFelter = nuværende\n  ? Object.keys(quiz).filter((felt) => JSON.stringify(quiz[felt]) !== JSON.stringify(nuværende[felt]))\n  : [];\n// Mulige dubletter ud over den quiz, der rettes\nconst andreDubletter = plan.similarQuizzes.filter((lignende) => lignende.id !== quiz.id);\n\nconst udfyldt = Object.entries(quiz).filter(([, værdi]) => !erTom(værdi));\nconst mangler = Object.entries(quiz).filter(([, værdi]) => erTom(værdi)).map(([felt]) => '`' + felt + '`');\n\nconst linjer = [\n  '<!-- refine-plan -->',\n  '## 🤖 Plan fra Refine',\n  '',\n  '**Sådan har jeg forstået det:** ' + plan.understanding,\n];\n\nif (nuværende) {\n  linjer.push('', '### ✏️ Rettelse af `' + quiz.id + '`, som findes i appen');\n  if (ændredeFelter.length === 0) {\n    linjer.push('Planen ændrer ingenting: quizzen står allerede sådan i appen.');\n  } else {\n    linjer.push(\n      '| Felt | Nu | Efter |',\n      '|---|---|---|',\n      ...ændredeFelter.map((felt) => '| `' + felt + '` | ' + visFelt(nuværende[felt]) + ' | ' + visFelt(quiz[felt]) + ' |'),\n      '',\n      'Alle andre felter er uændrede.',\n    );\n  }\n}\n\nlinjer.push(\n  '',\n  '### Quiz-data',\n  '| Felt | Værdi | Kilde |',\n  '|---|---|---|',\n  ...udfyldt.map(([felt, værdi]) => '| `' + felt + '` | ' + vis(værdi) + ' | ' + (plan.sources[felt] || '') + ' |'),\n  '',\n  '**Ikke oplyst:** ' + (mangler.join(', ') || 'intet'),\n  '',\n  '### UI-ændring',\n  plan.uiChange === 'no' ? 'Nej, appen kan vise quizzen, som den er.' : plan.uiChange,\n);\n\nif (plan.newTags.length > 0) {\n  linjer.push('', '### 🆕 Nye tags (tilføjes i tags.json, når du godkender)', ...plan.newTags.map((tag) => '- **' + tag.name + '**: ' + tag.description));\n}\nif (andreDubletter.length > 0) {\n  linjer.push(\n    '', '### ⚠️ Mulig dublet',\n    ...andreDubletter.map((q) => '- **' + q.name + '** (`' + q.id + '`), lighed ' + q.score),\n    '',\n    nuværende ? '' : 'Planen laver en **ny** quiz. Er det en rettelse af en af dem, så skriv det i en kommentar.',\n  );\n}\nif (plan.questions.length > 0) {\n  linjer.push('', '### ❓ Spørgsmål til admin', ...plan.questions.map((spørgsmål, i) => (i + 1) + '. ' + spørgsmål));\n}\n\nlinjer.push(\n  '',\n  '### Acceptkriterier',\n  ...plan.acceptanceCriteria.map((kriterie) => '- [ ] ' + kriterie),\n  '',\n  '---',\n  '**Godkend:** træk kortet til **Approved** på boardet. **Ret:** skriv en kommentar her, så laver jeg en ny plan.',\n  '',\n  '<details><summary>Planen som JSON (til agenten)</summary>',\n  '',\n  '```json',\n  JSON.stringify(plan, null, 2),\n  '```',\n  '</details>',\n);\n\nreturn { json: { issueNumber: $json.issueNumber, kommentar: linjer.join('\\n'), status: 'Ready for approval' } };\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "id": "c0000000-0000-4000-8000-000000000015",
       "name": "Formatér plan som kommentar",
       "position": [
-        5080,
-        -100
+        1000,
+        1280
       ]
     },
     {
@@ -598,7 +599,7 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1.1,
       "id": "c0000000-0000-4000-8000-000000000016",
-      "name": "Skriv planen på issuet",
+      "name": "Skriv på issuet",
       "credentials": {
         "githubApi": {
           "id": "1CXrYpnSgh1cQYkm",
@@ -606,8 +607,8 @@
         }
       },
       "position": [
-        5300,
-        -100
+        1480,
+        1280
       ]
     },
     {
@@ -624,11 +625,11 @@
           "value": "={{ $('Indstillinger').first().json.githubRepo }}",
           "mode": "name"
         },
-        "issueNumber": "={{ $('Formatér plan som kommentar').item.json.issueNumber }}",
+        "issueNumber": "={{ $('Svar klar').item.json.issueNumber }}",
         "editFields": {
           "labels": [
             {
-              "label": "Ready for approval"
+              "label": "={{ $('Svar klar').item.json.status }}"
             }
           ]
         }
@@ -636,7 +637,7 @@
       "type": "n8n-nodes-base.github",
       "typeVersion": 1.1,
       "id": "c0000000-0000-4000-8000-000000000017",
-      "name": "Sæt Ready for approval",
+      "name": "Sæt status",
       "credentials": {
         "githubApi": {
           "id": "1CXrYpnSgh1cQYkm",
@@ -644,78 +645,8 @@
         }
       },
       "position": [
-        5520,
-        -100
-      ]
-    },
-    {
-      "parameters": {
-        "resource": "issue",
-        "operation": "createComment",
-        "owner": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
-          "mode": "name"
-        },
-        "repository": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
-          "mode": "name"
-        },
-        "issueNumber": "={{ $json.issueNumber }}",
-        "body": "={{ '<!-- refine-fejl -->\\n## ⚠️ Refine kunne ikke lave en plan\\n\\n**Fejl:** ' + $json.fejl + '\\n\\nSkriv en kommentar her for at prøve igen.' }}"
-      },
-      "type": "n8n-nodes-base.github",
-      "typeVersion": 1.1,
-      "id": "c0000000-0000-4000-8000-000000000018",
-      "name": "Skriv fejlen på issuet",
-      "credentials": {
-        "githubApi": {
-          "id": "1CXrYpnSgh1cQYkm",
-          "name": "GitHub account"
-        }
-      },
-      "position": [
-        4860,
-        400
-      ]
-    },
-    {
-      "parameters": {
-        "resource": "issue",
-        "operation": "edit",
-        "owner": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
-          "mode": "name"
-        },
-        "repository": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
-          "mode": "name"
-        },
-        "issueNumber": "={{ $('Refine fejlede').item.json.issueNumber }}",
-        "editFields": {
-          "labels": [
-            {
-              "label": "Stuck"
-            }
-          ]
-        }
-      },
-      "type": "n8n-nodes-base.github",
-      "typeVersion": 1.1,
-      "id": "c0000000-0000-4000-8000-000000000019",
-      "name": "Sæt Stuck",
-      "credentials": {
-        "githubApi": {
-          "id": "1CXrYpnSgh1cQYkm",
-          "name": "GitHub account"
-        }
-      },
-      "position": [
-        5080,
-        400
+        1700,
+        1280
       ]
     },
     {
@@ -737,33 +668,8 @@
       "notes": "Flyt kort-workflowet kalder Refine med ét issue-nummer.",
       "notesInFlow": true,
       "position": [
-        0,
-        100
-      ]
-    },
-    {
-      "parameters": {
-        "assignments": {
-          "assignments": [
-            {
-              "id": "d0000000-0000-4000-8000-000000000002",
-              "name": "issueNumber",
-              "value": "={{ 19 }}",
-              "type": "number"
-            }
-          ]
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.set",
-      "typeVersion": 3.4,
-      "id": "d0000000-0000-4000-8000-000000000003",
-      "name": "Testissue (manuel)",
-      "notes": "Kun til manuel test: skift nummeret.",
-      "notesInFlow": true,
-      "position": [
-        0,
-        -280
+        40,
+        120
       ]
     },
     {
@@ -784,8 +690,8 @@
         }
       },
       "position": [
-        880,
-        0
+        1140,
+        120
       ]
     },
     {
@@ -817,92 +723,22 @@
       "id": "d0000000-0000-4000-8000-000000000006",
       "name": "Har spørgsmål?",
       "position": [
-        4860,
-        -100
+        760,
+        1200
       ]
     },
     {
       "parameters": {
         "mode": "runOnceForEachItem",
-        "jsCode": "// Code-node: Refine mangler et svar fra admin, før planen kan blive færdig.\n// Viser også det, Refine har forstået indtil nu, så admin kan fange en misforståelse.\nconst plan = $json.plan;\nconst vis = (værdi) => (Array.isArray(værdi) ? værdi.join(', ') : String(værdi)).replace(/\\|/g, '\\\\|');\nconst erTom = (værdi) => værdi === null || (Array.isArray(værdi) && værdi.length === 0);\nconst udfyldt = Object.entries(plan.quiz).filter(([, værdi]) => !erTom(værdi));\n\nconst linjer = [\n  '<!-- refine-spoergsmaal -->',\n  '## ❓ Refine har brug for et svar',\n  '',\n  '**Sådan har jeg forstået det indtil nu:** ' + plan.understanding,\n  '',\n  '| Felt | Værdi |',\n  '|---|---|',\n  ...udfyldt.map(([felt, værdi]) => '| `' + felt + '` | ' + vis(værdi) + ' |'),\n];\n\nif (plan.newTags.length > 0) {\n  linjer.push('', '**🆕 Forslag til nye tags:** ' + plan.newTags.map((tag) => tag.name + ' (' + tag.description + ')').join(', '));\n}\nif (plan.similarQuizzes.length > 0) {\n  linjer.push('', '**⚠️ Mulig dublet:** ' + plan.similarQuizzes.map((q) => q.name + ' (' + q.score + ')').join(', '));\n}\n\nlinjer.push(\n  '',\n  '### Spørgsmål',\n  ...plan.questions.map((spørgsmål, i) => (i + 1) + '. ' + spørgsmål),\n  '',\n  '---',\n  '**Svar her i en kommentar**, så laver jeg en ny plan med dit svar. Er noget ukendt, så skriv det.',\n);\n\nreturn { json: { issueNumber: $json.issueNumber, kommentar: linjer.join('\\n') } };"
+        "jsCode": "// Code-node: Refine mangler et svar fra admin, før planen kan blive færdig.\n// Viser også det, Refine har forstået indtil nu, så admin kan fange en misforståelse.\nconst plan = $json.plan;\nconst vis = (værdi) => (Array.isArray(værdi) ? værdi.join(', ') : String(værdi)).replace(/\\|/g, '\\\\|');\nconst erTom = (værdi) => værdi === null || (Array.isArray(værdi) && værdi.length === 0);\nconst udfyldt = Object.entries(plan.quiz).filter(([, værdi]) => !erTom(værdi));\n\nconst linjer = [\n  '<!-- refine-spoergsmaal -->',\n  '## ❓ Refine har brug for et svar',\n  '',\n  '**Sådan har jeg forstået det indtil nu:** ' + plan.understanding,\n  '',\n  '| Felt | Værdi |',\n  '|---|---|',\n  ...udfyldt.map(([felt, værdi]) => '| `' + felt + '` | ' + vis(værdi) + ' |'),\n];\n\nif (plan.newTags.length > 0) {\n  linjer.push('', '**🆕 Forslag til nye tags:** ' + plan.newTags.map((tag) => tag.name + ' (' + tag.description + ')').join(', '));\n}\nif (plan.similarQuizzes.length > 0) {\n  linjer.push('', '**⚠️ Mulig dublet:** ' + plan.similarQuizzes.map((q) => q.name + ' (' + q.score + ')').join(', '));\n}\n\nlinjer.push(\n  '',\n  '### Spørgsmål',\n  ...plan.questions.map((spørgsmål, i) => (i + 1) + '. ' + spørgsmål),\n  '',\n  '---',\n  '**Svar her i en kommentar**, så laver jeg en ny plan med dit svar. Er noget ukendt, så skriv det.',\n);\n\nreturn { json: { issueNumber: $json.issueNumber, kommentar: linjer.join('\\n'), status: 'Waiting for you' } };"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "id": "d0000000-0000-4000-8000-000000000007",
       "name": "Formatér spørgsmål som kommentar",
       "position": [
-        5080,
-        -320
-      ]
-    },
-    {
-      "parameters": {
-        "resource": "issue",
-        "operation": "createComment",
-        "owner": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
-          "mode": "name"
-        },
-        "repository": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
-          "mode": "name"
-        },
-        "issueNumber": "={{ $json.issueNumber }}",
-        "body": "={{ $json.kommentar }}"
-      },
-      "type": "n8n-nodes-base.github",
-      "typeVersion": 1.1,
-      "id": "d0000000-0000-4000-8000-000000000008",
-      "name": "Skriv spørgsmålene på issuet",
-      "credentials": {
-        "githubApi": {
-          "id": "1CXrYpnSgh1cQYkm",
-          "name": "GitHub account"
-        }
-      },
-      "position": [
-        5300,
-        -320
-      ]
-    },
-    {
-      "parameters": {
-        "resource": "issue",
-        "operation": "edit",
-        "owner": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubOwner }}",
-          "mode": "name"
-        },
-        "repository": {
-          "__rl": true,
-          "value": "={{ $('Indstillinger').first().json.githubRepo }}",
-          "mode": "name"
-        },
-        "issueNumber": "={{ $('Formatér spørgsmål som kommentar').item.json.issueNumber }}",
-        "editFields": {
-          "labels": [
-            {
-              "label": "Waiting for you"
-            }
-          ]
-        }
-      },
-      "type": "n8n-nodes-base.github",
-      "typeVersion": 1.1,
-      "id": "d0000000-0000-4000-8000-000000000009",
-      "name": "Sæt Waiting for you",
-      "credentials": {
-        "githubApi": {
-          "id": "1CXrYpnSgh1cQYkm",
-          "name": "GitHub account"
-        }
-      },
-      "position": [
-        5520,
-        -320
+        1000,
+        1100
       ]
     },
     {
@@ -923,23 +759,103 @@
       "notes": "Quizzerne i appen: bruges til rettelser (currentData) og kommentarens Nu → Efter.",
       "notesInFlow": true,
       "position": [
-        770,
-        -180
+        920,
+        120
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "01ce8d11-662c-423a-8d89-bf739b3a552b",
+      "name": "Svar klar",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1260,
+        1280
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 1. Hent: issue, link og prompt",
+        "width": 1520,
+        "height": 520,
+        "color": 7
+      },
+      "id": "4b0ec0c0-f5a9-4ced-b60c-4c539716f85b",
+      "name": "Felt 1",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 2. Udkast",
+        "width": 460,
+        "height": 460,
+        "color": 7
+      },
+      "id": "113130cf-f649-457e-8ef4-7b4e436c89d0",
+      "name": "Felt 2",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 3. Find lignende quizzer",
+        "width": 900,
+        "height": 460,
+        "color": 7
+      },
+      "id": "5fb88951-650b-4108-a25f-073c36d1010e",
+      "name": "Felt 3",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        500,
+        580
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 4. Plan",
+        "width": 640,
+        "height": 480,
+        "color": 7
+      },
+      "id": "84281132-29d2-4549-bdb3-b6fbd9b0f606",
+      "name": "Felt 4",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        1080
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## 5. Skriv på issuet: spørgsmål, plan eller fejl",
+        "width": 1180,
+        "height": 660,
+        "color": 7
+      },
+      "id": "e932da24-8c4a-4505-8404-a3cd46cc16d8",
+      "name": "Felt 5",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        700,
+        960
       ]
     }
   ],
   "connections": {
-    "Når du klikker Execute": {
-      "main": [
-        [
-          {
-            "node": "Testissue (manuel)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Indstillinger": {
       "main": [
         [
@@ -1210,18 +1126,7 @@
       "main": [
         [
           {
-            "node": "Skriv planen på issuet",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Skriv planen på issuet": {
-      "main": [
-        [
-          {
-            "node": "Sæt Ready for approval",
+            "node": "Svar klar",
             "type": "main",
             "index": 0
           }
@@ -1232,29 +1137,7 @@
       "main": [
         [
           {
-            "node": "Skriv fejlen på issuet",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Skriv fejlen på issuet": {
-      "main": [
-        [
-          {
-            "node": "Sæt Stuck",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Testissue (manuel)": {
-      "main": [
-        [
-          {
-            "node": "Indstillinger",
+            "node": "Svar klar",
             "type": "main",
             "index": 0
           }
@@ -1305,18 +1188,7 @@
       "main": [
         [
           {
-            "node": "Skriv spørgsmålene på issuet",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Skriv spørgsmålene på issuet": {
-      "main": [
-        [
-          {
-            "node": "Sæt Waiting for you",
+            "node": "Svar klar",
             "type": "main",
             "index": 0
           }
@@ -1328,6 +1200,28 @@
         [
           {
             "node": "Hent issuet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Svar klar": {
+      "main": [
+        [
+          {
+            "node": "Skriv på issuet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skriv på issuet": {
+      "main": [
+        [
+          {
+            "node": "Sæt status",
             "type": "main",
             "index": 0
           }
