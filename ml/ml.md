@@ -99,7 +99,7 @@ Her tælles, hvor mange gange hver feature bruges til at dele. f0 = `price_dkk`,
 
 | 15 personer | 33 personer |
 |---|---|
-| ![Forudsigelse og antal splits, 15 personer](billeder/ml-evaluering.png) | ![Antal splits, 33 personer](billeder/ml-splits-33.png) |
+| ![Forudsigelse og antal splits, 15 personer](billeder/ml-evaluering.png) | ![Forudsigelse og antal splits, 33 personer](billeder/ml-evaluering-33.png) |
 
 I begge kørsler forudsiger modellen, at personen vil kunne lide en ny quiz (gratis, tirsdag, kendte tags).
 
