@@ -1,0 +1,40 @@
+AI-agenter: Pubquiz Factory
+
+Fabrikken gør et kort på et GitHub-board til en pull request med en ny eller rettet quiz i appen.
+
+Alt det afleverede ligger også i det offentlige repository:
+https://github.com/SimAbild/pubquiz-factory
+
+De afleverede filer ligger samlet i mappen aflevering/ai-agenter/.
+
+Sådan finder du det i repoet:
+
+1. Den kørende fabrik
+   n8n-workflows: factory/n8n-workflows/
+     Flyt kort: SamtaleWorkflow1.json
+     Refine (AI-trinnet): Rf3nQzPl4nWrk001.json
+     Neo4j - synk quizzer: m9lefTMMyOfvoZAk.json
+   Runner: .github/workflows/runner.yml
+   Øvrige workflows: .github/workflows/factory-board.yml og validate.yml
+   Agentens regler: factory/agent/
+   Scripts: scripts/
+
+2. Arkitekturdiagram
+   aflevering/ai-agenter/2-arkitekturdiagram.pdf
+
+3. Specifikationstemplate
+   factory/prompts/spec-template.md
+
+4. Prompten til AI-trinnet i n8n
+   factory/prompts/refine-prompt.md
+
+5. Opgaver kørt gennem fabrikken (issue og pull request)
+   #3 Farfars Bodega: PR #17
+   #21 Nordvest ølbar: PR #24
+   #27 Cucaracha Bar: PR #29
+   #31 Rabalder Bar: PR #32
+   #33 Café Halvvejen: PR #48
+   #50 Rettelse af navnet på Golle's Quiz: PR #51
+
+6. Rapport (højst 5 sider)
+   aflevering/ai-agenter/6-rapport.pdf

@@ -4,7 +4,7 @@
 name: Runner (coding-agent)
 
 on:
-  # Kun Samtale i n8n starter runneren (F12): den tager det ældste Approved-issue, når intet er
+  # Kun Flyt kort i n8n starter runneren (F12): den tager det ældste Approved-issue, når intet er
   # i Building — så bygger fabrikken én opgave ad gangen. Kan også startes i hånden fra Actions-fanen.
   workflow_dispatch:
     inputs:
@@ -50,7 +50,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          # Samtale har normalt allerede sat Building; her sikres det også ved start i hånden
+          # Flyt kort har normalt allerede sat Building; her sikres det også ved start i hånden
           gh issue edit "$ISSUE" --remove-label Approved --remove-label "Ready for approval" --add-label Building
           bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
 

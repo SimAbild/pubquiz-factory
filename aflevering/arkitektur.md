@@ -16,7 +16,7 @@ flowchart LR
   end
 
   subgraph PC["Min PC (Docker, kun 127.0.0.1)"]
-    samtale["n8n: Samtale<br/>hvert minut"]
+    samtale["n8n: Flyt kort<br/>hvert minut"]
     refine["n8n: Refine<br/>AI-trinnet"]
     ollama["Ollama<br/>embeddings"]
     neo[("Neo4j<br/>vektorsøgning")]
@@ -37,21 +37,22 @@ flowchart LR
   actions -- "7 kører" --> agent
   agent -- "8 opretter" --> pr
   actions -- "9 validering +<br/>tjek mod planen" --> pr
-  pr -- "10a præcis planen → merge" --> main
-  pr -. "10b afviger → Your QA" .-> admin
+  pr -- "10 Your QA: jeg reviewer" --> admin
+  admin -- "11 træk til Done = merge" --> main
 ```
 
 | Trin | Hvad sker der | Fil / node |
 |---|---|---|
 | 1 | Admin opretter et kort i Ideas, svarer med kommentarer og trækker kort på boardet | GitHub Projects, feltet `Factory` |
-| 2 | Samtale henter åbne issues, labels, feltet og de seneste 10 kommentarer | `SamtaleWorkflow1.json`: "Hent åbne issues" |
-| 3 | Samtales regler afgør: planlæg, svar til agenten eller byg | Code-node "Hvad har admin gjort?" + Switch |
+| 2 | Flyt kort henter åbne issues, labels, feltet og de seneste 10 kommentarer | `SamtaleWorkflow1.json`: "Hent åbne issues" |
+| 3 | Flyt korts regler afgør: planlæg, svar til agenten eller byg | Code-node "Hvad har admin gjort?" + Switch |
 | 4 | Refine laver udkast (Gemini lite) → finder lignende quizzer (Ollama + Neo4j) → endelig plan (Gemini) → kommentar | `Rf3nQzPl4nWrk001.json` |
 | 5 | Træk fra Ready for approval til Approved sætter labelen `Approved` | `.github/workflows/factory-board.yml` |
-| 6 | Samtale starter runneren for det ældste godkendte kort, når intet er i Building | Samtale: "Start runneren" |
+| 6 | Flyt kort starter runneren for det ældste godkendte kort, når intet er i Building | Flyt kort: "Start runneren" |
 | 7–8 | Agenten bygger planen på branchen `issue-N` og opretter PR'en | `.github/workflows/runner.yml`: job `agent`, `factory/agent/` |
 | 9 | Runneren kører valideringen fra `main` og sammenligner PR'en med planen | job `resultat`, `scripts/check-pr-matches-plan.js` |
-| 10 | Præcis planen + grøn validering → merge og Done. Afviger → Your QA (træk til Done = merge) | job `resultat`, `factory-board.yml` |
+| 10 | Alle PR'er går til Your QA (rød validering eller røde tests → Stuck) | job `resultat` |
+| 11 | Træk til Done merger PR'en | `factory-board.yml` |
 
 **Hvorfor n8n spørger GitHub (polling) i stedet for at GitHub kalder n8n:** n8n kører på min PC og kan ikke nås fra internettet. Så kommer der heller ingen kald udefra ind til n8n.
 
@@ -64,7 +65,7 @@ stateDiagram-v2
   state "Your QA" as QA
 
   [*] --> Ideas: admin opretter kort
-  Ideas --> Refining: Samtale
+  Ideas --> Refining: Flyt kort
   Refining --> Ready: plan klar
   Refining --> Waiting: Refine spørger
   Refining --> Stuck: fejl (fx Gemini)
@@ -72,19 +73,18 @@ stateDiagram-v2
   Ready --> Refining: admin retter
   Stuck --> Refining: admin kommenterer
   Ready --> Approved: admin trækker
-  Approved --> Building: Samtale (én ad gangen)
+  Approved --> Building: Flyt kort (én ad gangen)
   Building --> Waiting: agenten spørger
   Waiting --> Approved: admin svarer agenten
-  Building --> Done: PR = planen + grøn validering
-  Building --> QA: PR afviger fra planen
-  Building --> Stuck: fejl, rød validering eller over 30 min
+  Building --> QA: PR oprettet og tjekket
+  Building --> Stuck: fejl, rødt tjek eller over 30 min
   QA --> Done: admin trækker (merge)
   Done --> [*]
 ```
 
 - **Labels er sandheden, boardet er et spejl.** Et forkert træk hopper tilbage.
 - **Kun admin godkender** (træk til Approved). AI'en giver råd, den godkender aldrig.
-- **Waiting for you** bruges af både Refine og agenten. Samtale ser på den seneste kommentar fra fabrikken for at vide, hvem der spurgte.
+- **Waiting for you** bruges af både Refine og agenten. Flyt kort ser på den seneste kommentar fra fabrikken for at vide, hvem der spurgte.
 
 ## 3. Hvor jeg har kontrollen
 
@@ -93,13 +93,13 @@ flowchart LR
   A["Min besked<br/>(kort)"] --> B{"Jeg læser<br/>planen"}
   B -- "ret" --> A
   B -- "træk til Approved" --> C["Agenten bygger"]
-  C --> D{"PR = planen?<br/>validering grøn?"}
-  D -- "ja" --> E["Merge"]
-  D -- "nej" --> F{"Jeg ser<br/>afvigelsen"}
-  F -- "træk til Done" --> E
+  C --> D{"validering og<br/>tests grønne?"}
+  D -- "nej" --> S["Stuck"]
+  D -- "ja" --> F{"Jeg reviewer PR'en<br/>(afvigelser fra planen vises)"}
+  F -- "træk til Done" --> E["Merge"]
   F -- "luk PR'en" --> A
 ```
 
-- Min review sker på **planen**. Fabrikken beviser bagefter, at PR'en er præcis det, jeg godkendte.
+- Jeg reviewer to gange: **planen** før bygning og **PR'en** før merge. Intet merges uden mig.
 - Valideringen og sammenligningen køres fra `main`, så agenten ikke kan ændre dem.
 - Rører en PR `.github/` eller `scripts/`, får den labelen **Flagged**.

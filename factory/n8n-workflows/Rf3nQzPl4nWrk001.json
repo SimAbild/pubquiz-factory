@@ -733,8 +733,8 @@
       "type": "n8n-nodes-base.executeWorkflowTrigger",
       "typeVersion": 1.1,
       "id": "d0000000-0000-4000-8000-000000000001",
-      "name": "Når Samtale kalder",
-      "notes": "Samtale-workflowet kalder Refine med ét issue-nummer.",
+      "name": "Når Flyt kort kalder",
+      "notes": "Flyt kort-workflowet kalder Refine med ét issue-nummer.",
       "notesInFlow": true,
       "position": [
         0,
@@ -1261,7 +1261,7 @@
         ]
       ]
     },
-    "Når Samtale kalder": {
+    "Når Flyt kort kalder": {
       "main": [
         [
           {

@@ -43,9 +43,9 @@ if [ "$WANTED" = "$CURRENT" ]; then
 fi
 
 if [ -z "$WANTED" ] && [ "$CURRENT" = "Ideas" ]; then
-  # Et nyt kort, admin har oprettet i Ideas på boardet. Samtale-workflowet i n8n tager det
+  # Et nyt kort, admin har oprettet i Ideas på boardet. Flyt kort-workflowet i n8n tager det
   # inden for et minut og giver det en label — indtil da skal kortet blive stående.
-  echo "Issue #$ISSUE: nyt kort i Ideas — venter på Samtale i n8n."
+  echo "Issue #$ISSUE: nyt kort i Ideas — venter på Flyt kort i n8n."
   exit 0
 fi
 
