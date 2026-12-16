@@ -1,7 +1,5 @@
 # Arkitektur — Pubquiz Factory
 
-> Udkast lavet af Claude ud fra den fabrik, der kører i dag (2026-12-02). Gå det igennem, og ret ord og pile, så det passer med din egen forklaring.
-
 ## 1. Overblik: hvem taler med hvem
 
 ```mermaid
@@ -50,7 +48,7 @@ flowchart LR
 | 5 | Træk fra Ready for approval til Approved sætter labelen `Approved` | `.github/workflows/factory-board.yml` |
 | 6 | Flyt kort starter runneren for det ældste godkendte kort, når intet er i Building | Flyt kort: "Start runneren" |
 | 7–8 | Agenten bygger planen på branchen `issue-N` og opretter PR'en | `.github/workflows/runner.yml`: job `agent`, `factory/agent/` |
-| 9 | Runneren kører valideringen fra `main` og sammenligner PR'en med planen | job `resultat`, `scripts/check-pr-matches-plan.js` |
+| 9 | Runneren kører valideringen fra `main` og sammenligner PR'en med planen | job `resultat`, `factory/scripts/check-pr-matches-plan.js` |
 | 10 | Alle PR'er går til Your QA (rød validering eller røde tests → Stuck) | job `resultat` |
 | 11 | Træk til Done merger PR'en | `factory-board.yml` |
 
@@ -102,4 +100,4 @@ flowchart LR
 
 - Jeg reviewer to gange: **planen** før bygning og **PR'en** før merge. Intet merges uden mig.
 - Valideringen og sammenligningen køres fra `main`, så agenten ikke kan ændre dem.
-- Rører en PR `.github/` eller `scripts/`, får den labelen **Flagged**.
+- Rører en PR `.github/` eller `factory/scripts/`, får den labelen **Flagged**.

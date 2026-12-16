@@ -1,11 +1,11 @@
 ﻿# Starter coding-agenten (Claude Code) lokalt på et godkendt issue — Basic A (F6).
-# Kør fra repo-roden:  powershell -ExecutionPolicy Bypass -File scripts\start-agent.ps1 -Issue 2
+# Kør fra repo-roden:  powershell -ExecutionPolicy Bypass -File factory\scripts\start-agent.ps1 -Issue 2
 # Scriptet gør det samme, som runner-Actionen (F9) senere gør i skyen:
 # Approved → Building → agenten arbejder → Your QA (PR) / Waiting for you (spørgsmål) / Stuck (fejl eller timeout)
 param([Parameter(Mandatory = $true)][int]$Issue)
 
 $TIMEOUT_MINUTES = 30
-$repoRoot = Resolve-Path (Join-Path $PSScriptRoot '..')
+$repoRoot = Resolve-Path (Join-Path $PSScriptRoot '..\..')
 $branch = "issue-$Issue"
 $agentDir = Join-Path $repoRoot 'factory\agent'
 $promptTemplate = Join-Path $agentDir 'opgave.md'

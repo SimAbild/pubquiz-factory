@@ -1,7 +1,7 @@
 ﻿# Starter fabrikkens Docker-stak på en ny eller eksisterende maskine.
-# Kør fra repo-roden:  powershell -ExecutionPolicy Bypass -File scripts\setup.ps1
+# Kør fra repo-roden:  powershell -ExecutionPolicy Bypass -File factory\scripts\setup.ps1
 
-$factory = Join-Path $PSScriptRoot '..\factory'
+$factory = Join-Path $PSScriptRoot '..'
 $composeFile = Join-Path $factory 'docker-compose.yml'
 $envFile = Join-Path $factory '.env'
 
@@ -66,4 +66,4 @@ Write-Host 'Klar!' -ForegroundColor Green
 Write-Host "  n8n:   http://localhost:$($ports.N8N_PORT)"
 Write-Host "  Neo4j: http://localhost:$($ports.NEO4J_HTTP_PORT)  (bruger: neo4j)"
 Write-Host ''
-Write-Host 'Ny maskine? 1) Opret ejerkonto i n8n  2) Kør scripts\import-workflows.ps1  3) Opret credentials (fx Gemini) i n8n'
+Write-Host 'Ny maskine? 1) Opret ejerkonto i n8n  2) Kør factory\scripts\import-workflows.ps1  3) Opret credentials (fx Gemini) i n8n'

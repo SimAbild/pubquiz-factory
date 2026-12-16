@@ -14,7 +14,7 @@ on:
     branches: [main]
     paths:
       - 'app/data/**'
-      - 'scripts/validate-quizzes.js'
+      - 'factory/scripts/validate-quizzes.js'
       - '.github/workflows/validate.yml'
 
 # Mindst mulige rettigheder: jobbet skal kun læse koden
@@ -36,4 +36,4 @@ jobs:
           node-version: 24
 
       - name: Kør valideringen
-        run: node scripts/validate-quizzes.js
+        run: node factory/scripts/validate-quizzes.js

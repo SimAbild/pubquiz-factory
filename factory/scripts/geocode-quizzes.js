@@ -1,5 +1,5 @@
 // Udfylder latitude/longitude i app/data/quizzes.json for quizzer, der mangler koordinater.
-// Kør fra repo-roden:  node scripts/geocode-quizzes.js
+// Kør fra repo-roden:  node factory/scripts/geocode-quizzes.js
 // Bruger OpenStreetMaps gratis opslag (Nominatim). Deres regler kræver højst ét opslag pr. sekund
 // og en User-Agent, der navngiver programmet. Adresserne er offentlige baradresser.
 // Mangler adressen, søges der på stedets navn i København. Tjek altid de fundne steder i outputtet.
@@ -8,7 +8,7 @@
 const fs = require('fs');
 const path = require('path');
 
-const QUIZZES_FILE = path.join(__dirname, '..', 'app', 'data', 'quizzes.json');
+const QUIZZES_FILE = path.join(__dirname, '..', '..', 'app', 'data', 'quizzes.json');
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
 const USER_AGENT = 'pubquiz-factory-geocoder/1.0';
 const MILLISECONDS_BETWEEN_LOOKUPS = 1100;

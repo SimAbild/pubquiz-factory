@@ -1,6 +1,6 @@
 # Opgaveprompt til coding-agenten
 
-Bruges af `scripts/start-agent.ps1` (Basic A, F6) og senere af runner-Actionen (Basic B, F9). `{{ISSUE_NUMBER}}` udfyldes, før prompten sendes. Alt under stregen sendes til agenten. Agentens regler kommer fra `factory/agent/regler.md` (systemprompten).
+Bruges af `factory/scripts/start-agent.ps1` (Basic A, F6) og senere af runner-Actionen (Basic B, F9). `{{ISSUE_NUMBER}}` udfyldes, før prompten sendes. Alt under stregen sendes til agenten. Agentens regler kommer fra `factory/agent/regler.md` (systemprompten).
 
 ---
 

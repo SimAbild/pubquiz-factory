@@ -1,0 +1,13 @@
+AI-agenter: Pubquiz Factory
+
+Fabrikken gør et kort på et GitHub-board til en pull request med en ny eller rettet quiz i appen.
+
+Start her. Siden har links til rapport, arkitekturdiagram, prompt, specifikationstemplate, opgaver, n8n-workflows og runner:
+https://github.com/SimAbild/pubquiz-factory#ai-agenter
+
+Vedhæftet:
+2-arkitekturdiagram.pdf
+3-specifikationstemplate.pdf
+4-prompt.pdf
+5-opgaver.pdf
+6-rapport.pdf

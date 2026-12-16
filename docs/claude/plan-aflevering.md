@@ -53,22 +53,22 @@ Projektets kerne: *du skriver en specifikation, agenten bygger, og du styrer, hv
 **Beslut først (du):** skal auto-merge slås fra, så alle PR'er går til Your QA? **Anbefaling: ja**, fordi Basic A siger "intet merges uden dit review". Siger du nej, begrundes det i rapporten (reviewet sker på planen).
 
 1. **09:00** (begge, 30 min): start Docker, tjek Flyt kort. "merge" PR #38 og #37, importér Refine (trinene står i `CLAUDE.md`, Fase 1 punkt 1.2).
-2. **Du (2 t):** omskriv `factory/prompts/refine-prompt.md` med egne ord ud fra `aflevering/prompt-regler.md`. Claude lægger den ind i n8n og tester.
+2. **Du (2 t):** omskriv `factory/prompts/refine-prompt.md` med egne ord ud fra `factory/aflevering/prompt-regler.md`. Claude lægger den ind i n8n og tester.
 3. **Du (30 min):** opgave 5: #33 → Approved. Opgave 6: kortet med rettelsen af Golles Quiz.
 4. **Claude (3 t):**
    - App-test med `jest-expo` + `npm test` i `.github/workflows/runner.yml`
    - Resultat af validering, tests og plan-tjek skrives på PR'en
    - `Flagged` også ved ændring i eksisterende tests (kravet nævner det)
    - `newTags` og rettelse i `factory/prompts/spec-template.md`
-5. **Begge (30 min):** vis det virker med en lille testopgave. Kør `scripts/export-workflows.ps1`.
+5. **Begge (30 min):** vis det virker med en lille testopgave. Kør `factory/scripts/export-workflows.ps1`.
    - Først: du sletter "Intake" i n8n og lukker test-issue #1 og #19.
 
 Gemini har **20 kald om dagen**. Ingen unødige kørsler.
 
 ## Tirsdag: rapporten
-1. **Claude (2 t):** udkast til alle 6 afsnit ud fra `aflevering/rapport-skelet.md`, opdateret med mandagens tal.
+1. **Claude (2 t):** udkast til alle 6 afsnit ud fra `factory/aflevering/rapport-skelet.md`, opdateret med mandagens tal.
 2. **Du (4 t):** skriv det om med egne ord. Du skal kunne forsvare hver sætning.
-3. **Claude (1 t):** ret `aflevering/arkitektur.md`, lav diagram til PDF, tjek sidetal og fakta mod koden.
+3. **Claude (1 t):** ret `factory/aflevering/arkitektur.md`, lav diagram til PDF, tjek sidetal og fakta mod koden.
 
 Rapporten skal være ærlig om disse fire:
 - **Auto-merge:** beskriv mandagens beslutning og hvorfor.
@@ -87,7 +87,7 @@ quizzes.json → simulate_data.py → CSV → notebook (træet) → suggestionTr
 2. **Claude (2 t):** notebooken: samme metode som lektion 9 med det nye mål. Test træet på de 15 rigtige personer (`ml/real_ratings.csv`, 75 rækker: de 4 andre quizzer er "logbogen"). Sammenlign med "højest ratede quiz". `dtreeviz`-træ, hvis der er tid.
 3. **Claude (2 t):** notebooken gemmer træet som `app/data/suggestionTree.json`. En lille funktion i appen går ned gennem træet og erstatter den midlertidige regel i `suggestionMatching.js`.
 4. **Du (30 min):** kør notebooken i Colab, gem med output, og tryk Suggest på telefonen.
-5. **Claude + du (3 t):** `aflevering/ml.md` med skærmbilleder og forklaringer: problem, data (**simuleret** til træning, **15 rigtige personer** til test), træet, dybde, confusion matrix, anbefalinger og hvad der kræves mere (flere personer, rigtige logbøger over flere måneder).
+5. **Claude + du (3 t):** `ml/ml.md` med skærmbilleder og forklaringer: problem, data (**simuleret** til træning, **15 rigtige personer** til test), træet, dybde, confusion matrix, anbefalinger og hvad der kræves mere (flere personer, rigtige logbøger over flere måneder).
 
 Fravalgt: webserver. "Hvad betyder mest?" (`ml/real_users.csv`) bruges ikke som feature, for appen spørger ikke om det.
 
@@ -99,7 +99,7 @@ Fravalgt: webserver. "Hvad betyder mest?" (`ml/real_users.csv`) bruges ikke som 
 2. **Du (1 t):** telefontest af alle skærme (`npx expo start -c`). Claude retter fejl.
 3. Clean code-agent + `npx eslint src` → PR → "merge".
 4. **Du (1 t):** skærmbilleder af alle skærme.
-5. **Claude (2 t) + du (1 t):** `aflevering/mobile.md`: skærm for skærm med billede, kodeudsnit og kort forklaring (flow ui → hooks → logic → api, Firebase, navigation, fotos, kort).
+5. **Claude (2 t) + du (1 t):** `app/aflevering/mobile.md`: skærm for skærm med billede, kodeudsnit og kort forklaring (flow ui → hooks → logic → api, Firebase, navigation, fotos, kort).
 
 ## Fredag: aflever inden kl. 10
 1. **Claude:** ryd op i repoet, så censor og lektor kun ser projektet. Først **kopieres filerne til `C:\Users\simon\IdeaProjects\pubquiz-noter\`** (uden for repoet), så du har dem til mundtlig. Derefter fjernes de:
@@ -108,9 +108,9 @@ Fravalgt: webserver. "Hvad betyder mest?" (`ml/real_users.csv`) bruges ikke som 
    - `app/.claude/` og `app/AGENTS.md`
    - `docs/claude/` (planer, retningslinjer, "Den røde tråd")
    - `pubquiz-factory-opsaetningsguide-v4.md`
-   - `aflevering/rapport-skelet.md` og `aflevering/prompt-regler.md`
+   - `factory/aflevering/rapport-skelet.md` og `factory/aflevering/prompt-regler.md`
 
-   **Bliver:** `factory/` (også `agent/regler.md`, som er en del af fabrikken), `app/src/README.md`, `design/`, `aflevering/arkitektur.md`, `ml.md` og `mobile.md`.
+   **Bliver:** `factory/` (også `agent/regler.md`, som er en del af fabrikken), `app/src/README.md`, `design/`, `factory/aflevering/arkitektur.md`, `ml.md` og `mobile.md`.
 
    Filerne kan stadig findes i Git-historikken. Den omskrives ikke, fordi issues og PR'er er dokumentation for fabrikken.
 2. **Claude:** `README.md` i roden med links til de tre fag.

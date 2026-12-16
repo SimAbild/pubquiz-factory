@@ -15,8 +15,8 @@
 - Hvorfor er runneren `runner.yml` + claude-code-action og ikke et lille program, du selv har skrevet? (Projektet foreslår et selvbygget program, så begrund valget.)
 
 **Fakta:**
-- Diagram: `aflevering/arkitektur.md`.
-- Board: GitHub Projects, feltet `Factory` med 9 tilstande. Labels er sandheden, feltet er et spejl (`scripts/sync-factory-field.sh`).
+- Diagram: `factory/aflevering/arkitektur.md`.
+- Board: GitHub Projects, feltet `Factory` med 9 tilstande. Labels er sandheden, feltet er et spejl (`factory/scripts/sync-factory-field.sh`).
 - n8n kører lokalt i Docker (porte kun på 127.0.0.1). Flyt kort spørger GitHub hvert minut, fordi GitHub ikke kan kalde n8n på min PC.
 - Gemini (gratis): ingen Anthropic-nøgle i n8n. Kvote: **20 kald/dag pr. flash-model**. Ved Googles 503 brugte genforsøg op til 14 af dagens 20 kald på ét forsøg (381 s). `gemini-3.5-flash` tæller på kvoten for `gemini-3.6-flash`. Kvoten nulstilles ca. kl. 09.
 - Lite (`gemini-3.5-flash-lite`): hurtig (planer på 8–33 s), men skrev én gang ødelagt JSON og skrev `prize` på dansk ("klippekort").
@@ -36,7 +36,7 @@
 - Hvad viser eksemplet på output?
 
 **Fakta:**
-- Spec-template: `factory/prompts/spec-template.md`. Prompt: `factory/prompts/refine-prompt.md`. Regeloversigt med dine beslutninger: `aflevering/prompt-regler.md`.
+- Spec-template: `factory/prompts/spec-template.md`. Prompt: `factory/prompts/refine-prompt.md`. Regeloversigt med dine beslutninger: `factory/aflevering/prompt-regler.md`.
 - **Mangler i spec-templaten i dag:** `newTags` (kræves af skemaet siden PR #22) og et eksempel på en rettelse (PR #37). Feltet `signUpType` har nu `facebook`.
 - Skemaet håndhæves af n8n's Structured Output Parser (JSON Schema): required, enum, pattern, `additionalProperties: false`. Fund: når skemaet blokerer et ønske (fx facebook før PR #22), skubber Gemini ønsket ind i `uiChange`.
 - RAG-måling (F4): admins rå danske besked som søgetekst gav dubletter 0,78–0,85 (kun 2/4 fundet). Med samme skabelon som quizzerne: dubletter 0,974–0,999 (4/4), ikke-dubletter højst 0,951 → grænse 0,96.
@@ -56,7 +56,7 @@
 - Actions: `factory-board.yml` (spejl, træk-regler), `runner.yml` (job `agent` + job `resultat`), `validate.yml` (påkrævet tjek på PR'er).
 - Én ad gangen: Flyt kort starter kun runneren, når intet kort er i Building. Den tager det ældste godkendte.
 - 30 min: `timeout-minutes` på hele jobbet. Et separat job sætter Stuck, fordi et stoppet job ikke kører sine sidste trin.
-- Automatisk merge (PR #25): `scripts/check-pr-matches-plan.js` kræver planens quiz med præcis de samme værdier, kun `quizzes.json`/`tags.json` ændret, ingen andre quizzer ændret og `uiChange` "no".
+- Automatisk merge (PR #25): `factory/scripts/check-pr-matches-plan.js` kræver planens quiz med præcis de samme værdier, kun `quizzes.json`/`tags.json` ændret, ingen andre quizzer ændret og `uiChange` "no".
 - Agentens regler: `factory/agent/regler.md`, `settings.json` (ingen CLAUDE.md, ingen hukommelse), `opgave.md`.
 - Ruleset på `main`: kræv PR + påkrævet tjek "Valider quizzes.json".
 - Lærdomme: MERGE i Neo4j uden constraint gav dubletter ved parallelle kald. Et sub-workflow skal være published, før det kaldende workflow kan publiceres. Efter `import:workflow` skal n8n genstartes, ellers starter timeren ikke altid igen.
@@ -120,11 +120,11 @@
 
 **Fakta:**
 - Agenten må: `app/data/quizzes.json`, `tags.json` (kun planens `newTags`), app-mapper kun når `uiChange` ikke er "no".
-- Agenten skal spørge ved: `package.json`/nye pakker, Firebase, filer uden for listen (`.github/`, `factory/`, `scripts/`), sletning af en quiz, uklar plan.
+- Agenten skal spørge ved: `package.json`/nye pakker, Firebase, filer uden for listen (`.github/`, `factory/`, `factory/scripts/`), sletning af en quiz, uklar plan.
 - Aldrig: push til `main`, merge, force-push, hemmeligheder.
 - Værktøjer: kun `Read, Glob, Grep, Edit, Write, Bash(git/gh/node/npm)`.
 - Kun admins handlinger tæller: kort oprettet af SimAbild og kommentarer fra SimAbild uden markøren `<!-- refine-`.
-- Automatisk merge kun ved præcis match. Valideringen og sammenligningen køres fra `main`. `Flagged` ved ændringer i `.github/` eller `scripts/`.
+- Automatisk merge kun ved præcis match. Valideringen og sammenligningen køres fra `main`. `Flagged` ved ændringer i `.github/` eller `factory/scripts/`.
 - Agenten kører i en GitHub Actions-maskine: ingen adgang til mine filer eller SSH-nøgler, men den har et GitHub-token og internet. Det er derfor ikke "Safe agent" endnu.
 - n8n kan ikke nås udefra (127.0.0.1, polling). Admin-siden med webhook blev fjernet (F8 → F12).
 

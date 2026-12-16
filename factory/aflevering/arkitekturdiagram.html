@@ -2,7 +2,7 @@
 <html lang="da">
 <head>
 <meta charset="utf-8">
-<title>AI-agenter: Pubquiz Factory</title>
+<title>Arkitekturdiagram: Pubquiz Factory</title>
 <style>
   @page { size: A4; margin: 14mm 15mm; }
   body { font-family: Arial, Helvetica, sans-serif; font-size: 10.4pt; line-height: 1.45; color: #1b1a17; }
@@ -24,19 +24,7 @@
 </style>
 </head>
 <body>
-
-<h1>AI-agenter: Pubquiz Factory</h1>
-<p class="sub">En fabrik, der gør et kort på et board til en pull request med en ny eller rettet quiz i appen. Repo: github.com/SimAbild/pubquiz-factory</p>
-<p><b>Niveau:</b> Basic A og B er færdige. "Check the agent's work" er delvist lavet (validering, app-tests og sammenligning med planen). "Safe agent" er ikke bygget. Neo4j med RAG er en udvidelse. Alt kører gratis eller på mit abonnement.</p>
-
-<h2>1. Arkitektur og valg af agent og model</h2>
-<ul>
-<li><b>GitHub:</b> issues er opgaverne, labels er tilstandene, kommentarer er spørgsmål og svar, og pull requests er resultatet.</li>
-<li><b>n8n</b> kører på min PC i Docker. <i>Flyt kort</i> spørger GitHub hvert minut, fordi GitHub ikke kan kalde min PC. <i>Refine</i> er AI-trinnet.</li>
-<li><b>Runner:</b> GitHub Actions (<code>runner.yml</code>) starter agenten på branchen <code>issue-N</code>, og tjekker bagefter agentens arbejde. Jeg bruger en workflow-fil med claude-code-action i stedet for et selvbygget program, fordi det giver det samme med mindre kode.</li>
-<li><b>Coding-agent:</b> Claude Code.</li>
-</ul>
-
+<h1>Arkitekturdiagram: Pubquiz Factory</h1>
 <svg width="680" height="310" viewBox="0 0 764 348" xmlns="http://www.w3.org/2000/svg" font-family="Arial" font-size="12">
   <defs>
     <marker id="a" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#44403c"/></marker>
@@ -90,7 +78,7 @@
   </g>
   <text x="10" y="302" font-size="11" fill="#6b6358">Orange: jeg handler. Lilla: en AI-model arbejder. Blå: n8n.</text><text x="10" y="320" font-size="11" fill="#6b6358">Ved spørgsmål eller fejl bruges også Waiting for you og Stuck.</text>
 </svg>
-<p class="cap">Figur 1. Pubquiz Factory: de fire dele (GitHub, n8n, runner og coding-agent) med Gemini, Ollama og Neo4j som støtte, og boardets tilstande.</p>
+<p class="cap">Pubquiz Factory: de fire dele (GitHub, n8n, runner og coding-agent) med Gemini, Ollama og Neo4j som støtte, og boardets tilstande.</p>
 <ol>
 <li>Flyt kort læser issues og kommentarer fra GitHub.</li>
 <li>n8n sætter labels og skriver planen eller spørgsmål som kommentar.</li>
@@ -98,104 +86,8 @@
 <li>Runneren starter Claude Code med specifikationen.</li>
 <li>Claude Code committer, pusher og opretter pull requesten.</li>
 </ol>
-<p><i>Waiting for you:</i> agenten har et spørgsmål til mig. <i>Stuck:</i> fejl eller mere end 30 minutter. <i>Flagged:</i> label på en pull request, der ændrer følsomme filer (se punkt 5).</p>
-
+<h2 style="page-break-before: always">Flowet for en ny quiz</h2>
 <svg width="680" height="440" viewBox="0 0 764 494" xmlns="http://www.w3.org/2000/svg" font-family="Arial"><defs><marker id="b" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="#44403c"/></marker></defs><g font-size="11" font-weight="bold" fill="#44403c"><text x="44" y="16">Hvem</text><text x="196" y="16">Hvad sker der? (eksempel)</text><text x="612" y="16">Kortet står i</text></g><path d="M25,60 L25,78" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="50" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="54" text-anchor="middle" font-size="11" font-weight="bold">1</text><rect x="44" y="36" width="140" height="28" rx="6" fill="#fde8d7" stroke="#9a3412"/><text x="114" y="54" text-anchor="middle" font-size="11" font-weight="bold">Mig</text><text x="196" y="48" font-size="11">Opretter issue:</text><text x="196" y="61" font-size="11">"Tilføj Alexandra Hus Kapiche, hver onsdag kl. 19:00"</text><rect x="604" y="36" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="54" text-anchor="middle" font-size="11">Ideas</text><path d="M25,98 L25,116" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="88" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="92" text-anchor="middle" font-size="11" font-weight="bold">2</text><rect x="44" y="74" width="140" height="28" rx="6" fill="#e8f1fb" stroke="#6b8fc9"/><text x="114" y="92" text-anchor="middle" font-size="11" font-weight="bold">Flyt kort (n8n)</text><text x="196" y="86" font-size="11">Hvert minut: ser nyt kort i Ideas,</text><text x="196" y="99" font-size="11">sætter Refining og kalder Refine</text><rect x="604" y="74" width="150" height="28" rx="14" fill="#f6e7ff" stroke="#9b6bc9"/><text x="679" y="92" text-anchor="middle" font-size="11">Refining</text><path d="M25,136 L25,154" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="126" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="130" text-anchor="middle" font-size="11" font-weight="bold">3</text><rect x="44" y="112" width="140" height="28" rx="6" fill="#f6e7ff" stroke="#9b6bc9"/><text x="114" y="130" text-anchor="middle" font-size="11" font-weight="bold">Refine (n8n + Gemini)</text><text x="196" y="124" font-size="11">Gemini laver udkast. Ollama og Neo4j søger lignende</text><text x="196" y="137" font-size="11">quizzer (findes Kapiche allerede?). Gemini skriver planen</text><rect x="604" y="112" width="150" height="28" rx="14" fill="#f6e7ff" stroke="#9b6bc9"/><text x="679" y="130" text-anchor="middle" font-size="11">Refining</text><path d="M25,174 L25,192" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="164" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="168" text-anchor="middle" font-size="11" font-weight="bold">4</text><rect x="44" y="150" width="140" height="28" rx="6" fill="#f6e7ff" stroke="#9b6bc9"/><text x="114" y="168" text-anchor="middle" font-size="11" font-weight="bold">Refine</text><text x="196" y="162" font-size="11">Poster planen som kommentar:</text><text x="196" y="175" font-size="11">ny quiz, onsdag kl. 19:00</text><rect x="604" y="150" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="168" text-anchor="middle" font-size="11">Ready for approval</text><path d="M25,212 L25,230" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="202" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="206" text-anchor="middle" font-size="11" font-weight="bold">5</text><rect x="44" y="188" width="140" height="28" rx="6" fill="#fde8d7" stroke="#9a3412"/><text x="114" y="206" text-anchor="middle" font-size="11" font-weight="bold">Mig</text><text x="196" y="206" font-size="11">Læser planen og trækker kortet til Approved</text><rect x="604" y="188" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="206" text-anchor="middle" font-size="11">Approved</text><path d="M25,250 L25,268" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="240" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="244" text-anchor="middle" font-size="11" font-weight="bold">6</text><rect x="44" y="226" width="140" height="28" rx="6" fill="#e8f1fb" stroke="#6b8fc9"/><text x="114" y="244" text-anchor="middle" font-size="11" font-weight="bold">Flyt kort (n8n)</text><text x="196" y="238" font-size="11">Næste minut: ældste godkendte kort, intet i Building.</text><text x="196" y="251" font-size="11">Starter runneren og sætter Building</text><rect x="604" y="226" width="150" height="28" rx="14" fill="#f6e7ff" stroke="#9b6bc9"/><text x="679" y="244" text-anchor="middle" font-size="11">Building</text><path d="M25,288 L25,306" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="278" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="282" text-anchor="middle" font-size="11" font-weight="bold">7</text><rect x="44" y="264" width="140" height="28" rx="6" fill="#f3f4f6" stroke="#6b7280"/><text x="114" y="282" text-anchor="middle" font-size="11" font-weight="bold">Runner (Actions)</text><text x="196" y="282" font-size="11">runner.yml starter Claude Code på branchen issue-N</text><rect x="604" y="264" width="150" height="28" rx="14" fill="#f6e7ff" stroke="#9b6bc9"/><text x="679" y="282" text-anchor="middle" font-size="11">Building</text><path d="M25,326 L25,344" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="316" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="320" text-anchor="middle" font-size="11" font-weight="bold">8</text><rect x="44" y="302" width="140" height="28" rx="6" fill="#f6e7ff" stroke="#9b6bc9"/><text x="114" y="320" text-anchor="middle" font-size="11" font-weight="bold">Claude Code</text><text x="196" y="320" font-size="11">Tilføjer Kapiche i quizzes.json og opretter pull requesten</text><rect x="604" y="302" width="150" height="28" rx="14" fill="#f6e7ff" stroke="#9b6bc9"/><text x="679" y="320" text-anchor="middle" font-size="11">Building</text><path d="M25,364 L25,382" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="354" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="358" text-anchor="middle" font-size="11" font-weight="bold">9</text><rect x="44" y="340" width="140" height="28" rx="6" fill="#f3f4f6" stroke="#6b7280"/><text x="114" y="358" text-anchor="middle" font-size="11" font-weight="bold">Runner (Actions)</text><text x="196" y="352" font-size="11">Validering, app-tests og sammenligning med planen.</text><text x="196" y="365" font-size="11">Skriver resultatet på pull requesten og sætter Your QA</text><rect x="604" y="340" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="358" text-anchor="middle" font-size="11">Your QA</text><path d="M25,402 L25,420" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="392" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="396" text-anchor="middle" font-size="11" font-weight="bold">10</text><rect x="44" y="378" width="140" height="28" rx="6" fill="#fde8d7" stroke="#9a3412"/><text x="114" y="396" text-anchor="middle" font-size="11" font-weight="bold">Mig</text><text x="196" y="396" font-size="11">Reviewer pull requesten og trækker kortet til Done</text><rect x="604" y="378" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="396" text-anchor="middle" font-size="11">Your QA → Done</text><path d="M25,440 L25,458" stroke="#44403c" stroke-width="1.3" fill="none" marker-end="url(#b)"/><circle cx="25" cy="430" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="434" text-anchor="middle" font-size="11" font-weight="bold">11</text><rect x="44" y="416" width="140" height="28" rx="6" fill="#f3f4f6" stroke="#6b7280"/><text x="114" y="434" text-anchor="middle" font-size="11" font-weight="bold">factory-board.yml</text><text x="196" y="434" font-size="11">Merger pull requesten til main</text><rect x="604" y="416" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="434" text-anchor="middle" font-size="11">Done</text><circle cx="25" cy="468" r="10" fill="#fff" stroke="#44403c"/><text x="25" y="472" text-anchor="middle" font-size="11" font-weight="bold">12</text><rect x="44" y="454" width="140" height="28" rx="6" fill="#e8f1fb" stroke="#6b8fc9"/><text x="114" y="472" text-anchor="middle" font-size="11" font-weight="bold">Neo4j – synk quizzer</text><text x="196" y="466" font-size="11">Lægger Kapiche ind i Neo4j (embedding), så fremtidige</text><text x="196" y="479" font-size="11">søgninger kender den. Køres i dag i hånden efter en merge</text><rect x="604" y="454" width="150" height="28" rx="14" fill="#fde8d7" stroke="#9a3412"/><text x="679" y="472" text-anchor="middle" font-size="11">Done</text></svg>
-<p class="cap">Figur 2. Eksempel på flowet for en ny quiz: hvem handler, og hvor kortet står. Ved et spørgsmål fra Refine eller agenten går kortet i stedet til Waiting for you, og ved fejl til Stuck.</p>
-
-<table>
-<tr><th>Model</th><th>Rolle i fabrikken</th><th>Pris</th><th>Grænser</th></tr>
-<tr><td><b>Gemini</b> (flash, i en periode flash-lite)</td><td>Laver planen: tekst og JSON efter et fast skema. En billig model er nok, så der ligger ingen Anthropic-nøgle i n8n.</td><td>Gratis, med kvote</td><td>Kvoten kan blive brugt: Café Halvvejen (#33) gik i Stuck.</td></tr>
-<tr><td><b>Claude Code</b></td><td>Ændrer <code>quizzes.json</code> og app-kode: læser et repo, ændrer filer og kører git.</td><td>Mit abonnement (OAuth-token)</td><td>Har et GitHub-token og internet (se punkt 5).</td></tr>
-<tr><td><b>Ollama</b> (<code>nomic-embed-text</code>)</td><td>Laver embeddings af quizzerne lokalt.</td><td>Gratis</td><td>Laver kun vektorer, ikke tekst.</td></tr>
-</table>
-<p><b>RAG er en udvidelse og ikke et krav.</b> Ollama laver en embedding (en vektor af tal) af hver quiz, og Neo4j finder dem med størst lighed (0–1). Det bruges til at opdage, om en quiz allerede findes, så Refine laver en rettelse og ikke en dublet. Jeg mener, at alle 17 quizzer kunne stå i prompten. Jeg har valgt at anvende RAG, fordi den også virker med flere quizzer og kan skaleres op.</p>
-
-<h2>2. Spec-template og AI-trin</h2>
-<p>Templaten (<code>factory/prompts/spec-template.md</code>) er et JSON-objekt med de samme felter som en quiz i <code>quizzes.json</code>, plus <code>understanding</code>, <code>sources</code>, <code>uiChange</code>, <code>newTags</code> og <code>similarQuizzes</code>.</p>
-<ul>
-<li><b>Samme felter som appen:</b> agenten kan kopiere planen direkte ind, og <code>check-pr-matches-plan.js</code> kan sammenligne pull requesten med planen felt for felt.</li>
-<li><b>n8n kræver skabelonen:</b> Geminis svar skal være JSON med præcis de felter og tilladte værdier, som skabelonen angiver (n8n's Structured Output Parser afviser andet). Hvis et ønske ikke passer i skabelonen, skriver Gemini det i <code>uiChange</code>. Det opdagede jeg, da en quiz skulle have tilmelding via Facebook.</li>
-<li><b>Rettelse:</b> har <code>currentData</code> og samme id som den eksisterende quiz. Et id ændres aldrig.</li>
-</ul>
-<p>Hele prompten står i <code>factory/prompts/refine-prompt.md</code>. Designvalgene er:</p>
-<ul>
-<li><b>Gemini bruges i to omgange.</b> Min korte besked er ikke god nok til at søge efter lignende quizzer. Derfor laver Gemini først et udkast i samme form som quizzerne i appen. Udkastet bruges til at søge i Neo4j, og derefter skriver Gemini den endelige plan med de fundne quizzer som støtte.</li>
-<li><b>Grænsen for en dublet er 0,96.</b> Jeg testede med 4 quizzer, der allerede fandtes. Søgte jeg på min danske besked, fandt Neo4j kun 2 af 4. Søgte jeg på udkastet, fandt den alle 4 (lighed 0,974–0,999), mens quizzer, der ikke var dubletter, højst fik 0,951. Derfor er grænsen sat til 0,96: har en quiz mindst 0,96 i lighed, markerer Refine den som mulig dublet.</li>
-<li><b>Findes quizzen allerede,</b> bliver planen en rettelse. Handler beskeden om en anden quiz, fx en anden ugedag på samme sted, bliver det en ny quiz med nyt id.</li>
-<li><b>Kun spørgsmål om dag og tid.</b> Resten slår AI'en selv op på stedets side, fordi hvert spørgsmål koster mig tid.</li>
-<li><b>Kilde på hvert felt,</b> så jeg kan se, hvad jeg skal tjekke.</li>
-</ul>
-<p><b>Eksempel på output:</b> planen fra Refine på issue #50, hvor jeg selv havde stavet navnet forkert i titlen.</p>
-<table>
-<tr><th>Sådan har jeg forstået det</th><th>Felt</th><th>Nu</th><th>Efter</th></tr>
-<tr><td>Admin ønsker at rette navnet på quizzen 'Golles Quiz' (id: <code>golles-quiz-cucaracha</code>). Alle andre oplysninger er uændrede.</td><td><code>name</code></td><td>Golles Quiz</td><td>Cacuracha bar - Golle's Quiz</td></tr>
-</table>
-<p>Planen er en rettelse med samme id. Refine kopierede dog min stavefejl. Jeg rettede den i en kommentar, og Refine lavede en ny plan med "Cucaracha Bar – Golle's Quiz".</p>
-
-<h2>3. Implementering</h2>
-<ul>
-<li><b>Flyt kort</b> (n8n) henter issues, labels, boardfelt og kommentarer via GraphQL. En Code-node afgør, hvad jeg har gjort, og en Switch vælger: planlæg, send svaret til agenten eller byg. Kun mine kort og kommentarer tæller, og der bygges ét kort ad gangen.</li>
-<li><b>Refine</b> (n8n, sub-workflow) laver udkast, finder lignende quizzer, skriver planen og poster den som kommentar. <b>Neo4j – synk quizzer</b> lægger embeddings af alle quizzer i Neo4j.</li>
-<li><b><code>runner.yml</code></b> har tre jobs: <code>agent</code> (Claude Code bygger og opretter pull requesten), <code>test</code> (app-tests) og <code>resultat</code> (validering og sammenligning med planen på pull requesten). <code>timeout-minutes</code> sidder på hele jobbet, og et separat job sætter Stuck efter 30 minutter. <code>validate.yml</code> er et påkrævet tjek på alle pull requests.</li>
-<li><b>Jeg lærte, at</b> en <code>MERGE</code> i Neo4j uden constraint gav dubletter. n8n skal genstartes efter en import, ellers starter timeren ikke altid igen. n8n's GitHub-token manglede <i>Actions: write</i> og gav 403.</li>
-</ul>
-
-<h2>4. Evaluering af fabrikken</h2>
-<table>
-<tr><th>Opgave</th><th>PR</th><th>Kort → første plan</th><th>Spørgsmål</th><th>Stuck</th><th>Mine indgreb</th><th>Merge</th></tr>
-<tr><td>#3 Farfars Bodega</td><td>#17</td><td>1½ min</td><td>0</td><td>0</td><td>test og merge</td><td>i hånden</td></tr>
-<tr><td>#21 Nordvest ølbar</td><td>#24</td><td>40 min</td><td>1</td><td>3</td><td>7 kommentarer (svar, 2 rettelser, "prøv igen")</td><td>i hånden</td></tr>
-<tr><td>#27 Cucaracha Bar</td><td>#29</td><td>29 min</td><td>1</td><td>0</td><td>1 svar og træk</td><td>automatisk</td></tr>
-<tr><td>#31 Rabalder Bar</td><td>#32</td><td>1½ min</td><td>0</td><td>0</td><td>kun træk</td><td>automatisk</td></tr>
-<tr><td>#33 Café Halvvejen</td><td>#48</td><td>5 min</td><td>0</td><td>1 (Gemini 429)</td><td>3 kommentarer (tags og navn, "prøv igen", præmie på engelsk)</td><td>i hånden (review)</td></tr>
-<tr><td>Rettelse: Golles Quiz</td><td>#51</td><td>få min</td><td>0</td><td>0</td><td>1 kommentar (stavefejl i planen)</td><td>i hånden (review)</td></tr>
-</table>
-<h3>Hvor det virkede</h3>
-<ul>
-<li>#31 tog 4 min 26 s fra kort til Done, og jeg rørte kortet to gange.</li>
-<li>Neo4j fandt lignende quizzer, jeg ikke havde bedt om (Rævens Bar 0,983 og Léanowski 0,974). Agenten spurgte i stedet for at gætte.</li>
-<li>Agentens quiz var mere komplet end mine håndskrevne data: adresse, sluttid, link og præmie fra stedets egen side.</li>
-</ul>
-<h3>Hvor det stoppede</h3>
-<ul>
-<li>Gemini gav fejl, og den gratis kvote blev brugt: Café Halvvejen (#33) gik i Stuck.</li>
-<li>Lite-modellen skrev én gang ugyldig JSON, og kortet gik i Stuck.</li>
-<li>Timeren i Flyt kort gik i stå efter en import, og #27 ventede 12 minutter.</li>
-</ul>
-<h3>Hvor jeg greb ind</h3>
-<ul>
-<li><b>Refine:</b> "maks 6 hold" blev læst som antal hold, men jeg mente holdstørrelse. Den spurgte om pris og tilmelding, selvom reglen er kun dag og tid (jeg vil håndhæve den i kode). To kort om samme quiz (#33 og #34) blev ikke opdaget.</li>
-<li><b>#50:</b> Refine kopierede min stavefejl ind i planen, men jeg så den og rettede den, før noget blev bygget.</li>
-<li><b>Jeg slog automatisk merge fra,</b> selv om det virkede (#29 og #32). En pull request, der er præcis planen, kan stadig indeholde en fejl, jeg selv har lavet. Nu går alle til Your QA, og når jeg trækker kortet til Done, bliver de merged.</li>
-</ul>
-
-<h2>5. Rettigheder og sikkerhed</h2>
-<ul>
-<li><b>Agenten må</b> ændre <code>app/data/quizzes.json</code> og <code>tags.json</code> (kun planens <code>newTags</code>), og app-kode når planens <code>uiChange</code> ikke er "no". Den har kun Read, Glob, Grep, Edit, Write og Bash (git, gh, node, npm). Reglerne står i <code>factory/agent/regler.md</code>.</li>
-<li><b>Agenten skal stoppe og skrive et spørgsmål som kommentar ved</b> nye pakker, Firebase, filer uden for listen (<code>.github/</code>, <code>factory/</code>, <code>scripts/</code>), sletning af en quiz eller en uklar plan.</li>
-<li><b>Agenten må aldrig</b> pushe til <code>main</code>, merge, force-pushe eller røre hemmeligheder.</li>
-<li><b>Kun kort og kommentarer fra mig tæller.</b> En fremmed kommentar kan ikke styre agenten.</li>
-<li><b>Intet merges uden review.</b> Runneren kører validering og app-tests fra <code>main</code>, så agenten ikke kan ændre dem. Ændrer en pull request filer i <code>.github/</code>, <code>scripts/</code>, testene eller <code>app/package.json</code>, får den labelen <code>Flagged</code>. En ruleset på <code>main</code> kræver en pull request og tjekket "Valider quizzes.json".</li>
-</ul>
-
-<h2>6. Refleksion og videre arbejde</h2>
-<ul>
-<li><b>Review af planen:</b> mit review ligger på planen, og maskinen beviser, at resultatet er planen. Men en plan kan være forkert, når kilden er min egen tastefejl (#50), så review af pull requesten er sidste led.</li>
-<li><b>Måling frem for gæt:</b> prompten blev bedre af at måle dublet-grænsen på 0,96.</li>
-<li><b>Claude Code</b> skrev n8n-workflows, GitHub Actions og scripts efter mine beslutninger. Jeg traf valgene om arkitektur, tilstande og regler for agenten og testede resultaterne.</li>
-</ul>
-<h3>Begrænsninger</h3>
-<ul>
-<li><b>Jeg kører det gratis.</b> Geminis kvote kan stoppe planlægningen på en dag med mange kort eller fejl.</li>
-<li><b>Claude Code kører på mit abonnement,</b> så fabrikken afhænger af min konto og dens forbrugsgrænser. <b>n8n kører på min PC,</b> så der hverken planlægges eller bygges, når den er slukket.</li>
-<li><b>Sikkerheden hviler på regler.</b> At agenten ikke må røre hemmeligheder, er en regel og ikke en teknisk spærring. Agenten har et GitHub-token og internet.</li>
-</ul>
-<h3>Videre arbejde</h3>
-<ul>
-<li>En safe agent i en container på et lukket netværk, hvor kun runneren har tokenet.</li>
-<li>Ollama som reserve, når Gemini-kvoten er brugt, og spørgsmålsreglen håndhævet i kode.</li>
-<li>Opdage to kort om samme quiz, og synke quizzerne til Neo4j og Firestore automatisk efter en merge.</li>
-</ul>
+<p class="cap">Eksempel på flowet for en ny quiz: hvem handler, og hvor kortet står. Ved et spørgsmål fra Refine eller agenten går kortet i stedet til Waiting for you, og ved fejl til Stuck.</p>
 </body>
 </html>

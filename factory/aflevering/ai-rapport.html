@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<title>AI-agenter: Pubquiz Factory</title>
+<style>
+  @page { size: A4; margin: 14mm 15mm; }
+  body { font-family: Arial, Helvetica, sans-serif; font-size: 10.4pt; line-height: 1.45; color: #1b1a17; }
+  h1 { font-size: 17pt; margin: 0 0 2px; }
+  .sub { color: #6b6358; margin: 0 0 8px; }
+  h2 { font-size: 11.5pt; margin: 12px 0 3px; color: #9a3412; }
+  h3 { font-size: 10.4pt; margin: 8px 0 2px; }
+  p { margin: 3px 0 5px; }
+  ul, ol { margin: 2px 0 5px; padding-left: 18px; }
+  li { margin: 2px 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 4px 0 6px; }
+  th, td { border: 1px solid #d9d2c6; padding: 2px 4px; text-align: left; vertical-align: top; }
+  th { background: #f1ece4; }
+  code { font-family: Consolas, monospace; font-size: 9pt; background: #f1ece4; padding: 0 2px; }
+  svg { display: block; margin: 4px auto 2px; }
+  .cap { font-size: 8pt; color: #6b6358; text-align: center; margin: 0 0 4px; }
+  pre { font-family: Consolas, monospace; font-size: 7.4pt; line-height: 1.25; background: #f7f4ee; border: 1px solid #d9d2c6; padding: 5px; white-space: pre-wrap; }
+  .bilag { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<h1>AI-agenter: Pubquiz Factory</h1>
+<p class="sub">En fabrik, der gør et kort på et board til en pull request med en ny eller rettet quiz i appen. Repo: <a href="https://github.com/SimAbild/pubquiz-factory#ai-agenter">github.com/SimAbild/pubquiz-factory</a></p>
+<p><b>Niveau:</b> Basic A og B er færdige. "Check the agent's work" er delvist lavet (validering, app-tests og sammenligning med planen). "Safe agent" er ikke bygget. Neo4j med RAG er en udvidelse. Alt kører gratis eller på mit abonnement.</p>
+
+<h2>1. Arkitektur og valg af agent og model</h2>
+<ul>
+<li><b>GitHub:</b> issues er opgaverne, labels er tilstandene, kommentarer er spørgsmål og svar, og pull requests er resultatet.</li>
+<li><b>n8n</b> kører på min PC i Docker. <i>Flyt kort</i> spørger GitHub hvert minut, fordi GitHub ikke kan kalde min PC. <i>Refine</i> er AI-trinnet.</li>
+<li><b>Runner:</b> GitHub Actions (<code>runner.yml</code>) starter agenten på branchen <code>issue-N</code>, og tjekker bagefter agentens arbejde. Jeg bruger en workflow-fil med claude-code-action i stedet for et selvbygget program, fordi det giver det samme med mindre kode.</li>
+<li><b>Coding-agent:</b> Claude Code.</li>
+</ul>
+
+<p>Arkitekturdiagram og et eksempel på flowet, trin for trin: <a href="https://github.com/SimAbild/pubquiz-factory/blob/main/factory/aflevering/ai-agenter/2-arkitekturdiagram.pdf">2-arkitekturdiagram.pdf</a>.</p>
+<p><i>Waiting for you:</i> agenten har et spørgsmål til mig. <i>Stuck:</i> fejl eller mere end 30 minutter. <i>Flagged:</i> label på en pull request, der ændrer følsomme filer (se punkt 5).</p>
+
+<table>
+<tr><th>Model</th><th>Rolle i fabrikken</th><th>Pris</th><th>Grænser</th></tr>
+<tr><td><b>Gemini</b> (flash, i en periode flash-lite)</td><td>Laver planen: tekst og JSON efter et fast skema. En billig model er nok, så der ligger ingen Anthropic-nøgle i n8n.</td><td>Gratis, med kvote</td><td>Kvoten kan blive brugt: Café Halvvejen (#33) gik i Stuck.</td></tr>
+<tr><td><b>Claude Code</b></td><td>Ændrer <code>quizzes.json</code> og app-kode: læser et repo, ændrer filer og kører git.</td><td>Mit abonnement (OAuth-token)</td><td>Har et GitHub-token og internet (se punkt 5).</td></tr>
+<tr><td><b>Ollama</b> (<code>nomic-embed-text</code>)</td><td>Laver embeddings af quizzerne lokalt.</td><td>Gratis</td><td>Laver kun vektorer, ikke tekst.</td></tr>
+</table>
+<p><b>RAG er en udvidelse og ikke et krav.</b> Ollama laver en embedding (en vektor af tal) af hver quiz, og Neo4j finder dem med størst lighed (0–1). Det bruges til at opdage, om en quiz allerede findes, så Refine laver en rettelse og ikke en dublet. Jeg mener, at alle 17 quizzer kunne stå i prompten. Jeg har valgt at anvende RAG, fordi den også virker med flere quizzer og kan skaleres op.</p>
+
+<h2>2. Spec-template og AI-trin</h2>
+<p>Templaten (<code>factory/prompts/spec-template.md</code>) er et JSON-objekt med de samme felter som en quiz i <code>quizzes.json</code>, plus <code>understanding</code>, <code>sources</code>, <code>uiChange</code>, <code>newTags</code> og <code>similarQuizzes</code>.</p>
+<ul>
+<li><b>Samme felter som appen:</b> agenten kan kopiere planen direkte ind, og <code>check-pr-matches-plan.js</code> kan sammenligne pull requesten med planen felt for felt.</li>
+<li><b>n8n kræver skabelonen:</b> Geminis svar skal være JSON med præcis de felter og tilladte værdier, som skabelonen angiver (n8n's Structured Output Parser afviser andet). Hvis et ønske ikke passer i skabelonen, skriver Gemini det i <code>uiChange</code>. Det opdagede jeg, da en quiz skulle have tilmelding via Facebook.</li>
+<li><b>Rettelse:</b> har <code>currentData</code> og samme id som den eksisterende quiz. Et id ændres aldrig.</li>
+</ul>
+<p>Hele prompten står i <code>factory/prompts/refine-prompt.md</code>. Designvalgene er:</p>
+<ul>
+<li><b>Gemini bruges i to omgange.</b> Min korte besked er ikke god nok til at søge efter lignende quizzer. Derfor laver Gemini først et udkast i samme form som quizzerne i appen. Udkastet bruges til at søge i Neo4j, og derefter skriver Gemini den endelige plan med de fundne quizzer som støtte.</li>
+<li><b>Grænsen for en dublet er 0,96.</b> Jeg testede med 4 quizzer, der allerede fandtes. Søgte jeg på min danske besked, fandt Neo4j kun 2 af 4. Søgte jeg på udkastet, fandt den alle 4 (lighed 0,974–0,999), mens quizzer, der ikke var dubletter, højst fik 0,951. Derfor er grænsen sat til 0,96: har en quiz mindst 0,96 i lighed, markerer Refine den som mulig dublet.</li>
+<li><b>Findes quizzen allerede,</b> bliver planen en rettelse. Handler beskeden om en anden quiz, fx en anden ugedag på samme sted, bliver det en ny quiz med nyt id.</li>
+<li><b>Kun spørgsmål om dag og tid.</b> Resten slår AI'en selv op på stedets side, fordi hvert spørgsmål koster mig tid.</li>
+<li><b>Kilde på hvert felt,</b> så jeg kan se, hvad jeg skal tjekke.</li>
+</ul>
+<p><b>Eksempel på output:</b> planen fra Refine på issue #50, hvor jeg selv havde stavet navnet forkert i titlen.</p>
+<table>
+<tr><th>Sådan har jeg forstået det</th><th>Felt</th><th>Nu</th><th>Efter</th></tr>
+<tr><td>Admin ønsker at rette navnet på quizzen 'Golles Quiz' (id: <code>golles-quiz-cucaracha</code>). Alle andre oplysninger er uændrede.</td><td><code>name</code></td><td>Golles Quiz</td><td>Cacuracha bar - Golle's Quiz</td></tr>
+</table>
+<p>Planen er en rettelse med samme id. Refine kopierede dog min stavefejl. Jeg rettede den i en kommentar, og Refine lavede en ny plan med "Cucaracha Bar – Golle's Quiz".</p>
+
+<h2>3. Implementering</h2>
+<ul>
+<li><b>Flyt kort</b> (n8n) henter issues, labels, boardfelt og kommentarer via GraphQL. En Code-node afgør, hvad jeg har gjort, og en Switch vælger: planlæg, send svaret til agenten eller byg. Kun mine kort og kommentarer tæller, og der bygges ét kort ad gangen.</li>
+<li><b>Refine</b> (n8n, sub-workflow) laver udkast, finder lignende quizzer, skriver planen og poster den som kommentar. <b>Neo4j – synk quizzer</b> lægger embeddings af alle quizzer i Neo4j.</li>
+<li><b><code>runner.yml</code></b> har tre jobs: <code>agent</code> (Claude Code bygger og opretter pull requesten), <code>test</code> (app-tests) og <code>resultat</code> (validering og sammenligning med planen på pull requesten). <code>timeout-minutes</code> sidder på hele jobbet, og et separat job sætter Stuck efter 30 minutter. <code>validate.yml</code> er et påkrævet tjek på alle pull requests.</li>
+<li><b>Jeg lærte, at</b> en <code>MERGE</code> i Neo4j uden constraint gav dubletter. n8n skal genstartes efter en import, ellers starter timeren ikke altid igen. n8n's GitHub-token manglede <i>Actions: write</i> og gav 403.</li>
+</ul>
+
+<h2>4. Evaluering af fabrikken</h2>
+<table>
+<tr><th>Opgave</th><th>PR</th><th>Kort → første plan</th><th>Spørgsmål</th><th>Stuck</th><th>Mine indgreb</th><th>Merge</th></tr>
+<tr><td>#3 Farfars Bodega</td><td>#17</td><td>1½ min</td><td>0</td><td>0</td><td>test og merge</td><td>i hånden</td></tr>
+<tr><td>#21 Nordvest ølbar</td><td>#24</td><td>40 min</td><td>1</td><td>3</td><td>7 kommentarer (svar, 2 rettelser, "prøv igen")</td><td>i hånden</td></tr>
+<tr><td>#27 Cucaracha Bar</td><td>#29</td><td>29 min</td><td>1</td><td>0</td><td>1 svar og træk</td><td>automatisk</td></tr>
+<tr><td>#31 Rabalder Bar</td><td>#32</td><td>1½ min</td><td>0</td><td>0</td><td>kun træk</td><td>automatisk</td></tr>
+<tr><td>#33 Café Halvvejen</td><td>#48</td><td>5 min</td><td>0</td><td>1 (Gemini 429)</td><td>3 kommentarer (tags og navn, "prøv igen", præmie på engelsk)</td><td>i hånden (review)</td></tr>
+<tr><td>Rettelse: Golles Quiz</td><td>#51</td><td>få min</td><td>0</td><td>0</td><td>1 kommentar (stavefejl i planen)</td><td>i hånden (review)</td></tr>
+</table>
+<h3>Hvor det virkede</h3>
+<ul>
+<li>#31 tog 4 min 26 s fra kort til Done, og jeg rørte kortet to gange.</li>
+<li>Neo4j fandt lignende quizzer, jeg ikke havde bedt om (Rævens Bar 0,983 og Léanowski 0,974). Agenten spurgte i stedet for at gætte.</li>
+<li>Agentens quiz var mere komplet end mine håndskrevne data: adresse, sluttid, link og præmie fra stedets egen side.</li>
+</ul>
+<h3>Hvor det stoppede</h3>
+<ul>
+<li>Gemini gav fejl, og den gratis kvote blev brugt: Café Halvvejen (#33) gik i Stuck.</li>
+<li>Lite-modellen skrev én gang ugyldig JSON, og kortet gik i Stuck.</li>
+<li>Timeren i Flyt kort gik i stå efter en import, og #27 ventede 12 minutter.</li>
+</ul>
+<h3>Hvor jeg greb ind</h3>
+<ul>
+<li><b>Refine:</b> "maks 6 hold" blev læst som antal hold, men jeg mente holdstørrelse. Den spurgte om pris og tilmelding, selvom reglen er kun dag og tid (jeg vil håndhæve den i kode). To kort om samme quiz (#33 og #34) blev ikke opdaget.</li>
+<li><b>#50:</b> Refine kopierede min stavefejl ind i planen, men jeg så den og rettede den, før noget blev bygget.</li>
+<li><b>Jeg slog automatisk merge fra,</b> selv om det virkede (#29 og #32). En pull request, der er præcis planen, kan stadig indeholde en fejl, jeg selv har lavet. Nu går alle til Your QA, og når jeg trækker kortet til Done, bliver de merged.</li>
+</ul>
+
+<h2>5. Rettigheder og sikkerhed</h2>
+<ul>
+<li><b>Agenten må</b> ændre <code>app/data/quizzes.json</code> og <code>tags.json</code> (kun planens <code>newTags</code>), og app-kode når planens <code>uiChange</code> ikke er "no". Den har kun Read, Glob, Grep, Edit, Write og Bash (git, gh, node, npm). Reglerne står i <code>factory/agent/regler.md</code>.</li>
+<li><b>Agenten skal stoppe og skrive et spørgsmål som kommentar ved</b> nye pakker, Firebase, filer uden for listen (<code>.github/</code>, <code>factory/</code>), sletning af en quiz eller en uklar plan.</li>
+<li><b>Agenten må aldrig</b> pushe til <code>main</code>, merge, force-pushe eller røre hemmeligheder.</li>
+<li><b>Kun kort og kommentarer fra mig tæller.</b> En fremmed kommentar kan ikke styre agenten.</li>
+<li><b>Intet merges uden review.</b> Runneren kører validering og app-tests fra <code>main</code>, så agenten ikke kan ændre dem. Ændrer en pull request filer i <code>.github/</code>, <code>factory/</code>, testene eller <code>app/package.json</code>, får den labelen <code>Flagged</code>. En ruleset på <code>main</code> kræver en pull request og tjekket "Valider quizzes.json".</li>
+</ul>
+
+<h2>6. Refleksion og videre arbejde</h2>
+<ul>
+<li><b>Review af planen:</b> mit review ligger på planen, og maskinen beviser, at resultatet er planen. Men en plan kan være forkert, når kilden er min egen tastefejl (#50), så review af pull requesten er sidste led.</li>
+<li><b>Måling frem for gæt:</b> prompten blev bedre af at måle dublet-grænsen på 0,96.</li>
+<li><b>Claude Code</b> skrev n8n-workflows, GitHub Actions og scripts efter mine beslutninger. Claude har også formuleret prompten til AI-trinnet efter mine valg. Jeg traf valgene om arkitektur, tilstande og regler for agenten og testede resultaterne.</li>
+</ul>
+<h3>Begrænsninger</h3>
+<ul>
+<li><b>Jeg kører det gratis.</b> Geminis kvote kan stoppe planlægningen på en dag med mange kort eller fejl.</li>
+<li><b>Claude Code kører på mit abonnement,</b> så fabrikken afhænger af min konto og dens forbrugsgrænser. <b>n8n kører på min PC,</b> så der hverken planlægges eller bygges, når den er slukket.</li>
+<li><b>Sikkerheden hviler på regler.</b> At agenten ikke må røre hemmeligheder, er en regel og ikke en teknisk spærring. Agenten har et GitHub-token og internet.</li>
+</ul>
+<h3>Videre arbejde</h3>
+<ul>
+<li>En safe agent i en container på et lukket netværk, hvor kun runneren har tokenet.</li>
+<li>Ollama som reserve, når Gemini-kvoten er brugt, og spørgsmålsreglen håndhævet i kode.</li>
+<li>Opdage to kort om samme quiz, og synke quizzerne til Neo4j og Firestore automatisk efter en merge.</li>
+</ul>
+</body>
+</html>

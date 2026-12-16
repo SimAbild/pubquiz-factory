@@ -1,8 +1,8 @@
 ﻿# Indlæser workflows fra factory\n8n-workflows i n8n (eksisterende med samme id overskrives).
 # Kræver at du har oprettet ejerkonto i n8n først.
-# Kør efter git pull:  powershell -ExecutionPolicy Bypass -File scripts\import-workflows.ps1
+# Kør efter git pull:  powershell -ExecutionPolicy Bypass -File factory\scripts\import-workflows.ps1
 
-$factory = Join-Path $PSScriptRoot '..\factory'
+$factory = Join-Path $PSScriptRoot '..'
 $composeFile = Join-Path $factory 'docker-compose.yml'
 $folder = Join-Path $factory 'n8n-workflows'
 

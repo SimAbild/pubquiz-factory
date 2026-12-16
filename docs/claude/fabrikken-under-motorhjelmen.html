@@ -705,7 +705,7 @@ MERGE (q)-[:HAS_TAG]-&gt;(t)`,
         run: |
           # Flyt kort har normalt allerede sat Building; her sikres det også ved start i hånden
           gh issue edit &quot;$ISSUE&quot; --remove-label Approved --remove-label &quot;Ready for approval&quot; --add-label Building
-          bash scripts/sync-factory-field.sh &quot;$ISSUE&quot; || echo &quot;::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)&quot;</pre></details>
+          bash factory/scripts/sync-factory-field.sh &quot;$ISSUE&quot; || echo &quot;::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)&quot;</pre></details>
 <details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Opret branchen issue-N</b></summary><p>Sætter git-identiteten og opretter branchen <code>issue-N</code> (<code>checkout -B</code> nulstiller den, hvis den findes).</p><pre>      - name: Opret branchen issue-N
         run: |
           git config user.name &quot;pubquiz-agent&quot;
@@ -802,7 +802,7 @@ MERGE (q)-[:HAS_TAG]-&gt;(t)`,
 
           # Valideringen fra main (som agenten ikke kan ændre) køres på PR&#x27;ens data
           git checkout -q &quot;origin/$BRANCH&quot; -- app/data
-          if ! node scripts/validate-quizzes.js &gt; /tmp/tjek/validering.txt 2&gt;&amp;1; then
+          if ! node factory/scripts/validate-quizzes.js &gt; /tmp/tjek/validering.txt 2&gt;&amp;1; then
             cat /tmp/tjek/validering.txt
             echo &quot;validering=❌ fejlede&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
             echo &quot;dom=stuck&quot; &gt;&gt; &quot;$GITHUB_OUTPUT&quot;
@@ -818,7 +818,7 @@ MERGE (q)-[:HAS_TAG]-&gt;(t)`,
           fi
 
           set +e
-          node scripts/check-pr-matches-plan.js /tmp/tjek/plan.md /tmp/tjek/filer.txt /tmp/tjek/main /tmp/tjek/pr &gt; /tmp/tjek/afvigelser.txt 2&gt;&amp;1
+          node factory/scripts/check-pr-matches-plan.js /tmp/tjek/plan.md /tmp/tjek/filer.txt /tmp/tjek/main /tmp/tjek/pr &gt; /tmp/tjek/afvigelser.txt 2&gt;&amp;1
           KODE=$?
           set -e
           cat /tmp/tjek/afvigelser.txt
@@ -872,7 +872,7 @@ MERGE (q)-[:HAS_TAG]-&gt;(t)`,
           gh issue comment &quot;$ISSUE&quot; --body-file /tmp/tjek/kommentar.md
           gh issue edit &quot;$ISSUE&quot; --remove-label Building --add-label &quot;Your QA&quot;
           if grep -q &#x27;^FLAGGED&#x27; /tmp/tjek/afvigelser.txt; then gh issue edit &quot;$ISSUE&quot; --add-label Flagged; fi
-          bash scripts/sync-factory-field.sh &quot;$ISSUE&quot; || echo &quot;::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)&quot;</pre></details>
+          bash factory/scripts/sync-factory-field.sh &quot;$ISSUE&quot; || echo &quot;::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)&quot;</pre></details>
 <details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Stuck</b></summary><p>Skriver grunden på issuet, skifter Building til Stuck, og jobbet slutter med <code>exit 1</code>, så kørslen står rød.</p><pre>      - name: Stuck
         if: steps.resultat.outputs.udfald == &#x27;stuck&#x27; || steps.tjek.outputs.dom == &#x27;stuck&#x27;
         env:
@@ -880,7 +880,7 @@ MERGE (q)-[:HAS_TAG]-&gt;(t)`,
         run: |
           gh issue comment &quot;$ISSUE&quot; --body &quot;⚠️ $GRUND Se kørslen: $RUN_URL&quot;
           gh issue edit &quot;$ISSUE&quot; --remove-label Building --add-label Stuck
-          bash scripts/sync-factory-field.sh &quot;$ISSUE&quot; || echo &quot;::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)&quot;
+          bash factory/scripts/sync-factory-field.sh &quot;$ISSUE&quot; || echo &quot;::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)&quot;
           echo &quot;$GRUND&quot;
           exit 1</pre></details><h4>factory-board.yml (Actions)</h4>
 <p class="job">Job: <code>board</code></p>
@@ -923,7 +923,7 @@ MERGE (q)-[:HAS_TAG]-&gt;(t)`,
       # Altid: feltet skal vise labelen. Ved et forkert træk sætter det kortet tilbage
       # (scriptet lader et nyt kort i Ideas være).</pre></details>
 <details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Spejl label → Factory</b></summary><p>Altid til sidst: boardfeltet Factory skal vise labelen. Et forkert træk bliver rettet tilbage, for labels er sandheden og boardet kun et spejl.</p><pre>      - name: Spejl label → Factory
-        run: bash scripts/sync-factory-field.sh &quot;$ISSUE&quot;</pre></details><h4>validate.yml (Actions)</h4>
+        run: bash factory/scripts/sync-factory-field.sh &quot;$ISSUE&quot;</pre></details><h4>validate.yml (Actions)</h4>
 <p class="job">Job: <code>valider</code></p>
 <details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Hent koden</b></summary><p>Checker repoet ud på runner-maskinen (actions/checkout).</p><pre>      - name: Hent koden
         uses: actions/checkout@v7</pre></details>
@@ -931,13 +931,13 @@ MERGE (q)-[:HAS_TAG]-&gt;(t)`,
         uses: actions/setup-node@v7
         with:
           node-version: 24</pre></details>
-<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Kør valideringen</b></summary><p>Kører <code>node scripts/validate-quizzes.js</code>. En fejl gør PR'en rød. Tjekket er påkrævet i rulesettet på main.</p><pre>      - name: Kør valideringen
-        run: node scripts/validate-quizzes.js</pre></details>
+<details class="node"><summary><span class="chip" style="background:#f3f4f6;border-color:#6b7280">Trin</span> <b>Kør valideringen</b></summary><p>Kører <code>node factory/scripts/validate-quizzes.js</code>. En fejl gør PR'en rød. Tjekket er påkrævet i rulesettet på main.</p><pre>      - name: Kør valideringen
+        run: node factory/scripts/validate-quizzes.js</pre></details>
 <h4>Prøv selv: kan du forklare …</h4><div class="q">Hvorfor kører test-jobbet fra main og ikke fra agentens branch?</div><div class="q">Hvad betyder dom=plan, qa og stuck?</div><div class="q">Hvem merger, og hvornår?</div><div class="q">Hvad må agenten ikke, og hvor står reglerne?</div>
 
 <h2 id="s7">7. Agentens regler (<code>factory/agent</code>)</h2>
 <details class="node" open><summary><b>opgave.md</b> · prompten agenten får</summary><p>Alt under stregen sendes til agenten med issue-nummeret indsat. Opgaven er at bygge planen på issuet, og den skal slutte med <code>RESULTAT: PR &lt;link&gt;</code> eller <code>RESULTAT: SPØRGSMÅL</code>.</p></details>
-<details class="node"><summary><b>regler.md</b> · systemprompten</summary><ul style="margin-left:14px"><li><b>Må ændre:</b> <code>app/data/quizzes.json</code>, <code>tags.json</code> (kun planens newTags), og app-kode når planens uiChange ikke er "no".</li><li><b>Skal stoppe og spørge</b> (kommentar + labelen Waiting for you) ved nye pakker, Firebase/hooks/api, filer uden for listen, sletning af en quiz eller en uklar plan.</li><li><b>Aldrig:</b> push til main, merge, force-push, ændre andre labels end Waiting for you, hemmeligheder.</li><li><b>Kvalitet før PR:</b> <code>node scripts/validate-quizzes.js</code> og lint ved app-kode. Ingen kommentarer i koden.</li></ul></details>
+<details class="node"><summary><b>regler.md</b> · systemprompten</summary><ul style="margin-left:14px"><li><b>Må ændre:</b> <code>app/data/quizzes.json</code>, <code>tags.json</code> (kun planens newTags), og app-kode når planens uiChange ikke er "no".</li><li><b>Skal stoppe og spørge</b> (kommentar + labelen Waiting for you) ved nye pakker, Firebase/hooks/api, filer uden for listen, sletning af en quiz eller en uklar plan.</li><li><b>Aldrig:</b> push til main, merge, force-push, ændre andre labels end Waiting for you, hemmeligheder.</li><li><b>Kvalitet før PR:</b> <code>node factory/scripts/validate-quizzes.js</code> og lint ved app-kode. Ingen kommentarer i koden.</li></ul></details>
 <details class="node"><summary><b>settings.json</b> · sandkassen</summary><pre>{
   &quot;claudeMdExcludes&quot;: [&quot;**/CLAUDE.md&quot;],
   &quot;autoMemoryEnabled&quot;: false
@@ -946,7 +946,7 @@ MERGE (q)-[:HAS_TAG]-&gt;(t)`,
 
 <h2 id="s8">8. Scripts</h2>
 <details class="node"><summary><b>validate-quizzes.js</b> · validerer quizzes.json</summary><p>Tjekker, at hver quiz har præcis de krævede felter, rigtige typer (tekst eller null, tal eller null), gyldige ugedage, tider (<code>HH:MM</code>), id-format og kendte tags. Samler alle fejl og afslutter med exit-kode 1, så pull requesten bliver rød. Køres af <code>validate.yml</code> og af runneren.</p></details>
-<details class="node"><summary><b>check-pr-matches-plan.js</b> · sammenligner PR'en med planen</summary><p>Læser planens JSON fra kommentaren (<code>&lt;!-- refine-plan --&gt;</code>) og sammenligner: ændrer PR'en kun de filer, planen nævner? Har planens quiz præcis planens værdier, felt for felt (<code>canonical</code> gør JSON ens uanset rækkefølge)? Er alle andre quizzer uændrede? Er tags.json præcis med de nye tags? Exit 0 = præcis planen, 1 = afviger (afvigelser listes), 2 = kunne ikke tjekke. Ændrer PR'en <code>.github/</code>, <code>scripts/</code>, <code>app/__tests__/</code> eller <code>app/package.json</code>, tilføjes en linje <code>FLAGGED</code>, som giver labelen Flagged.</p></details>
+<details class="node"><summary><b>check-pr-matches-plan.js</b> · sammenligner PR'en med planen</summary><p>Læser planens JSON fra kommentaren (<code>&lt;!-- refine-plan --&gt;</code>) og sammenligner: ændrer PR'en kun de filer, planen nævner? Har planens quiz præcis planens værdier, felt for felt (<code>canonical</code> gør JSON ens uanset rækkefølge)? Er alle andre quizzer uændrede? Er tags.json præcis med de nye tags? Exit 0 = præcis planen, 1 = afviger (afvigelser listes), 2 = kunne ikke tjekke. Ændrer PR'en <code>.github/</code>, <code>factory/scripts/</code>, <code>app/__tests__/</code> eller <code>app/package.json</code>, tilføjes en linje <code>FLAGGED</code>, som giver labelen Flagged.</p></details>
 <details class="node"><summary><b>sync-factory-field.sh</b> · label → boardfelt</summary><p>Finder issuets fabrik-label (den længst i flowet vinder), sammenligner med boardfeltet Factory og opdaterer feltet med <code>gh api</code>, hvis de er forskellige. Et nyt kort i Ideas uden label bliver stående. Et lukket issue giver Done.</p></details>
 <details class="node"><summary><b>export-workflows.ps1 / import-workflows.ps1</b></summary><p>Henter n8n-workflows ud som JSON i <code>factory/n8n-workflows</code> og læser dem ind igen (<code>n8n export:workflow</code> / <code>import:workflow</code> i Docker). JSON'en er det, der ligger i Git og afleveres.</p></details>
 <details class="node"><summary><b>start-agent.ps1</b> · Basic A: agenten startes i hånden</summary><p>Samme regler og prompt som runneren, men på min egen maskine på branchen <code>issue-N</code>.</p></details>

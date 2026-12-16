@@ -191,7 +191,7 @@ git push
 
 # 3. Docker-stakken på den bærbare
 
-> **Opdateret:** Stakken er siden gjort ens på alle maskiner. Den gældende opsætning er `factory/docker-compose.yml` (låste versioner) og `scripts/setup.ps1`. Portene er nu **n8n 15678** og **Neo4j 17474/17687** i stedet for 5678/7474 nedenfor. Se "Lokal opsætning" i `CLAUDE.md`.
+> **Opdateret:** Stakken er siden gjort ens på alle maskiner. Den gældende opsætning er `factory/docker-compose.yml` (låste versioner) og `factory/scripts/setup.ps1`. Portene er nu **n8n 15678** og **Neo4j 17474/17687** i stedet for 5678/7474 nedenfor. Se "Lokal opsætning" i `CLAUDE.md`.
 
 ## 3.1 Installer Docker Desktop
 
@@ -409,7 +409,7 @@ Del 6 består af to faser. Hold øje med markeringen over hvert afsnit:
 | ⚙️ **Opsætning** | Du følger kommandoer og ændrer konfigurationsfiler. Ingen app-logik | 6.1–6.3 |
 | 🔨 **Du bygger selv** | Du skriver selv koden. Guiden siger *hvad* der skal bygges, *hvilke begreber* du skal bruge og *hvorfor* — men ikke hvordan koden ser ud | 6.4 og frem |
 
-Bygger på din UI-skitse (design/Pub Quiz CPH – app screens.html, 12 skærme) og dit quiz-ark med 18 quizzer mandag–torsdag.
+Bygger på din UI-skitse (app/design/Pub Quiz CPH – app screens.html, 12 skærme) og dit quiz-ark med 18 quizzer mandag–torsdag.
 
 ## 6.1 Opret Expo-projektet ⚙️ Opsætning
 
@@ -1008,10 +1008,10 @@ Byg i rækkefølge. Hvert trin kan testes alene, før du går videre. Commit eft
 | | |
 |---|---|
 | **Mål** | Hver PR, der ændrer app/data/, bliver tjekket automatisk |
-| **Filer** | scripts/validate-quizzes.js, .github/workflows/validate.yml |
+| **Filer** | factory/scripts/validate-quizzes.js, .github/workflows/validate.yml |
 | **Begreber** | Node.js `fs` og `JSON.parse`, `process.exit(1)`, `on: pull_request` med `paths`, `actions/checkout`, `actions/setup-node` |
 | **Clean code** | Én funktion pr. regel (felter, typer, unikke id'er, id-format, ugedage, tidsformat, signUpType, tags findes). Saml alle fejl og vis dem til sidst i stedet for at stoppe ved den første |
-| **Færdig når** | `node scripts/validate-quizzes.js` virker lokalt, og en PR med en bevidst fejl bliver rød på GitHub |
+| **Færdig når** | `node factory/scripts/validate-quizzes.js` virker lokalt, og en PR med en bevidst fejl bliver rød på GitHub |
 | **Forklar til eksamen** | Hvorfor validering er en automatisk kvalitetsport — også mod fejl fra AI'en |
 
 ### F8 — Admin-side og Intake-workflow
@@ -1045,7 +1045,7 @@ GitHub Pages er offentlig, så alt i HTML og JavaScript kan læses af alle. Admi
 | | |
 |---|---|
 | **Mål** | Efter merge får issuet Done, og quizzes.json kopieres til samlingen quizzes i Firestore |
-| **Filer** | scripts/sync-firestore.js, scripts/package.json, .github/workflows/sync.yml, Firestore-regler i Firebase-konsollen |
+| **Filer** | factory/scripts/sync-firestore.js, factory/scripts/package.json, .github/workflows/sync.yml, Firestore-regler i Firebase-konsollen |
 | **Begreber** | `on: push` til main med `paths`, firebase-admin, service account som secret (FIREBASE_SERVICE_ACCOUNT), batch-skrivning, quiz-id som dokument-id. Firestore-regler: `allow read` for alle på quizzes, ingen `write` |
 | **Clean code** | Scriptet gør én ting: læser filen og skriver hvert dokument. Ingen hemmeligheder i koden — kun fra miljøvariabel |
 | **Færdig når** | En merget ændring står i Firestore inden for et minut, issuet har Done, og en ny kørsel giver ikke dubletter |

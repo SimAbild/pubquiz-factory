@@ -14,3 +14,12 @@
 - ML: decision tree er godkendt (14/12).
 
 ## Svar fra vejledningen
+
+Givet 16/12:
+- Underviseren hæfter sig ikke strengt ved ordlyden.
+- Refine-prompten må gerne være skrevet af en AI.
+- Ingen zip-filer.
+- Runneren må være en GitHub Actions-fil med claude-code-action.
+- Pull requests via GitHub Actions er i orden, når det kan forklares.
+- Ting, der kan stå for sig selv (fx diagrammer), bør ud af rapporten.
+- Rapporten skal linke til GitHub, og README skal føre hvert fags underviser og censor på vej.

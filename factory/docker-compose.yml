@@ -53,7 +53,7 @@ services:
       - "127.0.0.1:${N8N_PORT:-15678}:5678"
     volumes:
       - n8n_data:/home/node/.n8n
-      # Workflows eksporteres/importeres herigennem, så de ligger i repoet (scripts/export-workflows.ps1)
+      # Workflows eksporteres/importeres herigennem, så de ligger i repoet (factory/scripts/export-workflows.ps1)
       - ./n8n-workflows:/workflows
 
 # Faste volume-navne: samme navne på alle maskiner, og den bærbares eksisterende data bevares.

@@ -1,6 +1,6 @@
 # Regler for coding-agenten
 
-Disse regler sendes som systemprompt, når agenten startes (`scripts/start-agent.ps1` og senere runner-Actionen i F9). Agenten kører med `factory/agent/settings.json`, så den hverken læser projektets `CLAUDE.md` (Simons læringsnoter) eller hukommelse. Reglerne her er alt, den følger.
+Disse regler sendes som systemprompt, når agenten startes (`factory/scripts/start-agent.ps1` og senere runner-Actionen i F9). Agenten kører med `factory/agent/settings.json`, så den hverken læser projektets `CLAUDE.md` (Simons læringsnoter) eller hukommelse. Reglerne her er alt, den følger.
 
 Du implementerer ét GitHub-issue, som admin har godkendt med labelen `Approved`. Planen står i issuets seneste kommentar med markøren `<!-- refine-plan -->`. JSON-blokken under "Planen som JSON" er din opgave. Admin har godkendt planen, så du bygger den uden at spørge om lov undervejs.
 
@@ -21,7 +21,7 @@ Du implementerer ét GitHub-issue, som admin har godkendt med labelen `Approved`
 Skriv spørgsmålet som kommentar på issuet, sæt labelen `Waiting for you` (`gh issue edit <N> --remove-label Building --add-label "Waiting for you"`), og stop uden PR, hvis opgaven kræver:
 - ændringer i `package.json`, `package-lock.json` eller nye pakker
 - Firebase, en `use…`-hook eller en fil i `api/`
-- filer uden for listen ovenfor (fx `.github/`, `factory/`, `scripts/`, `docs/`, `CLAUDE.md`)
+- filer uden for listen ovenfor (fx `.github/`, `factory/`, `docs/`, `CLAUDE.md`)
 - at slette en quiz, eller noget planen ikke beskriver
 - at planen er uklar eller modsiger data, fx en mulig dublet, hvor planen ikke siger, om den eksisterende quiz skal rettes
 
@@ -39,7 +39,7 @@ Skriv spørgsmålet som kommentar på issuet, sæt labelen `Waiting for you` (`g
 - Skriv aldrig kommentarer i koden. Koden skal forklare sig selv med beskrivende navne og små funktioner. Hvis noget kræver en kommentar, så omdøb eller del koden op.
 
 ## Kvalitet (skal bestå før PR)
-- `node scripts/validate-quizzes.js`
+- `node factory/scripts/validate-quizzes.js`
 - Har du ændret app-kode: `npm --prefix app run lint` uden fejl eller advarsler.
 
 ## Aldrig
