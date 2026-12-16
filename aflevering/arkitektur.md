@@ -44,9 +44,9 @@ flowchart LR
 | Trin | Hvad sker der | Fil / node |
 |---|---|---|
 | 1 | Admin opretter et kort i Ideas, svarer med kommentarer og trækker kort på boardet | GitHub Projects, feltet `Factory` |
-| 2 | Flyt kort henter åbne issues, labels, feltet og de seneste 10 kommentarer | `SamtaleWorkflow1.json`: "Hent åbne issues" |
+| 2 | Flyt kort henter åbne issues, labels, feltet og de seneste 10 kommentarer | `Flyt kort.json`: "Hent åbne issues" |
 | 3 | Flyt korts regler afgør: planlæg, svar til agenten eller byg | Code-node "Hvad har admin gjort?" + Switch |
-| 4 | Refine laver udkast (Gemini lite) → finder lignende quizzer (Ollama + Neo4j) → endelig plan (Gemini) → kommentar | `Rf3nQzPl4nWrk001.json` |
+| 4 | Refine laver udkast (Gemini lite) → finder lignende quizzer (Ollama + Neo4j) → endelig plan (Gemini) → kommentar | `Refine.json` |
 | 5 | Træk fra Ready for approval til Approved sætter labelen `Approved` | `.github/workflows/factory-board.yml` |
 | 6 | Flyt kort starter runneren for det ældste godkendte kort, når intet er i Building | Flyt kort: "Start runneren" |
 | 7–8 | Agenten bygger planen på branchen `issue-N` og opretter PR'en | `.github/workflows/runner.yml`: job `agent`, `factory/agent/` |

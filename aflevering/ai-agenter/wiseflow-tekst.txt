@@ -11,9 +11,9 @@ Sådan finder du det i repoet:
 
 1. Den kørende fabrik
    n8n-workflows: factory/n8n-workflows/
-     Flyt kort: SamtaleWorkflow1.json
-     Refine (AI-trinnet): Rf3nQzPl4nWrk001.json
-     Neo4j - synk quizzer: m9lefTMMyOfvoZAk.json
+     Flyt kort.json
+     Refine.json (AI-trinnet)
+     Neo4j – synk quizzer.json
    Runner: .github/workflows/runner.yml
    Øvrige workflows: .github/workflows/factory-board.yml og validate.yml
    Agentens regler: factory/agent/
