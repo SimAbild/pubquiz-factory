@@ -15,5 +15,11 @@ if ($LASTEXITCODE -ne 0) {
     exit 1
 }
 
+# n8n navngiver filerne efter id. Omdøb dem, så de hedder det samme som i n8n.
+Get-ChildItem $folder -Filter '*.json' | ForEach-Object {
+    $name = (Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json).name
+    Rename-Item -LiteralPath $_.FullName -NewName (($name -replace '[\\/:*?"<>|]', '-') + '.json')
+}
+
 $count = (Get-ChildItem $folder -Filter '*.json').Count
 Write-Host "$count workflow(s) gemt i factory\n8n-workflows. Husk git add + commit." -ForegroundColor Green

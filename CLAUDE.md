@@ -115,14 +115,14 @@ Seneste session: 2026-12-15. **Fabrikken ✅ og ML ✅** (PR #53 og #54 på main
 ### I morgen tidlig (onsdag 2026-12-16): start her
 
 1. **Vejledningen er holdt ✅:** hvert punkt afleveres for sig (se nedenfor). Uafklaret: må AI formulere prompten. Må den ikke, omskriver Simon `factory/prompts/refine-prompt.md`, og `4-prompt.pdf` laves igen.
-2. **AI Agenter, upload i Wiseflow:** de seks filer og teksten i `aflevering/ai-agenter/`.
+2. **AI Agenter, upload i Wiseflow:** de fem PDF'er og teksten i `aflevering/ai-agenter/`.
 3. **Mobile, det sidste praktiske:** telefontest (`npx expo start -c` i `app/`), skærmbilleder i `aflevering/billeder/mobile/`, `aflevering/mobile.md`. Ca. 60 min.
 4. **ML:** Simon læser `aflevering/ml.md`, tjekker formatkravet i Wiseflow, uploader. Spørgeskemaet har svarfrist i dag kl. 18. Ca. 30 min.
 5. **Forståelse:** Simon læser `docs/claude/fabrikken-under-motorhjelmen.html` (start med flowet og tilstandene, åbn nodekortene ét ad gangen) og svarer på "Prøv selv"-spørgsmålene. Derefter "lektion 3" i `docs/claude/roede-traad/`.
 
 16/12: Rettet i rapporten (PDF lavet igen) og `arkitektur.md`: Claude Code, ikke runneren, opretter PR'en, og auto-merge er væk fra diagrammerne. `fabrikken-under-motorhjelmen.html` afsnit 1 har fået en klik-gennem-visning i 7 trin. Skillen Visualize (github.com/Aaryan1524/Visualize) ligger i `~/.claude/skills/visualize` på denne maskine.
 
-**Afleveringsformat AI Agenter (underviseren, 16/12):** hvert punkt afleveres for sig. Filerne ligger i `aflevering/ai-agenter/` (1 zip + 5 PDF'er). Rapporten er 4 sider uden bilag (`ai-rapport.html`). Template, prompt og opgaver er nu egne PDF'er. Ændres en kildefil, skal PDF'en og zip'en laves igen. Åbent: må AI formulere prompten (ikke bekræftet).
+**Afleveringsformat AI Agenter (underviseren, 16/12):** hvert punkt afleveres for sig. Filerne ligger i `aflevering/ai-agenter/` (5 PDF'er og Wiseflow-teksten; fabrikken afleveres som repo-linket, ingen zip-filer). Rapporten er 4 sider uden bilag (`ai-rapport.html`). Template, prompt og opgaver er nu egne PDF'er. Ændres en kildefil, skal PDF'en laves igen. Åbent: må AI formulere prompten (ikke bekræftet).
 
 AI Agenter er på main (PR #58, 16/12): `aflevering/ai-agenter/` med Wiseflow-teksten. Ikke committet: `aflevering/mobile.html` og `aflevering/billeder/mobile/` (mobile mangler telefontest).
 
