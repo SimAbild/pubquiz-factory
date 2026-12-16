@@ -548,7 +548,7 @@
             {
               "id": "c0000000-0000-4000-8000-000000000013",
               "name": "adminMessage",
-              "value": "={{ [\n  $('Hent issuet').item.json.title,\n  $('Hent issuet').item.json.body || '',\n  ...JSON.parse($json.data)\n    .filter(comment => comment.body.includes('<!-- refine-spoergsmaal -->')\n      || (comment.user.login === $('Indstillinger').first().json.tilladtForfatter && !comment.body.includes('<!-- refine-')))\n    .map(comment => comment.body.includes('<!-- refine-spoergsmaal -->')\n      ? 'Refine spurgte: ' + comment.body.split('\\n').filter(linje => /^\\d+\\. /.test(linje)).join(' ')\n      : 'Svar/rettelse fra admin: ' + comment.body)\n].join('\\n\\n') }}",
+              "value": "={{ [\n  $('Hent issuet').item.json.title,\n  $('Hent issuet').item.json.body || '',\n  ...JSON.parse($json.data)\n    .filter(comment => comment.user.login === $('Indstillinger').first().json.tilladtForfatter\n      && (comment.body.includes('<!-- refine-spoergsmaal -->') || !comment.body.includes('<!-- refine-')))\n    .map(comment => comment.body.includes('<!-- refine-spoergsmaal -->')\n      ? 'Refine spurgte: ' + comment.body.split('\\n').filter(linje => /^\\d+\\. /.test(linje)).join(' ')\n      : 'Svar/rettelse fra admin: ' + comment.body)\n].join('\\n\\n') }}",
               "type": "string"
             }
           ]
