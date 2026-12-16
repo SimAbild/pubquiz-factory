@@ -168,9 +168,9 @@ jobs:
             git show "origin/$BRANCH:app/data/$FIL" > "/tmp/tjek/pr/$FIL"
           done
           gh pr diff "$PR" --name-only > /tmp/tjek/filer.txt
-          # Den seneste plan på issuet — den, admin godkendte
+          # Den seneste plan fra admins konto — den, admin godkendte. Andres kommentarer tæller ikke (repoet er offentligt)
           gh api "repos/$GH_REPO/issues/$ISSUE/comments?per_page=100" \
-            --jq '[.[] | select(.body | contains("<!-- refine-plan -->"))] | last | .body // ""' > /tmp/tjek/plan.md
+            --jq '[.[] | select(.user.login == "${{ github.repository_owner }}") | select(.body | contains("<!-- refine-plan -->"))] | last | .body // ""' > /tmp/tjek/plan.md
 
           # Valideringen fra main (som agenten ikke kan ændre) køres på PR'ens data
           git checkout -q "origin/$BRANCH" -- app/data
