@@ -81,4 +81,4 @@ jobs:
       # Altid: feltet skal vise labelen. Ved et forkert træk sætter det kortet tilbage
       # (scriptet lader et nyt kort i Ideas være).
       - name: Spejl label → Factory
-        run: bash scripts/sync-factory-field.sh "$ISSUE"
+        run: bash factory/scripts/sync-factory-field.sh "$ISSUE"

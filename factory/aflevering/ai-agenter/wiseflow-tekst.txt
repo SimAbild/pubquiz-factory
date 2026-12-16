@@ -5,7 +5,7 @@ Fabrikken gør et kort på et GitHub-board til en pull request med en ny eller r
 Alt det afleverede ligger også i det offentlige repository:
 https://github.com/SimAbild/pubquiz-factory
 
-De afleverede filer ligger samlet i mappen aflevering/ai-agenter/.
+De afleverede filer ligger samlet i mappen factory/aflevering/ai-agenter/.
 
 Sådan finder du det i repoet:
 
@@ -17,10 +17,10 @@ Sådan finder du det i repoet:
    Runner: .github/workflows/runner.yml
    Øvrige workflows: .github/workflows/factory-board.yml og validate.yml
    Agentens regler: factory/agent/
-   Scripts: scripts/
+   Scripts: factory/scripts/
 
 2. Arkitekturdiagram
-   aflevering/ai-agenter/2-arkitekturdiagram.pdf
+   factory/aflevering/ai-agenter/2-arkitekturdiagram.pdf
 
 3. Specifikationstemplate
    factory/prompts/spec-template.md
@@ -37,4 +37,4 @@ Sådan finder du det i repoet:
    #50 Rettelse af navnet på Golle's Quiz: PR #51
 
 6. Rapport (højst 5 sider)
-   aflevering/ai-agenter/6-rapport.pdf
+   factory/aflevering/ai-agenter/6-rapport.pdf

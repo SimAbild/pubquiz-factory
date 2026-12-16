@@ -173,10 +173,10 @@
 <h2>5. Rettigheder og sikkerhed</h2>
 <ul>
 <li><b>Agenten må</b> ændre <code>app/data/quizzes.json</code> og <code>tags.json</code> (kun planens <code>newTags</code>), og app-kode når planens <code>uiChange</code> ikke er "no". Den har kun Read, Glob, Grep, Edit, Write og Bash (git, gh, node, npm). Reglerne står i <code>factory/agent/regler.md</code>.</li>
-<li><b>Agenten skal stoppe og skrive et spørgsmål som kommentar ved</b> nye pakker, Firebase, filer uden for listen (<code>.github/</code>, <code>factory/</code>, <code>scripts/</code>), sletning af en quiz eller en uklar plan.</li>
+<li><b>Agenten skal stoppe og skrive et spørgsmål som kommentar ved</b> nye pakker, Firebase, filer uden for listen (<code>.github/</code>, <code>factory/</code>), sletning af en quiz eller en uklar plan.</li>
 <li><b>Agenten må aldrig</b> pushe til <code>main</code>, merge, force-pushe eller røre hemmeligheder.</li>
 <li><b>Kun kort og kommentarer fra mig tæller.</b> En fremmed kommentar kan ikke styre agenten.</li>
-<li><b>Intet merges uden review.</b> Runneren kører validering og app-tests fra <code>main</code>, så agenten ikke kan ændre dem. Ændrer en pull request filer i <code>.github/</code>, <code>scripts/</code>, testene eller <code>app/package.json</code>, får den labelen <code>Flagged</code>. En ruleset på <code>main</code> kræver en pull request og tjekket "Valider quizzes.json".</li>
+<li><b>Intet merges uden review.</b> Runneren kører validering og app-tests fra <code>main</code>, så agenten ikke kan ændre dem. Ændrer en pull request filer i <code>.github/</code>, <code>factory/</code>, testene eller <code>app/package.json</code>, får den labelen <code>Flagged</code>. En ruleset på <code>main</code> kræver en pull request og tjekket "Valider quizzes.json".</li>
 </ul>
 
 <h2>6. Refleksion og videre arbejde</h2>

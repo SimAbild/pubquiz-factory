@@ -1,5 +1,5 @@
 # Runner (F9, Basic B): bygger et godkendt issue med coding-agenten i skyen.
-# Samme regler som Basic A (scripts/start-agent.ps1): factory/agent/.
+# Samme regler som Basic A (factory/scripts/start-agent.ps1): factory/agent/.
 # Faste trin: Building → agenten arbejder → Your QA (PR) / Waiting for you (spørgsmål) / Stuck (fejl eller timeout)
 name: Runner (coding-agent)
 
@@ -29,7 +29,7 @@ env:
   ISSUE: ${{ inputs.issue }}
   BRANCH: issue-${{ inputs.issue }}
   RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
-  # Til scripts/sync-factory-field.sh: runnerens label-skift sker med GITHUB_TOKEN og udløser
+  # Til factory/scripts/sync-factory-field.sh: runnerens label-skift sker med GITHUB_TOKEN og udløser
   # ikke factory-board.yml, så runneren spejler selv labelen over på boardet
   GH_REPO: ${{ github.repository }}
   FACTORY_FIELD_ID: ${{ vars.FACTORY_FIELD_ID }}
@@ -52,7 +52,7 @@ jobs:
         run: |
           # Flyt kort har normalt allerede sat Building; her sikres det også ved start i hånden
           gh issue edit "$ISSUE" --remove-label Approved --remove-label "Ready for approval" --add-label Building
-          bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
+          bash factory/scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
 
       - name: Opret branchen issue-N
         run: |
@@ -174,7 +174,7 @@ jobs:
 
           # Valideringen fra main (som agenten ikke kan ændre) køres på PR'ens data
           git checkout -q "origin/$BRANCH" -- app/data
-          if ! node scripts/validate-quizzes.js > /tmp/tjek/validering.txt 2>&1; then
+          if ! node factory/scripts/validate-quizzes.js > /tmp/tjek/validering.txt 2>&1; then
             cat /tmp/tjek/validering.txt
             echo "validering=❌ fejlede" >> "$GITHUB_OUTPUT"
             echo "dom=stuck" >> "$GITHUB_OUTPUT"
@@ -190,7 +190,7 @@ jobs:
           fi
 
           set +e
-          node scripts/check-pr-matches-plan.js /tmp/tjek/plan.md /tmp/tjek/filer.txt /tmp/tjek/main /tmp/tjek/pr > /tmp/tjek/afvigelser.txt 2>&1
+          node factory/scripts/check-pr-matches-plan.js /tmp/tjek/plan.md /tmp/tjek/filer.txt /tmp/tjek/main /tmp/tjek/pr > /tmp/tjek/afvigelser.txt 2>&1
           KODE=$?
           set -e
           cat /tmp/tjek/afvigelser.txt
@@ -245,7 +245,7 @@ jobs:
           gh issue comment "$ISSUE" --body-file /tmp/tjek/kommentar.md
           gh issue edit "$ISSUE" --remove-label Building --add-label "Your QA"
           if grep -q '^FLAGGED' /tmp/tjek/afvigelser.txt; then gh issue edit "$ISSUE" --add-label Flagged; fi
-          bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
+          bash factory/scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
 
       - name: Stuck
         if: steps.resultat.outputs.udfald == 'stuck' || steps.tjek.outputs.dom == 'stuck'
@@ -254,6 +254,6 @@ jobs:
         run: |
           gh issue comment "$ISSUE" --body "⚠️ $GRUND Se kørslen: $RUN_URL"
           gh issue edit "$ISSUE" --remove-label Building --add-label Stuck
-          bash scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
+          bash factory/scripts/sync-factory-field.sh "$ISSUE" || echo "::warning::Boardet kunne ikke opdateres (fabrikken fortsætter)"
           echo "$GRUND"
           exit 1

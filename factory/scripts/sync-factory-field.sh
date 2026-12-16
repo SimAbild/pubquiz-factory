@@ -2,7 +2,7 @@
 # Spejler issuets fabrik-label over i issue fieldet "Factory", så kortet står i den rigtige
 # kolonne på boardet (F12). Labels er fabrikkens sandhed — feltet skrives kun herfra.
 #
-# Brug: bash scripts/sync-factory-field.sh <issue-nummer>
+# Brug: bash factory/scripts/sync-factory-field.sh <issue-nummer>
 # Kræver miljøvariablerne GH_TOKEN, GH_REPO (ejer/repo) og FACTORY_FIELD_ID.
 set -euo pipefail
 

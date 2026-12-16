@@ -1,11 +1,11 @@
 // Validerer app/data/quizzes.json mod datamodellen (guidens 6.6).
-// Kør fra repo-roden:  node scripts/validate-quizzes.js
+// Kør fra repo-roden:  node factory/scripts/validate-quizzes.js
 // Alle fejl samles og vises til sidst. Exit-kode 1 ved fejl, så GitHub Actions kan se, at tjekket fejlede.
 
 const fs = require('fs');
 const path = require('path');
 
-const DATA_DIR = path.join(__dirname, '..', 'app', 'data');
+const DATA_DIR = path.join(__dirname, '..', '..', 'app', 'data');
 
 const REQUIRED_FIELDS = [
   'id', 'name', 'venue', 'address', 'latitude', 'longitude', 'days', 'startTime', 'endTime',
