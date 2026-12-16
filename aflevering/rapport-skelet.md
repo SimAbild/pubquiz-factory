@@ -17,7 +17,7 @@
 **Fakta:**
 - Diagram: `aflevering/arkitektur.md`.
 - Board: GitHub Projects, feltet `Factory` med 9 tilstande. Labels er sandheden, feltet er et spejl (`scripts/sync-factory-field.sh`).
-- n8n kører lokalt i Docker (porte kun på 127.0.0.1). Samtale spørger GitHub hvert minut, fordi GitHub ikke kan kalde n8n på min PC.
+- n8n kører lokalt i Docker (porte kun på 127.0.0.1). Flyt kort spørger GitHub hvert minut, fordi GitHub ikke kan kalde n8n på min PC.
 - Gemini (gratis): ingen Anthropic-nøgle i n8n. Kvote: **20 kald/dag pr. flash-model**. Ved Googles 503 brugte genforsøg op til 14 af dagens 20 kald på ét forsøg (381 s). `gemini-3.5-flash` tæller på kvoten for `gemini-3.6-flash`. Kvoten nulstilles ca. kl. 09.
 - Lite (`gemini-3.5-flash-lite`): hurtig (planer på 8–33 s), men skrev én gang ødelagt JSON og skrev `prize` på dansk ("klippekort").
 - Også `gemini-3-flash-preview` brød prompten: den spurgte om tilmelding (#21) og om pris og tilmelding (#34), selvom den kun må spørge om dag og tid.
@@ -52,9 +52,9 @@
 - Hvordan sikres "én opgave ad gangen" og "Stuck efter 30 min"?
 
 **Fakta:**
-- n8n-workflows: **Samtale** (hjernen: GraphQL → Code-node med én funktion pr. regel → Switch: planlæg / svar til agenten / byg), **Refine** (AI-trinnet, sub-workflow), **Neo4j – synk quizzer** (embeddings af alle quizzer, én transaktion).
+- n8n-workflows: **Flyt kort** (hjernen: GraphQL → Code-node med én funktion pr. regel → Switch: planlæg / svar til agenten / byg), **Refine** (AI-trinnet, sub-workflow), **Neo4j – synk quizzer** (embeddings af alle quizzer, én transaktion).
 - Actions: `factory-board.yml` (spejl, træk-regler), `runner.yml` (job `agent` + job `resultat`), `validate.yml` (påkrævet tjek på PR'er).
-- Én ad gangen: Samtale starter kun runneren, når intet kort er i Building. Den tager det ældste godkendte.
+- Én ad gangen: Flyt kort starter kun runneren, når intet kort er i Building. Den tager det ældste godkendte.
 - 30 min: `timeout-minutes` på hele jobbet. Et separat job sætter Stuck, fordi et stoppet job ikke kører sine sidste trin.
 - Automatisk merge (PR #25): `scripts/check-pr-matches-plan.js` kræver planens quiz med præcis de samme værdier, kun `quizzes.json`/`tags.json` ændret, ingen andre quizzer ændret og `uiChange` "no".
 - Agentens regler: `factory/agent/regler.md`, `settings.json` (ingen CLAUDE.md, ingen hukommelse), `opgave.md`.
@@ -98,7 +98,7 @@
 - Gemini: 503 (overbelastet) og 429 (kvote brugt), #21 og #33.
 - Lite skrev ødelagt JSON. Fejlgrenen fangede det → Stuck.
 - Kommaet efter linket kom med → 404 → Refine spurgte om dag og tid, der stod på siden (rettet i PR #28).
-- Samtales timer gik i stå efter en import (#27 ventede 12 min).
+- timeren i Flyt kort gik i stå efter en import (#27 ventede 12 min).
 - n8n's GitHub-token manglede Actions: write (403).
 - GitHub Actions havde et udfald 2026-12-02 aften (#33 kunne ikke bygges).
 
@@ -106,7 +106,7 @@
 - Tvetydigt dansk: "maks 6 hold" blev læst som antal hold, men du mente holdstørrelse.
 - Refine spurgte om pris og tilmelding (2 gange), selvom prompten forbyder det.
 - Overlappende tags: `Drop-in` og `No sign-up` (rettet i PR #35). `Book online` og `Online sign-up` er stadig åben.
-- Du rettede og trak med det samme. Samtale byggede den gamle plan (rettet i PR #30).
+- Du rettede og trak med det samme. Flyt kort byggede den gamle plan (rettet i PR #30).
 - To kort om samme quiz (#33 og #34) blev ikke opdaget.
 
 ---

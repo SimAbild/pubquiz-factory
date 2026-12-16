@@ -1,12 +1,12 @@
 # Factory board (F12): holder boardet i GitHub Projects i takt med fabrikkens labels.
 # - En label skifter → issue fieldet "Factory" spejler labelen, så kortet flytter kolonne.
-# - Admin trækker kortet fra Ready for approval til Approved → labelen Approved. Samtale i n8n
+# - Admin trækker kortet fra Ready for approval til Approved → labelen Approved. Flyt kort i n8n
 #   starter runneren, når intet andet kort er i Building (én opgave ad gangen).
 # - Admin trækker kortet fra Your QA til Done → PR'en merges. Alle PR'er går gennem
 #   Your QA, så intet merges uden admins review.
 # - Alle andre træk hopper tilbage, fordi labels er sandheden og boardet kun er et spejl.
-# - Undtagelse: et nyt kort i Ideas (uden label) bliver stående, til Samtale i n8n tager det.
-# Kommentarer fra admin (svar og rettelser) håndteres af Samtale i n8n, ikke her.
+# - Undtagelse: et nyt kort i Ideas (uden label) bliver stående, til Flyt kort i n8n tager det.
+# Kommentarer fra admin (svar og rettelser) håndteres af Flyt kort i n8n, ikke her.
 name: Factory board
 
 on:
@@ -55,7 +55,7 @@ jobs:
 
           if [ "$FELT" = "Approved" ] && echo "$LABELS" | grep -qx "Ready for approval"; then
             gh issue edit "$ISSUE" --remove-label "Ready for approval" --add-label Approved
-            echo "Issue #$ISSUE er godkendt fra boardet — Samtale i n8n starter runneren."
+            echo "Issue #$ISSUE er godkendt fra boardet — Flyt kort i n8n starter runneren."
           fi
 
           if [ "$FELT" = "Done" ] && echo "$LABELS" | grep -qx "Your QA"; then
