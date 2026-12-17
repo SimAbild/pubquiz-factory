@@ -5,23 +5,23 @@ const SUGGESTION_API_URL = 'https://pubquiz-ml-950421909993.europe-west1.run.app
 const REQUEST_TIMEOUT_MS = 8000;
 const PERCENT = 100;
 
-export async function fetchSuggestion({logs, quizzes, skippedQuizIds}) {
+export async function fetchSuggestion({logs, quizzes, skippedQuizIds, ratingSummaries}) {
     try {
-        return await findBestSuggestionWithModel({logs, quizzes, skippedQuizIds});
+        return await findBestSuggestionWithModel({logs, quizzes, skippedQuizIds, ratingSummaries});
     } catch (modelError) {
         console.warn('Model unavailable, using the simple rule instead', modelError);
         return findBestSuggestion({logs, quizzes, skippedQuizIds});
     }
 }
 
-async function findBestSuggestionWithModel({logs, quizzes, skippedQuizIds}) {
+async function findBestSuggestionWithModel({logs, quizzes, skippedQuizIds, ratingSummaries}) {
     const candidates = getUntriedQuizzes(logs, quizzes, skippedQuizIds);
     if (candidates.length === 0) {
         return null;
     }
     const matches = await Promise.all(
         candidates.map(async (quiz) => {
-            const probability = await fetchLikeProbability(buildQuizFeatures(quiz, logs, quizzes));
+            const probability = await fetchLikeProbability(buildQuizFeatures({quiz, logs, quizzes, ratingSummaries}));
             return {quiz, matchPercent: Math.round(probability * PERCENT)};
         }),
     );

@@ -5,7 +5,7 @@ const NO_SIMILAR_RATING = 0;
 const WANTED_TAG_NOT_KNOWN = 0;
 const NO_TAGS_MATCH = 0;
 
-export function buildQuizFeatures(quiz, logs, quizzes) {
+export function buildQuizFeatures({quiz, logs, quizzes, ratingSummaries}) {
     const ratedQuizzes = logs
         .filter((log) => log.rating !== null)
         .map((log) => ({rating: log.rating, tags: getQuizById(quizzes, log.quizId)?.tags ?? []}));
@@ -18,6 +18,7 @@ export function buildQuizFeatures(quiz, logs, quizzes) {
         tag_match: calculateTagMatch(quiz.tags, seenTags),
         tag_rating: calculateAverage(similarRatings) ?? NO_SIMILAR_RATING,
         has_wanted_tag: WANTED_TAG_NOT_KNOWN,
+        quiz_avg_rating: ratingSummaries[quiz.id]?.average ?? null,
         day: quiz.days[0],
     };
 }
