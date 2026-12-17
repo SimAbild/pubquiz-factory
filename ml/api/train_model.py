@@ -9,7 +9,7 @@ ML_FOLDER = Path(__file__).resolve().parent.parent
 QUIZZES_FILE = ML_FOLDER.parent / "app" / "data" / "quizzes.json"
 MODEL_FILE = Path(__file__).resolve().parent / "model.joblib"
 LIKED_RATING = 4
-PRIORITY_TAGS = {"price": "Free", "prize": "Prize", "deal": "Deal"}
+WANTED_TAGS = {"price": "Free", "prize": "Prize", "deal": "Deal"}
 
 ratings = pd.read_csv(ML_FOLDER / "real_ratings.csv")
 users = pd.read_csv(ML_FOLDER / "real_users.csv").set_index("person_id")
@@ -24,13 +24,13 @@ def build_row(rating):
     seen_tags = set(quizzes.loc[logbook["quiz_id"], "tags"].explode())
     shares_tag = logbook["quiz_id"].map(lambda quiz_id: bool(quiz_tags & set(quizzes.loc[quiz_id, "tags"])))
     similar_ratings = logbook.loc[shares_tag, "rating"]
-    priority_tag = PRIORITY_TAGS.get(users.loc[rating["person_id"], "matters_most"])
+    wanted_tag = WANTED_TAGS.get(users.loc[rating["person_id"], "matters_most"])
     return {
         "day": quiz["days"][0],
         "price_dkk": quiz["priceDkk"],
         "tag_match": len(quiz_tags & seen_tags) / len(quiz_tags),
         "tag_rating": similar_ratings.mean() if len(similar_ratings) else 0,
-        "priority_match": int(priority_tag in quiz_tags),
+        "has_wanted_tag": int(wanted_tag in quiz_tags),
         "likes_quiz": int(rating["rating"] >= LIKED_RATING),
     }
 

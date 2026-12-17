@@ -34,7 +34,7 @@ Hver rating bliver til én række. Quizzen gemmes væk, og personens andre quizz
 |---|---|
 | `tag_match` | Andel af quizzens tags, som personen har mødt før |
 | `tag_rating` | Personens gennemsnitsrating af quizzer med samme tags |
-| `priority_match` | Har quizzen det, personen går efter (pris, præmie, tilbud)? |
+| `has_wanted_tag` | Har quizzen det tag, personen ønsker? (pris → `Free`, præmie → `Prize`, tilbud → `Deal`) |
 | `price_dkk`, `day` | Fra appen |
 
 `day` laves om til 0/1-kolonner med `get_dummies`. Data deles 80/20 i træning og test.
@@ -95,7 +95,7 @@ Confusion matrix for XGBoost:
 
 **Fundet:** før fandt modellen alle 6 quizzer, personerne kunne lide. Nu finder den 7 af 15, så den er blevet mere forsigtig med at sige ja.
 
-Her tælles, hvor mange gange hver feature bruges til at dele. f0 = `price_dkk`, f1 = `tag_match`, f2 = `tag_rating`, f3 = `priority_match`, f4–f7 = mandag, torsdag, tirsdag og onsdag.
+Her tælles, hvor mange gange hver feature bruges til at dele. f0 = `price_dkk`, f1 = `tag_match`, f2 = `tag_rating`, f3 = `has_wanted_tag`, f4–f7 = mandag, torsdag, tirsdag og onsdag.
 
 | 15 personer | 35 personer |
 |---|---|

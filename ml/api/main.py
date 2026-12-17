@@ -20,7 +20,7 @@ class QuizFeatures(BaseModel):
     price_dkk: float = Field(ge=0)
     tag_match: float = Field(ge=0, le=1)
     tag_rating: float = Field(ge=0, le=5)
-    priority_match: Literal[0, 1]
+    has_wanted_tag: Literal[0, 1]
     day: Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
