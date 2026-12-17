@@ -6,17 +6,17 @@ Notebook: [ml/quiz_recommendation.ipynb](../ml/quiz_recommendation.ipynb) (følg
 
 Pubquiz-appen skal kunne foreslå en quiz, brugeren ikke har prøvet. Modellen gætter, om brugeren vil give en quiz 4 eller 5 ud fra brugerens andre ratings.
 
-Først indsamlede jeg data fra 15 personer, som alle ratede de samme 5 quizzer. Senere fik jeg 19 nye svar, hvor folk ratede de quizzer, de selv havde været til. Ét svar havde ingen quizzer fra appen, så datasættet voksede til 33 personer. Koden er den samme i begge kørsler.
+Først indsamlede jeg data fra 15 personer, som alle ratede de samme 5 quizzer. Senere fik jeg 21 nye svar, hvor folk ratede de quizzer, de selv havde været til. Ét svar havde ingen quizzer fra appen, så datasættet voksede til 35 personer. Koden er den samme i begge kørsler.
 
-| | 15 personer | 33 personer |
+| | 15 personer | 35 personer |
 |---|---|---|
-| Ratings | 75 | 154 |
-| Trænings- og testrækker | 60 og 15 | 123 og 31 |
-| Decision tree | 87 % (13 af 15) | 74 % (23 af 31) |
-| XGBoost | 87 % (13 af 15) | 74 % (23 af 31) |
-| Gæt altid det hyppigste svar | 60 % | 58 % |
+| Ratings | 75 | 164 |
+| Trænings- og testrækker | 60 og 15 | 131 og 33 |
+| Decision tree | 87 % (13 af 15) | 58 % (19 af 33) |
+| XGBoost | 87 % (13 af 15) | 64 % (21 af 33) |
+| Gæt altid det hyppigste svar | 60 % | 55 % |
 
-**Fundet:** begge modeller rammer lavere med flere data, men de er stadig bedre end at gætte det samme hver gang.
+**Fundet:** begge modeller rammer markant lavere med flere og mere varierede data. XGBoost (64 %) er kun lidt bedre end at gætte det hyppigste svar (55 %), og decision tree (58 %) er tæt på.
 
 ## 2. Datasættet
 
@@ -45,21 +45,21 @@ Træet stiller ja/nej-spørgsmål og vælger i hver knude det spørgsmål, der g
 
 **15 personer**
 
-![Decision tree, 15 personer](billeder/ml-trae.png)
+![Decision tree, 15 personer](billeder/ml-trae-15.png)
 
-**33 personer**
+**35 personer**
 
-![Decision tree, 33 personer](billeder/ml-trae-33.png)
+![Decision tree, 35 personer](billeder/ml-trae-35.png)
 
-| For svaret "ja" | 15 personer | 33 personer |
+| For svaret "ja" | 15 personer | 35 personer |
 |---|---|---|
-| Precision | 0,83 | 0,67 |
-| Recall | 0,83 | 0,77 |
-| f1-score | 0,83 | 0,71 |
+| Precision | 0,83 | 0,55 |
+| Recall | 0,83 | 0,40 |
+| f1-score | 0,83 | 0,46 |
 
-| 15 personer | 33 personer |
+| 15 personer | 35 personer |
 |---|---|
-| ![Importance, 15 personer](billeder/ml-importance-trae.png) | ![Importance, 33 personer](billeder/ml-importance-trae-33.png) |
+| ![Importance, 15 personer](billeder/ml-importance-trae-15.png) | ![Importance, 35 personer](billeder/ml-importance-trae-35.png) |
 
 **Fundet:** med 15 personer spurgte træet først til `tag_rating`, som stod for ca. 70 % af beslutningerne. Nu spørger det først til `tag_match`, og de to fylder ca. 40 % hver. Pris bruges ikke i nogen af træerne.
 
@@ -67,15 +67,15 @@ Træet stiller ja/nej-spørgsmål og vælger i hver knude det spørgsmål, der g
 
 XGBoost bygger mange små træer efter hinanden, hvor hvert nyt træ retter fejlene fra de forrige.
 
-| For svaret "ja" | 15 personer | 33 personer |
+| For svaret "ja" | 15 personer | 35 personer |
 |---|---|---|
-| Precision | 0,75 | 0,78 |
-| Recall | 1,00 | 0,54 |
-| f1-score | 0,86 | 0,64 |
+| Precision | 0,75 | 0,64 |
+| Recall | 1,00 | 0,47 |
+| f1-score | 0,86 | 0,54 |
 
-| 15 personer | 33 personer |
+| 15 personer | 35 personer |
 |---|---|
-| ![XGBoost gain, 15 personer](billeder/ml-importance-xgboost.png) | ![XGBoost gain, 33 personer](billeder/ml-importance-xgboost-33.png) |
+| ![XGBoost gain, 15 personer](billeder/ml-importance-xgboost-15.png) | ![XGBoost gain, 35 personer](billeder/ml-importance-xgboost-35.png) |
 
 **Fundet:** graferne viser, hvor meget hver feature forbedrer modellen. Med 15 personer lå vægten på `tag_match`, `tag_rating` og pris, mens den nu er spredt ud på flere features.
 
@@ -88,23 +88,23 @@ Confusion matrix for XGBoost:
 | **Svarede nej** | 7 | 2 |
 | **Svarede ja** | 0 | 6 |
 
-| 33 personer | Gættede nej | Gættede ja |
+| 35 personer | Gættede nej | Gættede ja |
 |---|---|---|
-| **Svarede nej** | 16 | 2 |
-| **Svarede ja** | 6 | 7 |
+| **Svarede nej** | 14 | 4 |
+| **Svarede ja** | 8 | 7 |
 
-**Fundet:** før fandt modellen alle 6 quizzer, personerne kunne lide. Nu finder den 7 af 13, så den er blevet mere forsigtig med at sige ja.
+**Fundet:** før fandt modellen alle 6 quizzer, personerne kunne lide. Nu finder den 7 af 15, så den er blevet mere forsigtig med at sige ja.
 
 Her tælles, hvor mange gange hver feature bruges til at dele. f0 = `price_dkk`, f1 = `tag_match`, f2 = `tag_rating`, f3 = `priority_match`, f4–f7 = mandag, torsdag, tirsdag og onsdag.
 
-| 15 personer | 33 personer |
+| 15 personer | 35 personer |
 |---|---|
-| ![Forudsigelse og antal splits, 15 personer](billeder/ml-evaluering.png) | ![Forudsigelse og antal splits, 33 personer](billeder/ml-evaluering-33.png) |
+| ![Forudsigelse og antal splits, 15 personer](billeder/ml-evaluering-15.png) | ![Forudsigelse og antal splits, 35 personer](billeder/ml-evaluering-35.png) |
 
 I begge kørsler forudsiger modellen, at personen vil kunne lide en ny quiz (gratis, tirsdag, kendte tags).
 
 ## 7. Konklusion
 
-Modellen har lært noget, fordi den rammer 74 % mod 58 %, hvis man altid gætter det hyppigste svar. Den er brugbar som en første version af forslag i appen, men ikke mere end det.
+XGBoost rammer 64 % mod 55 %, hvis man altid gætter det hyppigste svar, og decision tree 58 %. Modellen er kun lidt bedre end at gætte og er en første version af forslag i appen, ikke mere.
 
-Jeg tror, at de 87 % var for pæne, fordi alle havde ratet de samme 5 quizzer, så modellen delvist kunne regne ud, hvilken quiz der var gemt væk. Med mere varierede svar virker den genvej dårligere. Testsættet er et andet end før, så procenterne kan ikke sammenlignes en til en. De samme personer er desuden med i både træning og test, og 31 testrækker er stadig få.
+Jeg tror, at de 87 % var for pæne, fordi alle havde ratet de samme 5 quizzer, så modellen delvist kunne regne ud, hvilken quiz der var gemt væk. Med mere varierede svar virker den genvej dårligere. Testsættet er et andet end før, så procenterne kan ikke sammenlignes en til en. De samme personer er desuden med i både træning og test, og 33 testrækker er stadig få.
