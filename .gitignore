@@ -2,3 +2,6 @@ factory/.env
 
 # Filer fra browser-tests med Playwright
 .playwright-mcp/
+
+# IDE-filer
+.idea/
