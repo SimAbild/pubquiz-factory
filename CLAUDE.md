@@ -107,11 +107,11 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
 - **Data:** `ml/ratings.csv` (15 personer × 5 quizzer, senere 35 personer og 164 ratings) + `app/data/quizzes.json`. `ml/users.csv` (spørgeskemasvaret "hvad trækker mest") bruges kun i notebookens feature-test.
 - **Features (Simon, 2026-12-17):** `price_dkk`, `tag_match`, `tag_rating`, `quiz_avg_rating`, `day`. Spørgeskemasvaret `has_wanted_tag` er fjernet (appen kender det ikke, og testen viste intet bidrag). Kollaborativ filtrering ("lignende personer") er fravalgt (ikke på underviserens metodeliste).
 - **Notebook:** `ml/quiz_recommendation.ipynb` (alt i én fil, følger Jons `XGBoost_Bank.ipynb`). Én rating = én række, features fra personens øvrige ratings. Delt på rækker med Jons `train_test_split`. `quiz_avg_rating` regnes efter delingen og kun af træningsrækkerne (ellers datalæk). Afsnit 7-9: kontrol med hele personer holdt ude, "Hvad Suggest gør" (topvalg) og konklusion.
-- Resultat (35 personer): træ og XGBoost 76 % på 33 testrækker, men 64 % og 61 %, når hele personer holdes ude (gæt-hyppigste 54 %). Topvalg: modellen 52 %, højeste quizgennemsnit 59 %, tilfældig 44 %. Aflevering: `ml/aflevering/ml.docx` (Word er kilden, ingen PDF). Webserver: `ml/api/` på Google Cloud Run (`deploy.ps1`), koblet på appens Suggest-knap. **Genoptræning:** appen kalder `POST /retrain` (Firebase-login) efter en gemt log, serveren træner på alle ratings i Firestore og beholder kun modellen, hvis den slår at gætte det hyppigste. `GET /model` viser status.
+- Resultat (35 personer): træ og XGBoost 76 % på 33 testrækker, men 64 % og 61 %, når hele personer holdes ude (gæt-hyppigste 54 %). Topvalg: modellen 52 %, højeste quizgennemsnit 59 %, tilfældig 44 %. Aflevering: `ml/aflevering/ml.docx` (Word er kilden) og `ml/aflevering/ML-Aflevering.pdf` (eksporteret fra Word, laves igen ved ændringer). Webserver: `ml/api/` på Google Cloud Run (`deploy.ps1`), koblet på appens Suggest-knap. **Genoptræning:** appen kalder `POST /retrain` (Firebase-login) efter en gemt log, serveren træner på alle ratings i Firestore og beholder kun modellen, hvis den slår at gætte det hyppigste. `GET /model` viser status.
 
 ## Overlevering
 
-Seneste session: 2026-12-15. **Fabrikken ✅ og ML ✅** (PR #53 og #54 på main). Alle 6 opgaver er merget (PR #17, #24, #29, #32, #48, #51). Appens koderettelser er merget (PR #55–#57).
+Seneste session: 2026-12-17. **Fabrikken ✅ og ML ✅** (Simon, 17/12: begge færdige, kun hans egne rettelser tilbage). ML: Word (17 afsnit) og PDF (24 sider) er merget (PR #81), notebooken har kun titler. Notebooken gentager stadig XGBoost-træningen i afsnit 5 og 6 (Simon valgte at lade den stå). Alle 6 opgaver er merget (PR #17, #24, #29, #32, #48, #51). Appens koderettelser er merget (PR #55–#57).
 
 ### I morgen tidlig (onsdag 2026-12-16): start her
 
@@ -136,7 +136,7 @@ AI Agenter er på main (PR #58, 16/12): `factory/aflevering/ai-agenter/` med Wis
 
 - **Mobile (start her):** koden er merget (PR #55–#57: fejlbeskeder, Top 5s, kalender pr. måned, Save spærret under billedvælgeren). **Mangler:** telefontest (`npx expo start -c`), skærmbilleder i `app/aflevering/billeder/mobile/` og `app/aflevering/mobile.md` (`app/aflevering/mobile.html` ligger ukommitteret).
 - **AI-rapporten ✅ (16/12):** kun PDF'en afleveres (`factory/aflevering/ai-agenter/6-rapport.pdf`, 5 sider). Den laves fra Word-filen `factory/aflevering/pubquiz-ai-rapport.docx` (Gem som PDF), plus link til det offentlige repo. Skrivestilen står i skill'en `dansk-rapportskrivning`. Det personlige forklaringsdokument `docs/claude/fabrikken-under-motorhjelmen.html` viser stadig det gamle Refine.
-- **ML, resten:** Simon læser `ml/ml.md` igennem, tjekker formatkravet i Wiseflow og uploader. Spørgeskemaet er valgfrit (svarfrist ons 16/12 kl. 18, Simon retter selv formularen). Træet i Suggest er **ikke** besluttet (anbefaling: spring over).
+- **ML, resten:** Simon retter selv i Word/PDF og uploader i Wiseflow. Spørgeskemaet er valgfrit (svarfrist ons 16/12 kl. 18, Simon retter selv formularen). Træet i Suggest er **ikke** besluttet (anbefaling: spring over).
 - **Fredag:** oprydning i repoet efter planen. `ml/ml.md` bruger `ml/billeder/`.
 - **Sådan forklares der (Simon, 14/12):** det praktiske først, forståelsen bagefter. Kort, visuelt, ét skridt ad gangen, koblet til undervisningen. Barebones: intet ekstra uden et ja.
 
