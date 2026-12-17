@@ -17,7 +17,10 @@ export function findBestSuggestion({logs, quizzes, skippedQuizIds}) {
     }
     const tagPreferences = calculateTagPreferences(logs, quizzes);
     return pickBestMatch(
-        candidates.map((quiz) => ({quiz, matchPercent: Math.round(calculateMatchScore(quiz, tagPreferences) * PERCENT)})),
+        candidates.map((quiz) => ({
+            quiz,
+            matchPercent: Math.round(calculateMatchScore(quiz, tagPreferences) * PERCENT),
+        })),
     );
 }
 
@@ -40,7 +43,10 @@ function calculateTagPreferences(logs, quizzes) {
         }
     }
     return Object.fromEntries(
-        Object.entries(ratingsByTag).map(([tag, ratings]) => [tag, convertAverageRatingToPreference(calculateAverage(ratings))]),
+        Object.entries(ratingsByTag).map(([tag, ratings]) => [
+            tag,
+            convertAverageRatingToPreference(calculateAverage(ratings)),
+        ]),
     );
 }
 

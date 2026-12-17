@@ -2,7 +2,9 @@ import {collection, onSnapshot} from 'firebase/firestore';
 import {db, RATINGS_COLLECTION} from '@/shared/api/firebaseService';
 
 export function listenToRatings(onChange) {
-    return onSnapshot(collection(db, RATINGS_COLLECTION), (snapshot) => onChange(snapshot.docs.map(convertDocumentToRating)));
+    return onSnapshot(collection(db, RATINGS_COLLECTION), (snapshot) =>
+        onChange(snapshot.docs.map(convertDocumentToRating)),
+    );
 }
 
 function convertDocumentToRating(ratingDocument) {

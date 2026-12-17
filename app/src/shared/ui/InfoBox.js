@@ -7,7 +7,9 @@ export default function InfoBox({label, value, colors, isLarge = false, style}) 
     return (
         <Card style={[styles.box, highlight, style]}>
             <Text style={[styles.label, colors && {color: colors.text}]}>{label}</Text>
-            <Text style={[isLarge ? styles.largeValue : styles.value, colors && {color: colors.text}]}>{value}</Text>
+            <Text style={[isLarge ? styles.largeValue : styles.value, colors && {color: colors.text}]}>
+                {value}
+            </Text>
         </Card>
     );
 }

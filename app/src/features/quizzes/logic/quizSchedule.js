@@ -38,7 +38,10 @@ function filterQuizzesByDay(quizzes, dayName) {
 }
 
 function sortQuizzesByStartTime(quizzes) {
-    return [...quizzes].sort((first, second) => getSortableStartMinutes(first.startTime) - getSortableStartMinutes(second.startTime));
+    return [...quizzes].sort(
+        (first, second) =>
+            getSortableStartMinutes(first.startTime) - getSortableStartMinutes(second.startTime),
+    );
 }
 
 function getSortableStartMinutes(startTime) {

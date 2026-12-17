@@ -27,8 +27,15 @@ export default function QuizListScreen() {
     const [explainedTag, setExplainedTag] = useState(null);
 
     const ratingSummaries = summarizeRatingsByQuiz(ratings);
-    const quizzesShown = filterQuizzesByTag(getQuizzesOnDaySortedByTime(quizzes, selectedDayName), selectedTag);
-    const subtitle = formatDaySubtitle(selectedDayName, getDateOfDay(week, selectedDayName), quizzesShown.length);
+    const quizzesShown = filterQuizzesByTag(
+        getQuizzesOnDaySortedByTime(quizzes, selectedDayName),
+        selectedTag,
+    );
+    const subtitle = formatDaySubtitle(
+        selectedDayName,
+        getDateOfDay(week, selectedDayName),
+        quizzesShown.length,
+    );
 
     return (
         <TabScreenSafeArea>
@@ -39,8 +46,17 @@ export default function QuizListScreen() {
                 ListHeaderComponent={
                     <View style={styles.header}>
                         <ScreenTitle title="Quizzes" subtitle={subtitle} />
-                        <DayPicker week={week} selectedDayName={selectedDayName} onSelectDay={setSelectedDayName} quizzes={quizzes} />
-                        <TagFilterChips tagNames={getTagNamesInUse(tags, quizzes)} selectedTag={selectedTag} onSelectTag={setSelectedTag} />
+                        <DayPicker
+                            week={week}
+                            selectedDayName={selectedDayName}
+                            onSelectDay={setSelectedDayName}
+                            quizzes={quizzes}
+                        />
+                        <TagFilterChips
+                            tagNames={getTagNamesInUse(tags, quizzes)}
+                            selectedTag={selectedTag}
+                            onSelectTag={setSelectedTag}
+                        />
                     </View>
                 }
                 renderItem={({item}) => (

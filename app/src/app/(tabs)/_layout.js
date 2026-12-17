@@ -17,7 +17,9 @@ export default function TabsLayout() {
                 tabBarActiveTintColor: COLORS.primary,
                 tabBarInactiveTintColor: COLORS.mutedText,
                 tabBarStyle: {backgroundColor: COLORS.surface},
-                tabBarIcon: ({color, size}) => <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />,
+                tabBarIcon: ({color, size}) => (
+                    <Ionicons name={TAB_ICONS[route.name]} size={size} color={color} />
+                ),
             })}
         >
             <Tabs.Screen name="index" options={{title: 'Quizzes'}} />

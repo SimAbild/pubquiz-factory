@@ -26,7 +26,9 @@ export default function DateField({date, recentQuizDates, quizDays, onChangeDate
             ) : (
                 <DatePicker date={date} onChangeDate={onChangeDate} />
             )}
-            {hasRecentQuizDates && <Text style={styles.hint}>The quiz runs on {formatPluralDayList(quizDays)}.</Text>}
+            {hasRecentQuizDates && (
+                <Text style={styles.hint}>The quiz runs on {formatPluralDayList(quizDays)}.</Text>
+            )}
         </View>
     );
 }
@@ -39,7 +41,12 @@ function DatePicker({date, onChangeDate}) {
     }
 
     function handleOpenAndroidPicker() {
-        DateTimePickerAndroid.open({value: date, mode: 'date', maximumDate: new Date(), onChange: handleChangeDate});
+        DateTimePickerAndroid.open({
+            value: date,
+            mode: 'date',
+            maximumDate: new Date(),
+            onChange: handleChangeDate,
+        });
     }
 
     if (Platform.OS === 'android') {

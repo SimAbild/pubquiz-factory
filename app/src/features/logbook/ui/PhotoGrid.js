@@ -14,7 +14,14 @@ const REMOVE_BUTTON_SIZE = 26;
 const REMOVE_BUTTON_INSET = 6;
 const BROKEN_PHOTO_ICON_SIZE = 28;
 
-export default function PhotoGrid({photoUris, isUploading, isPicking = false, error, onAddPhotos, onRemovePhoto}) {
+export default function PhotoGrid({
+    photoUris,
+    isUploading,
+    isPicking = false,
+    error,
+    onAddPhotos,
+    onRemovePhoto,
+}) {
     const {width: screenWidth} = useWindowDimensions();
     const photoSize = getPhotoSize(screenWidth);
     const [fullScreenPhotoUri, setFullScreenPhotoUri] = useState(null);
@@ -67,13 +74,23 @@ function PhotoThumbnail({photoUri, size, onPress, onRemove}) {
     }
 
     return (
-        <Pressable onPress={onPress} accessibilityRole="imagebutton" accessibilityLabel="Show photo" style={photoSize}>
+        <Pressable
+            onPress={onPress}
+            accessibilityRole="imagebutton"
+            accessibilityLabel="Show photo"
+            style={photoSize}
+        >
             {hasFailedToLoad ? (
                 <View style={[styles.photo, styles.brokenPhoto, photoSize]}>
                     <Ionicons name="image-outline" size={BROKEN_PHOTO_ICON_SIZE} color={COLORS.mutedText} />
                 </View>
             ) : (
-                <Image source={{uri: photoUri}} style={[styles.photo, photoSize]} contentFit="cover" onError={handlePhotoError} />
+                <Image
+                    source={{uri: photoUri}}
+                    style={[styles.photo, photoSize]}
+                    contentFit="cover"
+                    onError={handlePhotoError}
+                />
             )}
             {onRemove && (
                 <RoundCloseButton
