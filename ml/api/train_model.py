@@ -26,6 +26,8 @@ def build_row(rating):
     similar_ratings = logbook.loc[shares_tag, "rating"]
     wanted_tag = WANTED_TAGS.get(users.loc[rating["person_id"], "matters_most"])
     return {
+        "quiz_id": rating["quiz_id"],
+        "rating": rating["rating"],
         "day": quiz["days"][0],
         "price_dkk": quiz["priceDkk"],
         "tag_match": len(quiz_tags & seen_tags) / len(quiz_tags),
@@ -36,12 +38,21 @@ def build_row(rating):
 
 
 dataFrame = pd.DataFrame([build_row(rating) for _, rating in ratings.iterrows()])
-X = pd.get_dummies(dataFrame.drop(columns="likes_quiz"))
-y = dataFrame["likes_quiz"]
-X_train, X_test, y_train, y_test = train_test_split(X.values, y.values, test_size=0.2, random_state=42)
+dataFrame = pd.get_dummies(dataFrame, columns=["day"], dtype=int)
+
+train_rows, test_rows = train_test_split(dataFrame, test_size=0.2, random_state=42)
+
+quiz_average = train_rows.groupby("quiz_id")["rating"].mean()
+default_quiz_rating = quiz_average.mean()
+train_rows = train_rows.assign(quiz_avg_rating=train_rows["quiz_id"].map(quiz_average))
+test_rows = test_rows.assign(quiz_avg_rating=test_rows["quiz_id"].map(quiz_average).fillna(default_quiz_rating))
+
+feature_names = ["price_dkk", "tag_match", "tag_rating", "has_wanted_tag", "quiz_avg_rating"]
+feature_names += [column for column in dataFrame.columns if column.startswith("day_")]
 
 model = xgb.XGBClassifier(objective="binary:logistic", n_estimators=100, learning_rate=0.1, max_depth=4, random_state=42)
-model.fit(X_train, y_train)
+model.fit(train_rows[feature_names].values, train_rows["likes_quiz"].values)
 
-joblib.dump({"model": model, "feature_names": X.columns.tolist()}, MODEL_FILE)
-print(f"Gemt {MODEL_FILE.name}. Accuracy på testrækkerne: {model.score(X_test, y_test):.4f}")
+joblib.dump({"model": model, "feature_names": feature_names, "default_quiz_rating": float(default_quiz_rating)}, MODEL_FILE)
+accuracy = model.score(test_rows[feature_names].values, test_rows["likes_quiz"].values)
+print(f"Gemt {MODEL_FILE.name}. Accuracy på testrækkerne: {accuracy:.4f}")

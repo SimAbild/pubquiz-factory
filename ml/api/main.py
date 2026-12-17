@@ -12,6 +12,7 @@ LIKES_THRESHOLD = 0.5
 saved = joblib.load(MODEL_FILE)
 model = saved["model"]
 feature_names = saved["feature_names"]
+default_quiz_rating = saved["default_quiz_rating"]
 
 app = FastAPI(title="Pubquiz Suggest")
 
@@ -21,6 +22,7 @@ class QuizFeatures(BaseModel):
     tag_match: float = Field(ge=0, le=1)
     tag_rating: float = Field(ge=0, le=5)
     has_wanted_tag: Literal[0, 1]
+    quiz_avg_rating: float | None = Field(default=None, ge=1, le=5)
     day: Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
@@ -31,6 +33,7 @@ class Suggestion(BaseModel):
 
 def build_feature_row(quiz: QuizFeatures):
     values = quiz.model_dump()
+    values["quiz_avg_rating"] = values["quiz_avg_rating"] or default_quiz_rating
     values[f"day_{values.pop('day')}"] = 1
     return [[values.get(name, 0) for name in feature_names]]
 
