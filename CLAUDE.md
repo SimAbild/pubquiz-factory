@@ -104,9 +104,9 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - Målet er ja/nej, altså klassifikation ligesom bankkunde-eksemplet fra lektion 9.
   - Træet kan tegnes, så Simon kan vise og forklare, hvilke spørgsmål modellen stiller.
 - **Barebones (Simon, 2026-12-14):** kun det, eksamen kræver. Ingen simulerede data, baselines eller ekstra afsnit.
-- **Data:** `ml/ratings.csv` (15 personer × 5 quizzer) + `app/data/quizzes.json`. `ml/users.csv` giver featuren `has_wanted_tag`.
-- **Notebook:** `ml/quiz_recommendation.ipynb` (alt i én fil, følger Jons `XGBoost_Bank.ipynb`). Én rating = én række, features fra personens øvrige ratings. Delt på rækker med Jons `train_test_split` (Simon: notebooken skal matche Jons).
-- Testdata: tree og XGBoost 87 % accuracy, også uden `has_wanted_tag`. På main (PR #53 og #54). Aflevering: `ml/ml.md`.
+- **Data:** `ml/ratings.csv` (15 personer × 5 quizzer, senere 35 personer og 164 ratings) + `app/data/quizzes.json`. `ml/users.csv` giver featuren `has_wanted_tag`.
+- **Notebook:** `ml/quiz_recommendation.ipynb` (alt i én fil, følger Jons `XGBoost_Bank.ipynb`). Én rating = én række, features fra personens øvrige ratings. Delt på rækker med Jons `train_test_split` (Simon: notebooken skal matche Jons). `quiz_avg_rating` regnes efter delingen og kun af træningsrækkerne (ellers datalæk).
+- Resultat (35 personer): træ 76 %, XGBoost 70 % på 33 testrækker, men 63 % og 62 %, når hele personer holdes ude. Aflevering: `ml/aflevering/ml-rettet.docx` (Word er kilden, ingen PDF). Webserver: `ml/api/` på Google Cloud Run, koblet på appens Suggest-knap.
 
 ## Overlevering
 
