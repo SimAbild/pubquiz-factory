@@ -42,7 +42,6 @@ class QuizFeatures(BaseModel):
     price_dkk: float = Field(ge=0)
     tag_match: float = Field(ge=0, le=1)
     tag_rating: float = Field(ge=0, le=5)
-    has_wanted_tag: Literal[0, 1]
     quiz_avg_rating: float | None = Field(default=None, ge=1, le=5)
     day: Literal["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
@@ -74,9 +73,9 @@ def retrain_from_all_ratings():
         if time.time() - current["last_training"] < MIN_SECONDS_BETWEEN_TRAININGS:
             return
         current["last_training"] = time.time()
-        survey_ratings, users, quizzes = read_reference_data(DATA_FOLDER / "ratings.csv", DATA_FOLDER / "users.csv", DATA_FOLDER / "quizzes.json")
+        survey_ratings, quizzes = read_reference_data(DATA_FOLDER / "ratings.csv", DATA_FOLDER / "quizzes.json")
         all_ratings = combine_ratings(survey_ratings, firestore_service.fetch_app_ratings(), quizzes)
-        new_model, test_rows = train_new_model(build_training_table(all_ratings, users, quizzes))
+        new_model, test_rows = train_new_model(build_training_table(all_ratings, quizzes))
         is_replaced, guessing_accuracy = beats_guessing_most_frequent(new_model, test_rows)
         if is_replaced:
             firestore_service.save_model(new_model)

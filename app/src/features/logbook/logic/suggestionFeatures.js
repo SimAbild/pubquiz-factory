@@ -2,7 +2,6 @@ import {getQuizById} from '@/features/quizzes/logic/quizCatalog';
 import {calculateAverage} from '@/features/quizzes/logic/ratingStatistics';
 
 const NO_SIMILAR_RATING = 0;
-const WANTED_TAG_NOT_KNOWN = 0;
 const NO_TAGS_MATCH = 0;
 
 export function buildQuizFeatures({quiz, logs, quizzes, ratingSummaries}) {
@@ -17,7 +16,6 @@ export function buildQuizFeatures({quiz, logs, quizzes, ratingSummaries}) {
         price_dkk: quiz.priceDkk,
         tag_match: calculateTagMatch(quiz.tags, seenTags),
         tag_rating: calculateAverage(similarRatings) ?? NO_SIMILAR_RATING,
-        has_wanted_tag: WANTED_TAG_NOT_KNOWN,
         quiz_avg_rating: ratingSummaries[quiz.id]?.average ?? null,
         day: quiz.days[0],
     };
