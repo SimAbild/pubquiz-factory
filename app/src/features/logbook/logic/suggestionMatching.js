@@ -16,12 +16,16 @@ export function findBestSuggestion({logs, quizzes, skippedQuizIds}) {
         return null;
     }
     const tagPreferences = calculateTagPreferences(logs, quizzes);
-    return candidates
-        .map((quiz) => ({quiz, matchPercent: Math.round(calculateMatchScore(quiz, tagPreferences) * PERCENT)}))
-        .reduce((best, current) => (current.matchPercent > best.matchPercent ? current : best));
+    return pickBestMatch(
+        candidates.map((quiz) => ({quiz, matchPercent: Math.round(calculateMatchScore(quiz, tagPreferences) * PERCENT)})),
+    );
 }
 
-function getUntriedQuizzes(logs, quizzes, skippedQuizIds) {
+export function pickBestMatch(matches) {
+    return matches.reduce((best, current) => (current.matchPercent > best.matchPercent ? current : best));
+}
+
+export function getUntriedQuizzes(logs, quizzes, skippedQuizIds) {
     const loggedQuizIds = logs.map((log) => log.quizId);
     return quizzes.filter((quiz) => !loggedQuizIds.includes(quiz.id) && !skippedQuizIds.includes(quiz.id));
 }
