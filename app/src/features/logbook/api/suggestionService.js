@@ -1,7 +1,8 @@
 import {buildQuizFeatures} from '@/features/logbook/logic/suggestionFeatures';
 import {findBestSuggestion, getUntriedQuizzes, pickBestMatch} from '@/features/logbook/logic/suggestionMatching';
 
-const SUGGESTION_API_URL = 'https://pubquiz-ml-950421909993.europe-west1.run.app/predict';
+export const SUGGESTION_API_BASE_URL = 'https://pubquiz-ml-950421909993.europe-west1.run.app';
+const PREDICT_URL = `${SUGGESTION_API_BASE_URL}/predict`;
 const REQUEST_TIMEOUT_MS = 8000;
 const PERCENT = 100;
 
@@ -32,7 +33,7 @@ async function fetchLikeProbability(features) {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
     try {
-        const response = await fetch(SUGGESTION_API_URL, {
+        const response = await fetch(PREDICT_URL, {
             method: 'POST',
             headers: {'Content-Type': 'application/json'},
             body: JSON.stringify(features),
