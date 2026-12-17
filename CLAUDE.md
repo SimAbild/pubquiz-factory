@@ -104,9 +104,10 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - Målet er ja/nej, altså klassifikation ligesom bankkunde-eksemplet fra lektion 9.
   - Træet kan tegnes, så Simon kan vise og forklare, hvilke spørgsmål modellen stiller.
 - **Barebones (Simon, 2026-12-14):** kun det, eksamen kræver. Ingen simulerede data, baselines eller ekstra afsnit.
-- **Data:** `ml/real_ratings.csv` (15 personer × 5 quizzer) + `app/data/quizzes.json`. `ml/real_users.csv` giver featuren `priority_match`.
-- **Notebook:** `ml/quiz_recommendation.ipynb` (alt i én fil, følger Jons `XGBoost_Bank.ipynb`). Én rating = én række, features fra personens øvrige ratings. Delt på rækker med Jons `train_test_split` (Simon: notebooken skal matche Jons).
-- Testdata: tree og XGBoost 87 % accuracy, også uden `priority_match`. På main (PR #53 og #54). Aflevering: `ml/ml.md`.
+- **Data:** `ml/ratings.csv` (15 personer × 5 quizzer, senere 35 personer og 164 ratings) + `app/data/quizzes.json`. `ml/users.csv` (spørgeskemasvaret "hvad trækker mest") bruges kun i notebookens feature-test.
+- **Features (Simon, 2026-12-17):** `price_dkk`, `tag_match`, `tag_rating`, `quiz_avg_rating`, `day`. Spørgeskemasvaret `has_wanted_tag` er fjernet (appen kender det ikke, og testen viste intet bidrag). Kollaborativ filtrering ("lignende personer") er fravalgt (ikke på underviserens metodeliste).
+- **Notebook:** `ml/quiz_recommendation.ipynb` (alt i én fil, følger Jons `XGBoost_Bank.ipynb`). Én rating = én række, features fra personens øvrige ratings. Delt på rækker med Jons `train_test_split`. `quiz_avg_rating` regnes efter delingen og kun af træningsrækkerne (ellers datalæk). Afsnit 7-9: kontrol med hele personer holdt ude, "Hvad Suggest gør" (topvalg) og konklusion.
+- Resultat (35 personer): træ og XGBoost 76 % på 33 testrækker, men 64 % og 61 %, når hele personer holdes ude (gæt-hyppigste 54 %). Topvalg: modellen 52 %, højeste quizgennemsnit 59 %, tilfældig 44 %. Aflevering: `ml/aflevering/ml.docx` (Word er kilden, ingen PDF). Webserver: `ml/api/` på Google Cloud Run (`deploy.ps1`), koblet på appens Suggest-knap. **Genoptræning:** appen kalder `POST /retrain` (Firebase-login) efter en gemt log, serveren træner på alle ratings i Firestore og beholder kun modellen, hvis den slår at gætte det hyppigste. `GET /model` viser status.
 
 ## Overlevering
 
@@ -183,7 +184,7 @@ Board og PR'er: ingen åbne PR'er. Kun test-issue #19 (Stuck) er åbent.
 1. Kør notebooken i Colab (Fil → Upload notesbog).
 2. Saml de rigtige ratings (15 personer × 5 quizzer). Spørg underviseren, om metoden er godkendt.
 3. Skærmbilleder med forklaringer til Wiseflow: det tegnede træ (som ekstra afsnit kan det tegnes med `dtreeviz`, som viser fordelingen i hver node: `!pip install dtreeviz` i Colab; Simon skriver koden), dybde-sammenligningen, confusion matrices, sammenligningstabellen og anbefalingerne.
-4. Valgfrit: flere rigtige personer i `ml/real_ratings.csv`. Kør notebooken igen og ret tallene i konklusionen.
+4. Valgfrit: flere rigtige personer i `ml/ratings.csv`. Kør notebooken igen og ret tallene i konklusionen.
 5. Få anbefalingerne ud til Suggest-knappen (erstatter den midlertidige regel i `suggestionMatching.js` via `fetchSuggestion` i `app/src/features/logbook/api/suggestionService.js`). Ikke besluttet: publicér modellen på en webserver (ML-ekstraopgaven), eller kør træet i appen.
 
 **Åbne beslutninger (Simon)**

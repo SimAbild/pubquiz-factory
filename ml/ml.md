@@ -1,89 +1,37 @@
 # Machine Learning: kan brugeren lide pubquizzen?
 
-Notebook: [ml/quiz_recommendation.ipynb](../ml/quiz_recommendation.ipynb) (følger `XGBoost_Bank.ipynb` fra lektion 9).
+Afleveringen er Word-dokumentet [ml/aflevering/ml.docx](aflevering/ml.docx). Koden er notebooken [ml/quiz_recommendation.ipynb](quiz_recommendation.ipynb), som følger `XGBoost_Bank.ipynb` fra lektion 9. Webserveren ligger i [ml/api/](api/).
 
-## 1. Problemet
+## Kort fortalt
 
-Pubquiz-appen skal kunne foreslå en quiz, brugeren ikke har prøvet. Modellen gætter, om brugeren vil give en quiz 4 eller 5 ud fra brugerens andre ratings.
+Modellen gætter, om en bruger vil give en quiz 4 eller 5 (`likes_quiz`) ud fra brugerens andre ratings. Data er `ratings.csv` (først 15 personer × 5 quizzer, senere 35 personer og 164 ratings) og quizzerne fra appen.
 
-## 2. Datasættet
+Features: `tag_match`, `tag_rating`, `price_dkk`, `day` (4 kolonner) og `quiz_avg_rating`, i alt 8 kolonner. `quiz_avg_rating` er quizzens gennemsnitsrating hos de andre og regnes kun af træningsrækkerne, ellers kan modellen læse svaret ud af tallet (datalæk).
 
-15 rigtige personer har hver ratet de samme 5 quizzer (75 ratings) og svaret på, hvad der trækker dem mest til en quiz. Quizzernes tags, pris og ugedag kommer fra appen.
-
-![Data hentes og tjekkes for manglende værdier](billeder/ml-data.png)
-
-Ingen kolonner har manglende værdier.
-
-## 3. Forberedelse af data
-
-Hver rating bliver til én række. Quizzen gemmes væk, og personens andre quizzer er logbogen.
-
-| Feature | Betydning |
-|---|---|
-| `tag_match` | Andel af quizzens tags, som personen har mødt før |
-| `tag_rating` | Personens gennemsnitsrating af quizzer med samme tags |
-| `priority_match` | Har quizzen det, personen går efter (pris, præmie, tilbud)? |
-| `price_dkk`, `day` | Fra appen |
-
-`day` laves om til 0/1-kolonner med `get_dummies`. Data deles 80/20 i træning og test: 60 og 15 rækker.
-
-## 4. Decision tree
-
-Træet stiller ja/nej-spørgsmål og vælger i hver knude det spørgsmål, der giver de reneste grupper (lavest `gini`). Ja går til venstre, nej til højre.
-
-![Det trænede decision tree](billeder/ml-trae.png)
-
-Det vigtigste spørgsmål er `tag_rating` (rating af lignende). `max_depth=4` begrænser træet til 4 spørgsmål i træk.
-
-```text
-              precision    recall  f1-score   support
-           0       0.89      0.89      0.89         9
-           1       0.83      0.83      0.83         6
-    accuracy                           0.87        15
-```
-
-![Feature importance, decision tree](billeder/ml-importance-trae.png)
-
-`tag_rating` står for ca. 70 % af træets beslutninger. Pris bruges ikke.
-
-## 5. XGBoost
-
-XGBoost bygger mange små træer efter hinanden, hvor hvert nyt træ retter fejlene fra de forrige.
-
-```text
-              precision    recall  f1-score   support
-           0       1.00      0.78      0.88         9
-           1       0.75      1.00      0.86         6
-    accuracy                           0.87        15
-```
-
-![Feature importance, XGBoost, målt på gain](billeder/ml-importance-xgboost.png)
-
-Her måles, hvor meget hver feature **forbedrer** modellen. XGBoost fordeler vægten på `tag_match`, `tag_rating` og pris, hvor det enkelte træ mest bruger `tag_rating`.
-
-## 6. Evaluering
-
-Confusion matrix for XGBoost:
-
-| | Gættede nej | Gættede ja |
+| Rigtige gæt (træ / XGBoost) | 15 personer | 35 personer |
 |---|---|---|
-| **Svarede nej** | 7 | 2 |
-| **Svarede ja** | 0 | 6 |
+| Testrækker (20 % af rækkerne) | 87 % / 87 % | 76 % / 76 % |
+| Altid det hyppigste svar i testrækkerne | 60 % (nej) | 55 % (nej) |
+| Hele personer holdt ude, 30 gentagelser | 80 % / 84 % | 64 % / 61 % |
+| Altid det hyppigste svar i alle ratings | 55 % (ja) | 54 % (nej) |
 
-Modellen fandt alle 6 quizzer, personerne kunne lide, og sagde forkert ja 2 gange.
+For svaret ja (35 personer) giver confusion matrixen 10 rigtige ja, 3 falske ja, 5 oversete ja og 15 rigtige nej. Det giver precision 10/13 = 0,77, recall 10/15 = 0,67 og F1 20/28 = 0,71. Træet og XGBoost har samme rapport.
 
-![Confusion matrix, antal splits og forudsigelse af en ny quiz](billeder/ml-evaluering.png)
+Suggest skal foreslå en quiz, personen ikke har været til. Testen efterligner det: testpersonen er holdt helt ude, og features regnes af personens andre ratings, så personens egen rating bruges kun som facit. Testen er skrevet til projektet og er ikke en del af metoden fra lektion 9. Tre metoder vælger hver én quiz pr. testperson. En tilfældig quiz bruger ingen oplysninger, højeste quizgennemsnit bruger kun `quiz_avg_rating`, og XGBoost bruger alle 8 kolonner.
 
-Her tælles, hvor **mange gange** hver feature bruges til at dele. Rækkefølgen er en anden end ovenfor, fordi en feature kan bruges ofte uden at forbedre meget. f0 = `price_dkk`, f1 = `tag_match`, f2 = `tag_rating`, f3 = `priority_match`, f4–f7 = mandag, torsdag, tirsdag og onsdag.
+| Suggests topvalg: testpersoner, der kunne lide den valgte quiz | 15 personer | 35 personer |
+|---|---|---|
+| Tilfældig quiz | 56 % | 44 % |
+| Quizzen med det højeste gennemsnit | 97 % | 59 % |
+| XGBoosts topvalg | 94 % | 52 % |
 
-Til sidst forudsiger modellen en ny quiz (gratis, tirsdag, kendte tags): 1, altså at personen vil kunne lide den.
 
-## 7. Konklusion
+Modellen slår en tilfældig quiz, men ikke at vælge quizzen med det højeste gennemsnit, fordi quizzens gennemsnit er det, den bruger mest, og hver person kun har ratet 4,7 quizzer i gennemsnit.
 
-Både decision tree og XGBoost rammer 87 % (13 af 15). Tallet er sandsynligvis for pænt:
+Med 35 personer er 64 % / 61 % det ærlige tal for en ny bruger. Modellen er bedre end at gætte det samme hver gang, men målet på 80 % er ikke nået, og dens topvalg er ikke bedre end blot at vælge den mest populære quiz. Tallene med 15 personer tæller ikke, fordi alle ratede de samme 5 quizzer. Det, der mangler, er flere brugere.
 
-- De samme personer er med i både træning og test.
-- Alle har ratet de samme 5 quizzer, så `tag_rating` afslører delvist, hvilken quiz der er gemt væk. Derfor svarer træet oftest ja, når ratingen af lignende quizzer er **lav**.
-- Resultatet var det samme uden `priority_match`, så jeg kan ikke vise en effekt af den.
+## Modellen i appen
 
-En bedre model kræver flere personer og flere forskellige quizzer.
+`ml/api/main.py` (FastAPI) kører på Google Cloud Run og har `POST /predict`. Appen (`suggestionService.js`) sender features for hver quiz, brugeren ikke har prøvet, og falder tilbage til den gamle regel ved fejl.
+
+Genoptræning: når en bruger gemmer en log med en quiz, kalder appen `POST /retrain` med sit Firebase-login-token. Serveren henter alle ratings fra Firestore (`ratings`), lægger dem sammen med `ratings.csv` (ikke længere `users.csv`), træner med samme kode og opdeling (`model_training.py`) og beholder kun den nye model, hvis den slår at gætte det hyppigste svar på de samme testrækker. Modellen gemmes i Firestore (`models/suggest`), der trænes højst én gang pr. 20 sekunder, og `GET /model` viser antal rækker, accuracy og seneste genoptræning.
