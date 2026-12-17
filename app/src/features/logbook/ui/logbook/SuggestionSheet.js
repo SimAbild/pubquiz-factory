@@ -13,13 +13,23 @@ export default function SuggestionSheet({status, foundSuggestion, logCount, acti
     return (
         <BottomSheet isVisible={status !== SUGGESTION_STATUS.closed} onClose={actions.onClose}>
             {status === SUGGESTION_STATUS.notEnoughLogsForSuggestion && (
-                <NotEnoughLogsForSuggestion logCount={logCount} onLogQuiz={actions.onLogQuiz} onClose={actions.onClose} />
+                <NotEnoughLogsForSuggestion
+                    logCount={logCount}
+                    onLogQuiz={actions.onLogQuiz}
+                    onClose={actions.onClose}
+                />
             )}
             {status === SUGGESTION_STATUS.loading && <LoadingSuggestion />}
             {status === SUGGESTION_STATUS.found && (
-                <FoundSuggestion suggestion={foundSuggestion} onSeeQuiz={actions.onSeeQuiz} onShowAnotherSuggestion={actions.onShowAnotherSuggestion} />
+                <FoundSuggestion
+                    suggestion={foundSuggestion}
+                    onSeeQuiz={actions.onSeeQuiz}
+                    onShowAnotherSuggestion={actions.onShowAnotherSuggestion}
+                />
             )}
-            {status === SUGGESTION_STATUS.noSuggestionsLeft && <NoSuggestionsLeft onClose={actions.onClose} />}
+            {status === SUGGESTION_STATUS.noSuggestionsLeft && (
+                <NoSuggestionsLeft onClose={actions.onClose} />
+            )}
             {status === SUGGESTION_STATUS.error && <SuggestionError onRetry={actions.onRetrySuggestion} />}
         </BottomSheet>
     );
@@ -30,7 +40,9 @@ function NotEnoughLogsForSuggestion({logCount, onLogQuiz, onClose}) {
         <>
             <SuggestionHeading text="Suggest" />
             <SuggestionMessage text={`Log ${MIN_LOGS_FOR_SUGGESTION} quizzes to get a suggestion`} />
-            <Text style={styles.progress}>{logCount} of {MIN_LOGS_FOR_SUGGESTION} logged</Text>
+            <Text style={styles.progress}>
+                {logCount} of {MIN_LOGS_FOR_SUGGESTION} logged
+            </Text>
             <Button title="+ Log a quiz" onPress={onLogQuiz} />
             <Button title="Close" variant="secondary" onPress={onClose} />
         </>
@@ -87,7 +99,7 @@ function SuggestionError({onRetry}) {
 }
 
 function SuggestionHeading({text}) {
-    return <Text style={styles.heading}>✨  {text}</Text>;
+    return <Text style={styles.heading}>✨ {text}</Text>;
 }
 
 function SuggestionMessage({text}) {

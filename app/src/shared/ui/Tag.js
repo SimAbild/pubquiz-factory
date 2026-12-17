@@ -3,7 +3,11 @@ import {getTagColors} from '@/shared/logic/tagColors';
 
 export default function Tag({name, colors = getTagColors(name), onPress}) {
     return (
-        <Pressable style={[styles.tag, {backgroundColor: colors.background}]} onPress={onPress} disabled={!onPress}>
+        <Pressable
+            style={[styles.tag, {backgroundColor: colors.background}]}
+            onPress={onPress}
+            disabled={!onPress}
+        >
             <Text style={[styles.name, {color: colors.text}]}>{name}</Text>
         </Pressable>
     );

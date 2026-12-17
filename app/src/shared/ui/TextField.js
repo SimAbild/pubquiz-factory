@@ -6,7 +6,11 @@ export default function TextField({label, style, inputStyle, ...textInputProps})
     return (
         <View style={[styles.field, style]}>
             <FieldLabel text={label} />
-            <TextInput style={[styles.input, inputStyle]} placeholderTextColor={COLORS.mutedText} {...textInputProps} />
+            <TextInput
+                style={[styles.input, inputStyle]}
+                placeholderTextColor={COLORS.mutedText}
+                {...textInputProps}
+            />
         </View>
     );
 }

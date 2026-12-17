@@ -10,7 +10,11 @@ export default function TopFiveSheet({isVisible, logs, onClose, onPressLog}) {
         <BottomSheet isVisible={isVisible} onClose={onClose}>
             <Text style={styles.title}>Your top 5s</Text>
             <ScrollView style={styles.list} contentContainerStyle={styles.listContent}>
-                {topFiveLogs.length === 0 && <Text style={styles.empty}>No top 5 finishes yet. Log a quiz where you placed 1st to 5th.</Text>}
+                {topFiveLogs.length === 0 && (
+                    <Text style={styles.empty}>
+                        No top 5 finishes yet. Log a quiz where you placed 1st to 5th.
+                    </Text>
+                )}
                 {topFiveLogs.map((log) => (
                     <LogCard key={log.id} log={log} onPress={() => onPressLog(log.id)} />
                 ))}

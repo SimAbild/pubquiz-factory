@@ -67,16 +67,32 @@ export default function LogbookScreen() {
                 data={logs}
                 keyExtractor={(log) => log.id}
                 contentContainerStyle={styles.content}
-                ListHeaderComponent={<LogbookHeader logs={logs} onLogOut={logOut} onPressTopFive={() => setIsTopFiveVisible(true)} />}
+                ListHeaderComponent={
+                    <LogbookHeader
+                        logs={logs}
+                        onLogOut={logOut}
+                        onPressTopFive={() => setIsTopFiveVisible(true)}
+                    />
+                }
                 renderItem={({item}) => (
-                    <SwipeToDeleteRow confirmationTexts={DELETE_LOG_CONFIRMATION} onDelete={() => handleDeleteLog(item)}>
+                    <SwipeToDeleteRow
+                        confirmationTexts={DELETE_LOG_CONFIRMATION}
+                        onDelete={() => handleDeleteLog(item)}
+                    >
                         <LogCard log={item} onPress={() => router.push(getLogRoute(item.id))} />
                     </SwipeToDeleteRow>
                 )}
-                ListEmptyComponent={<Text style={styles.empty}>No quiz nights yet. Log your first one below.</Text>}
+                ListEmptyComponent={
+                    <Text style={styles.empty}>No quiz nights yet. Log your first one below.</Text>
+                }
             />
             <View style={styles.actions}>
-                <Button title="✨ Suggest" variant="accent" onPress={suggestionSheet.openSuggestion} style={styles.suggestButton} />
+                <Button
+                    title="✨ Suggest"
+                    variant="accent"
+                    onPress={suggestionSheet.openSuggestion}
+                    style={styles.suggestButton}
+                />
                 <Button title="+ Log a quiz" onPress={handleLogQuiz} style={styles.logQuizButton} />
             </View>
             <SuggestionSheet

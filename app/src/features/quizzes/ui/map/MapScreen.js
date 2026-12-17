@@ -42,7 +42,11 @@ export default function MapScreen() {
 
     return (
         <View style={styles.screen}>
-            <MapView style={StyleSheet.absoluteFill} initialRegion={COPENHAGEN_REGION} onPress={handlePressMap}>
+            <MapView
+                style={StyleSheet.absoluteFill}
+                initialRegion={COPENHAGEN_REGION}
+                onPress={handlePressMap}
+            >
                 {quizzesOnMap.map((quiz) => {
                     const isSelected = quiz.id === selectedQuizId;
                     return (
@@ -56,7 +60,11 @@ export default function MapScreen() {
                 })}
             </MapView>
             <SafeAreaView edges={['top']} style={styles.header}>
-                <MapDayHeader dayName={selectedDayName} quizCount={quizzesOnMap.length} onChangeDay={handleChangeDay} />
+                <MapDayHeader
+                    dayName={selectedDayName}
+                    quizCount={quizzesOnMap.length}
+                    onChangeDay={handleChangeDay}
+                />
             </SafeAreaView>
             {selectedQuiz && (
                 <QuizMapCard

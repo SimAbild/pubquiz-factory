@@ -5,7 +5,14 @@ import {formatQuizNameAndDays} from '@/features/quizzes/logic/quizFormatting';
 import {COLORS} from '@/shared/logic/themeConstants';
 import FieldLabel from '@/shared/ui/FieldLabel';
 
-export default function QuizField({quizzes, selectedQuiz, isNamingOwnQuiz, dropdownText, onSelectQuiz, onSelectOwnQuiz}) {
+export default function QuizField({
+    quizzes,
+    selectedQuiz,
+    isNamingOwnQuiz,
+    dropdownText,
+    onSelectQuiz,
+    onSelectOwnQuiz,
+}) {
     const [isQuizListOpen, setIsQuizListOpen] = useState(false);
     const hasChosenQuiz = Boolean(selectedQuiz) || isNamingOwnQuiz;
 
@@ -34,7 +41,11 @@ export default function QuizField({quizzes, selectedQuiz, isNamingOwnQuiz, dropd
             {isQuizListOpen && (
                 <View style={styles.list}>
                     {quizzes.map((quiz) => (
-                        <Pressable key={quiz.id} style={styles.option} onPress={() => handleSelectQuiz(quiz.id)}>
+                        <Pressable
+                            key={quiz.id}
+                            style={styles.option}
+                            onPress={() => handleSelectQuiz(quiz.id)}
+                        >
                             <Text style={styles.optionText}>{formatQuizNameAndDays(quiz)}</Text>
                         </Pressable>
                     ))}
@@ -69,7 +80,12 @@ const styles = StyleSheet.create({
         backgroundColor: COLORS.surface,
         overflow: 'hidden',
     },
-    option: {paddingVertical: 12, paddingHorizontal: 12, borderBottomWidth: 1, borderBottomColor: COLORS.divider},
+    option: {
+        paddingVertical: 12,
+        paddingHorizontal: 12,
+        borderBottomWidth: 1,
+        borderBottomColor: COLORS.divider,
+    },
     optionText: {fontSize: 15, color: COLORS.text},
     ownOptionText: {fontSize: 15, color: COLORS.primary, fontWeight: '600'},
 });

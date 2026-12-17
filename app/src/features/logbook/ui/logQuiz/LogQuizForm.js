@@ -71,8 +71,13 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
             </View>
             <View style={styles.field}>
                 <FieldLabel text="Rating" />
-                <StarRatingPicker rating={fields.rating} onChangeRating={(rating) => changeField('rating', rating)} />
-                {!logQuizForm.isNamingOwnQuiz && <Text style={styles.hint}>Your rating counts towards the quiz’s average.</Text>}
+                <StarRatingPicker
+                    rating={fields.rating}
+                    onChangeRating={(rating) => changeField('rating', rating)}
+                />
+                {!logQuizForm.isNamingOwnQuiz && (
+                    <Text style={styles.hint}>Your rating counts towards the quiz’s average.</Text>
+                )}
             </View>
             <TextField
                 label="Review (optional)"
@@ -91,7 +96,11 @@ export default function LogQuizForm({userId, initialQuizId, onSaved}) {
                 onRemovePhoto={logQuizForm.removePickedPhoto}
             />
             {logQuizForm.error && <Text style={styles.error}>{logQuizForm.error}</Text>}
-            <Button title={logQuizForm.isSaving ? 'Saving…' : 'Save to logbook'} onPress={logQuizForm.validateAndSaveLog} isDisabled={logQuizForm.isSaving || logQuizForm.isPickingPhotos} />
+            <Button
+                title={logQuizForm.isSaving ? 'Saving…' : 'Save to logbook'}
+                onPress={logQuizForm.validateAndSaveLog}
+                isDisabled={logQuizForm.isSaving || logQuizForm.isPickingPhotos}
+            />
         </ScrollView>
     );
 }

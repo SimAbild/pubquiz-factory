@@ -18,7 +18,9 @@ export default function CalendarDayRow({dayName, date, quizzes, ratingSummaries,
     return (
         <View style={styles.day}>
             <View style={[styles.dateBadge, isToday && styles.todayBadge]}>
-                <Text style={[styles.weekday, isToday && styles.todayText]}>{formatShortDayName(dayName)}</Text>
+                <Text style={[styles.weekday, isToday && styles.todayText]}>
+                    {formatShortDayName(dayName)}
+                </Text>
                 <Text style={[styles.dayNumber, isToday && styles.todayText]}>{date.getDate()}</Text>
             </View>
             <View style={styles.quizzes}>
@@ -26,7 +28,9 @@ export default function CalendarDayRow({dayName, date, quizzes, ratingSummaries,
                 {quizzesShown.map((quiz) => (
                     <Pressable key={quiz.id} style={styles.quizRow} onPress={() => onPressQuiz(quiz.id)}>
                         <Text style={styles.time}>{formatStartTime(quiz.startTime)}</Text>
-                        <Text style={styles.title} numberOfLines={1}>{getQuizTitle(quiz)}</Text>
+                        <Text style={styles.title} numberOfLines={1}>
+                            {getQuizTitle(quiz)}
+                        </Text>
                         <AverageRatingText summary={ratingSummaries[quiz.id]} />
                         <Text style={styles.price}>{formatPrice(quiz.priceDkk)}</Text>
                     </Pressable>
