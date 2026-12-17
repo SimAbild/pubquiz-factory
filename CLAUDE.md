@@ -117,7 +117,7 @@ Seneste session: 2026-12-17. **Fabrikken ✅ og ML ✅** (Simon, 17/12: begge f�
 
 1. **Vejledningen er holdt ✅:** hvert punkt afleveres for sig (se nedenfor). AI må gerne have formuleret prompten (bekræftet).
 2. **AI Agenter, upload i Wiseflow:** de fem PDF'er og teksten i `factory/aflevering/ai-agenter/`.
-3. **Mobile, det sidste praktiske:** telefontest (`npx expo start -c` i `app/`), skærmbilleder i `app/aflevering/billeder/mobile/`, `app/aflevering/mobile.md`. Ca. 60 min.
+3. **Mobile ✅ (17/12):** Word-dokumentet `app/aflevering/mobile.docx` (11 sider, 8 features med skærmbillede, kodeudsnit og forklaring) er lavet. Simon eksporterer selv PDF'en og uploader.
 4. **ML:** Simon læser `ml/ml.md`, tjekker formatkravet i Wiseflow, uploader. Spørgeskemaet har svarfrist i dag kl. 18. Ca. 30 min.
 5. **Forståelse:** Simon læser `docs/claude/fabrikken-under-motorhjelmen.html` (start med flowet og tilstandene, åbn nodekortene ét ad gangen) og svarer på "Prøv selv"-spørgsmålene. Derefter "lektion 3" i `docs/claude/roede-traad/`.
 
@@ -134,7 +134,7 @@ AI Agenter er på main (PR #58, 16/12): `factory/aflevering/ai-agenter/` med Wis
 | Tir 15 | **Alt det praktiske.** Gjort: Mobile-kode (PR #55–#57), AI-rapportens udkast og reader-test, omdøbning til Flyt kort. Resten flyttet til ons 16 (se ovenfor) |
 | Ons 16, tor 17, fre 18 morgen | **Forståelse:** Simon skal kunne forklare, hvad der er lavet, og den røde tråd i alle tre fag. Onsdag er der også vejledning i AI Agenter |
 
-- **Mobile (start her):** koden er merget (PR #55–#57: fejlbeskeder, Top 5s, kalender pr. måned, Save spærret under billedvælgeren). **Mangler:** telefontest (`npx expo start -c`), skærmbilleder i `app/aflevering/billeder/mobile/` og `app/aflevering/mobile.md` (`app/aflevering/mobile.html` ligger ukommitteret).
+- **Mobile ✅:** koden er merget (PR #55–#57), og `app/aflevering/mobile.docx` er lavet (kodeudsnittene er hentet ordret fra filerne med et script). Simon eksporterer selv PDF'en. `useLogQuizForm` (111 linjer) kan deles senere og står i dokumentet under Videre arbejde.
 - **AI-rapporten ✅ (16/12):** kun PDF'en afleveres (`factory/aflevering/ai-agenter/6-rapport.pdf`, 5 sider). Den laves fra Word-filen `factory/aflevering/pubquiz-ai-rapport.docx` (Gem som PDF), plus link til det offentlige repo. Skrivestilen står i skill'en `dansk-rapportskrivning`. Det personlige forklaringsdokument `docs/claude/fabrikken-under-motorhjelmen.html` viser stadig det gamle Refine.
 - **ML, resten:** Simon retter selv i Word/PDF og uploader i Wiseflow. Spørgeskemaet er valgfrit (svarfrist ons 16/12 kl. 18, Simon retter selv formularen). Træet i Suggest er **ikke** besluttet (anbefaling: spring over).
 - **Fredag:** oprydning i repoet efter planen. `ml/ml.md` bruger `ml/billeder/`.
