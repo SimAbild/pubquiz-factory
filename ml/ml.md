@@ -1,6 +1,6 @@
 # Machine Learning: kan brugeren lide pubquizzen?
 
-Afleveringen er Word-dokumentet [ml/aflevering/ml-rettet.docx](aflevering/ml-rettet.docx). Koden er notebooken [ml/quiz_recommendation.ipynb](quiz_recommendation.ipynb), som følger `XGBoost_Bank.ipynb` fra lektion 9. Webserveren ligger i [ml/api/](api/).
+Afleveringen er Word-dokumentet [ml/aflevering/ml.docx](aflevering/ml.docx). Koden er notebooken [ml/quiz_recommendation.ipynb](quiz_recommendation.ipynb), som følger `XGBoost_Bank.ipynb` fra lektion 9. Webserveren ligger i [ml/api/](api/).
 
 ## Kort fortalt
 
