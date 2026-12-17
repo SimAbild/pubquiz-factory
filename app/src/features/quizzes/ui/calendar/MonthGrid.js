@@ -10,7 +10,9 @@ export default function MonthGrid({weeks, selectedDate, hasQuizOnDate, onSelectD
         <View style={styles.grid}>
             <View style={styles.week}>
                 {WEEK_DAY_NAMES.map((dayName) => (
-                    <Text key={dayName} style={styles.weekdayLabel}>{formatShortDayName(dayName).slice(0, WEEKDAY_LABEL_LENGTH)}</Text>
+                    <Text key={dayName} style={styles.weekdayLabel}>
+                        {formatShortDayName(dayName).slice(0, WEEKDAY_LABEL_LENGTH)}
+                    </Text>
                 ))}
             </View>
             {weeks.map((week) => (
@@ -36,7 +38,9 @@ function DayCell({date, isInMonth, isSelected, isToday, hasQuiz, onPress}) {
     const isPast = isBeforeToday(date);
     return (
         <Pressable style={styles.cell} onPress={onPress}>
-            <View style={[styles.dayCircle, isToday && styles.todayCircle, isSelected && styles.selectedCircle]}>
+            <View
+                style={[styles.dayCircle, isToday && styles.todayCircle, isSelected && styles.selectedCircle]}
+            >
                 <Text
                     style={[
                         styles.dayNumber,

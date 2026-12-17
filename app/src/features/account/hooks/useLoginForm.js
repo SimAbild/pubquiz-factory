@@ -20,9 +20,20 @@ export default function useLoginForm() {
             await authenticate(email, password);
         } catch (authError) {
             console.warn('Could not log in or create account', authError);
-            setError(isCreatingAccount ? getCreateAccountErrorMessage(authError) : getLogInErrorMessage(authError));
+            setError(
+                isCreatingAccount ? getCreateAccountErrorMessage(authError) : getLogInErrorMessage(authError),
+            );
         }
     }
 
-    return {email, setEmail, password, setPassword, error, isCreatingAccount, toggleCreatingAccount, logInOrCreateAccount};
+    return {
+        email,
+        setEmail,
+        password,
+        setPassword,
+        error,
+        isCreatingAccount,
+        toggleCreatingAccount,
+        logInOrCreateAccount,
+    };
 }

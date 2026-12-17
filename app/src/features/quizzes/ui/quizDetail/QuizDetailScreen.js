@@ -37,7 +37,10 @@ export default function QuizDetailScreen() {
                 <QuizInfoBoxes quiz={quiz} />
             </ScrollView>
             <View style={styles.actions}>
-                <QuizActionButtons quiz={quiz} onPressReviews={() => router.push(getQuizReviewsRoute(quiz.id))} />
+                <QuizActionButtons
+                    quiz={quiz}
+                    onPressReviews={() => router.push(getQuizReviewsRoute(quiz.id))}
+                />
             </View>
         </View>
     );

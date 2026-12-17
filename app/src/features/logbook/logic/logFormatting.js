@@ -7,7 +7,7 @@ const TEENS_WITH_TH = [11, 12, 13];
 
 const SAVE_ERROR_MESSAGES = {
     'permission-denied': 'The logbook refused the log (permission-denied). Try logging out and in again.',
-    'unavailable': 'No connection to the logbook. Check your internet and try again.',
+    unavailable: 'No connection to the logbook. Check your internet and try again.',
 };
 
 const PHOTO_ERROR_MESSAGES = {
@@ -29,7 +29,10 @@ export function formatQuizDropdownText(selectedQuiz, isNamingOwnQuiz) {
 }
 
 export function getSaveErrorMessage(error) {
-    return SAVE_ERROR_MESSAGES[error.code] ?? `Could not save the quiz (${error.code ?? error.message}). Try again.`;
+    return (
+        SAVE_ERROR_MESSAGES[error.code] ??
+        `Could not save the quiz (${error.code ?? error.message}). Try again.`
+    );
 }
 
 export function getPhotoErrorMessage(error) {
@@ -37,6 +40,6 @@ export function getPhotoErrorMessage(error) {
 }
 
 function formatOrdinal(number) {
-    const suffix = TEENS_WITH_TH.includes(number % 100) ? 'th' : ORDINAL_SUFFIXES[number % 10] ?? 'th';
+    const suffix = TEENS_WITH_TH.includes(number % 100) ? 'th' : (ORDINAL_SUFFIXES[number % 10] ?? 'th');
     return `${number}${suffix}`;
 }

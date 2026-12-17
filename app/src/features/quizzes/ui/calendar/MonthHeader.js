@@ -10,7 +10,11 @@ export default function MonthHeader({visibleMonth, isPreviousDisabled, onPreviou
     return (
         <Card style={styles.header}>
             <Pressable onPress={onPrevious} disabled={isPreviousDisabled} accessibilityLabel="Previous month">
-                <Ionicons name="chevron-back" size={ARROW_SIZE} color={isPreviousDisabled ? COLORS.border : COLORS.primary} />
+                <Ionicons
+                    name="chevron-back"
+                    size={ARROW_SIZE}
+                    color={isPreviousDisabled ? COLORS.border : COLORS.primary}
+                />
             </Pressable>
             <Text style={styles.month}>{formatMonthAndYear(visibleMonth)}</Text>
             <Pressable onPress={onNext} accessibilityLabel="Next month">
@@ -21,6 +25,11 @@ export default function MonthHeader({visibleMonth, isPreviousDisabled, onPreviou
 }
 
 const styles = StyleSheet.create({
-    header: {flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingVertical: 12},
+    header: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        paddingVertical: 12,
+    },
     month: {fontSize: 16, fontWeight: '600', color: COLORS.text},
 });

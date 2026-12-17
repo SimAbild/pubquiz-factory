@@ -8,7 +8,12 @@ import useRatings from '@/features/quizzes/hooks/useRatings';
 import CalendarDayRow from '@/features/quizzes/ui/calendar/CalendarDayRow';
 import MonthGrid from '@/features/quizzes/ui/calendar/MonthGrid';
 import MonthHeader from '@/features/quizzes/ui/calendar/MonthHeader';
-import {addMonths, getDefaultSelectedDate, getFirstDayOfMonth, getMonthWeeks} from '@/shared/logic/monthDates';
+import {
+    addMonths,
+    getDefaultSelectedDate,
+    getFirstDayOfMonth,
+    getMonthWeeks,
+} from '@/shared/logic/monthDates';
 import {getDayName, isSameDay} from '@/shared/logic/weekDates';
 import {getQuizRoute} from '@/shared/logic/routes';
 import {SCREEN_PADDING} from '@/shared/logic/themeConstants';

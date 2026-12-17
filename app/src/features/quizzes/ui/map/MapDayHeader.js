@@ -12,14 +12,20 @@ const ARROW_SIZE = 20;
 export default function MapDayHeader({dayName, quizCount, onChangeDay}) {
     return (
         <Card style={styles.header}>
-            <Pressable onPress={() => onChangeDay(getNeighbourDayName(dayName, PREVIOUS_DAY_STEP))} accessibilityLabel="Previous day">
+            <Pressable
+                onPress={() => onChangeDay(getNeighbourDayName(dayName, PREVIOUS_DAY_STEP))}
+                accessibilityLabel="Previous day"
+            >
                 <Ionicons name="chevron-back" size={ARROW_SIZE} color={COLORS.primary} />
             </Pressable>
             <View style={styles.texts}>
                 <Text style={styles.day}>{dayName}</Text>
                 <Text style={styles.count}>{formatQuizCount(quizCount)} on the map</Text>
             </View>
-            <Pressable onPress={() => onChangeDay(getNeighbourDayName(dayName, NEXT_DAY_STEP))} accessibilityLabel="Next day">
+            <Pressable
+                onPress={() => onChangeDay(getNeighbourDayName(dayName, NEXT_DAY_STEP))}
+                accessibilityLabel="Next day"
+            >
                 <Ionicons name="chevron-forward" size={ARROW_SIZE} color={COLORS.primary} />
             </Pressable>
         </Card>

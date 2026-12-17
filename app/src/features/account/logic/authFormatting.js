@@ -14,9 +14,14 @@ const CREATE_ACCOUNT_ERROR_MESSAGES = {
 };
 
 export function getLogInErrorMessage(error) {
-    return LOG_IN_ERROR_MESSAGES[error.code] ?? `Could not log in (${error.code ?? error.message}). Try again`;
+    return (
+        LOG_IN_ERROR_MESSAGES[error.code] ?? `Could not log in (${error.code ?? error.message}). Try again`
+    );
 }
 
 export function getCreateAccountErrorMessage(error) {
-    return CREATE_ACCOUNT_ERROR_MESSAGES[error.code] ?? `Could not create the account (${error.code ?? error.message}). Try again`;
+    return (
+        CREATE_ACCOUNT_ERROR_MESSAGES[error.code] ??
+        `Could not create the account (${error.code ?? error.message}). Try again`
+    );
 }

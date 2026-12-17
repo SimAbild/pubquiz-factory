@@ -10,6 +10,8 @@ Eksamensprojekt i tre valgfag.
 
 Alt ligger i [app/](app/), også hvordan appen åbnes.
 
+Afleveringen (skærmbilleder, kode og forklaring af de primære features) er [mobile.docx](app/aflevering/mobile.docx).
+
 ## Machine Learning
 
 Alt ligger i [ml/](ml/). Start med [ml.md](ml/ml.md).

@@ -17,7 +17,10 @@ export default function LogCard({log, onPress}) {
             <View style={styles.row}>
                 <View style={styles.teamRow}>
                     {log.placement !== null && (
-                        <Tag name={`${formatPlacement(log.placement)} place`} colors={getPlacementColors(log.placement)} />
+                        <Tag
+                            name={`${formatPlacement(log.placement)} place`}
+                            colors={getPlacementColors(log.placement)}
+                        />
                     )}
                     <Text style={styles.team}>{log.teamName}</Text>
                 </View>

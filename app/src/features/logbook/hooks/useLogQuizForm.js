@@ -1,6 +1,10 @@
 import {useRef, useState} from 'react';
 import {buildLogFromFormFields, getLogValidationError} from '@/features/logbook/logic/logForm';
-import {formatQuizDropdownText, getPhotoErrorMessage, getSaveErrorMessage} from '@/features/logbook/logic/logFormatting';
+import {
+    formatQuizDropdownText,
+    getPhotoErrorMessage,
+    getSaveErrorMessage,
+} from '@/features/logbook/logic/logFormatting';
 import {generateNewLogId, saveLogAndRating} from '@/features/logbook/api/logService';
 import {requestModelRetraining} from '@/features/logbook/api/modelTrainingService';
 import {pickPhotos, uploadLogPhotos} from '@/features/logbook/api/photoService';

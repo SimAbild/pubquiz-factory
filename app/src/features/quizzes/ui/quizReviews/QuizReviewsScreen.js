@@ -2,7 +2,11 @@ import {FlatList, StyleSheet, Text, View} from 'react-native';
 import {router, useLocalSearchParams} from 'expo-router';
 import useSignedInUser from '@/features/account/hooks/useSignedInUser';
 import {deleteLogWithRatingAndPhotos} from '@/features/logbook/api/logService';
-import {getRatingsForQuizNewestFirst, getRatingsWithReview, isWrittenBy} from '@/features/quizzes/logic/ratingCatalog';
+import {
+    getRatingsForQuizNewestFirst,
+    getRatingsWithReview,
+    isWrittenBy,
+} from '@/features/quizzes/logic/ratingCatalog';
 import {formatRatingCount} from '@/features/quizzes/logic/ratingFormatting';
 import {summarizeRatings} from '@/features/quizzes/logic/ratingStatistics';
 import useRatings from '@/features/quizzes/hooks/useRatings';
@@ -16,7 +20,8 @@ import SwipeToDeleteRow from '@/shared/ui/SwipeToDeleteRow';
 
 const DELETE_REVIEW_CONFIRMATION = {
     title: 'Delete your review?',
-    message: 'Your review belongs to a log in your logbook. The whole log, its rating and photos are deleted. This cannot be undone.',
+    message:
+        'Your review belongs to a log in your logbook. The whole log, its rating and photos are deleted. This cannot be undone.',
 };
 
 export default function QuizReviewsScreen() {
@@ -37,7 +42,10 @@ export default function QuizReviewsScreen() {
             return reviewCard;
         }
         return (
-            <SwipeToDeleteRow confirmationTexts={DELETE_REVIEW_CONFIRMATION} onDelete={() => handleDeleteReviewAndItsLog(item)}>
+            <SwipeToDeleteRow
+                confirmationTexts={DELETE_REVIEW_CONFIRMATION}
+                onDelete={() => handleDeleteReviewAndItsLog(item)}
+            >
                 {reviewCard}
             </SwipeToDeleteRow>
         );
@@ -59,7 +67,9 @@ export default function QuizReviewsScreen() {
                     </View>
                 }
                 renderItem={renderReview}
-                ListEmptyComponent={<Text style={styles.empty}>No reviews yet. Be the first to write one.</Text>}
+                ListEmptyComponent={
+                    <Text style={styles.empty}>No reviews yet. Be the first to write one.</Text>
+                }
             />
             <View style={styles.footer}>
                 <Button title="Write a review" onPress={() => router.push(getLogQuizRouteForQuiz(id))} />

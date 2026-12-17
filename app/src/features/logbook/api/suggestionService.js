@@ -1,5 +1,9 @@
 import {buildQuizFeatures} from '@/features/logbook/logic/suggestionFeatures';
-import {findBestSuggestion, getUntriedQuizzes, pickBestMatch} from '@/features/logbook/logic/suggestionMatching';
+import {
+    findBestSuggestion,
+    getUntriedQuizzes,
+    pickBestMatch,
+} from '@/features/logbook/logic/suggestionMatching';
 
 export const SUGGESTION_API_BASE_URL = 'https://pubquiz-ml-950421909993.europe-west1.run.app';
 const PREDICT_URL = `${SUGGESTION_API_BASE_URL}/predict`;
@@ -22,7 +26,9 @@ async function findBestSuggestionWithModel({logs, quizzes, skippedQuizIds, ratin
     }
     const matches = await Promise.all(
         candidates.map(async (quiz) => {
-            const probability = await fetchLikeProbability(buildQuizFeatures({quiz, logs, quizzes, ratingSummaries}));
+            const probability = await fetchLikeProbability(
+                buildQuizFeatures({quiz, logs, quizzes, ratingSummaries}),
+            );
             return {quiz, matchPercent: Math.round(probability * PERCENT)};
         }),
     );

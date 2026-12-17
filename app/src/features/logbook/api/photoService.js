@@ -1,9 +1,5 @@
 import {deleteObject, getDownloadURL, listAll, ref, uploadBytes} from 'firebase/storage';
-import {
-    launchCameraAsync,
-    launchImageLibraryAsync,
-    requestCameraPermissionsAsync,
-} from 'expo-image-picker';
+import {launchCameraAsync, launchImageLibraryAsync, requestCameraPermissionsAsync} from 'expo-image-picker';
 import {CAMERA_PERMISSION_DENIED_CODE, PHOTO_SOURCES} from '@/features/logbook/logic/logbookConstants';
 import {LOGS_COLLECTION, storage, USERS_COLLECTION} from '@/shared/api/firebaseService';
 
@@ -43,7 +39,11 @@ async function askPermissionAndTakePhoto() {
 }
 
 function choosePhotosFromLibrary() {
-    return launchImageLibraryAsync({mediaTypes: ['images'], quality: PHOTO_QUALITY, allowsMultipleSelection: true});
+    return launchImageLibraryAsync({
+        mediaTypes: ['images'],
+        quality: PHOTO_QUALITY,
+        allowsMultipleSelection: true,
+    });
 }
 
 async function uploadLogPhoto(photosRef, imageUri, index) {
