@@ -104,9 +104,9 @@ Simons generelle regler: @docs/claude/simon-guidelines.md
   - Målet er ja/nej, altså klassifikation ligesom bankkunde-eksemplet fra lektion 9.
   - Træet kan tegnes, så Simon kan vise og forklare, hvilke spørgsmål modellen stiller.
 - **Barebones (Simon, 2026-12-14):** kun det, eksamen kræver. Ingen simulerede data, baselines eller ekstra afsnit.
-- **Data:** `ml/real_ratings.csv` (15 personer × 5 quizzer) + `app/data/quizzes.json`. `ml/real_users.csv` giver featuren `priority_match`.
+- **Data:** `ml/ratings.csv` (15 personer × 5 quizzer) + `app/data/quizzes.json`. `ml/users.csv` giver featuren `has_wanted_tag`.
 - **Notebook:** `ml/quiz_recommendation.ipynb` (alt i én fil, følger Jons `XGBoost_Bank.ipynb`). Én rating = én række, features fra personens øvrige ratings. Delt på rækker med Jons `train_test_split` (Simon: notebooken skal matche Jons).
-- Testdata: tree og XGBoost 87 % accuracy, også uden `priority_match`. På main (PR #53 og #54). Aflevering: `ml/ml.md`.
+- Testdata: tree og XGBoost 87 % accuracy, også uden `has_wanted_tag`. På main (PR #53 og #54). Aflevering: `ml/ml.md`.
 
 ## Overlevering
 
@@ -183,7 +183,7 @@ Board og PR'er: ingen åbne PR'er. Kun test-issue #19 (Stuck) er åbent.
 1. Kør notebooken i Colab (Fil → Upload notesbog).
 2. Saml de rigtige ratings (15 personer × 5 quizzer). Spørg underviseren, om metoden er godkendt.
 3. Skærmbilleder med forklaringer til Wiseflow: det tegnede træ (som ekstra afsnit kan det tegnes med `dtreeviz`, som viser fordelingen i hver node: `!pip install dtreeviz` i Colab; Simon skriver koden), dybde-sammenligningen, confusion matrices, sammenligningstabellen og anbefalingerne.
-4. Valgfrit: flere rigtige personer i `ml/real_ratings.csv`. Kør notebooken igen og ret tallene i konklusionen.
+4. Valgfrit: flere rigtige personer i `ml/ratings.csv`. Kør notebooken igen og ret tallene i konklusionen.
 5. Få anbefalingerne ud til Suggest-knappen (erstatter den midlertidige regel i `suggestionMatching.js` via `fetchSuggestion` i `app/src/features/logbook/api/suggestionService.js`). Ikke besluttet: publicér modellen på en webserver (ML-ekstraopgaven), eller kør træet i appen.
 
 **Åbne beslutninger (Simon)**

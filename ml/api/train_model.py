@@ -11,8 +11,8 @@ MODEL_FILE = Path(__file__).resolve().parent / "model.joblib"
 LIKED_RATING = 4
 WANTED_TAGS = {"price": "Free", "prize": "Prize", "deal": "Deal"}
 
-ratings = pd.read_csv(ML_FOLDER / "real_ratings.csv")
-users = pd.read_csv(ML_FOLDER / "real_users.csv").set_index("person_id")
+ratings = pd.read_csv(ML_FOLDER / "ratings.csv")
+users = pd.read_csv(ML_FOLDER / "users.csv").set_index("person_id")
 quizzes = pd.read_json(QUIZZES_FILE).set_index("id")
 
 

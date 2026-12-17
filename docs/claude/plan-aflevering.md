@@ -43,7 +43,7 @@ Går forud for tabellen ovenfor. Indholdet i afsnittene nedenfor gælder stadig.
 **Mobile:** skærmbilleder af kode og app + forklaring af det vigtigste. Må ligge på GitHub. Appen virker, afleveringsdokumentet mangler.
 
 ## Mandag først: ting med ventetid (du, 30 min)
-1. ~~Ratings fra 15 personer~~ ✅ ligger i `ml/real_ratings.csv`.
+1. ~~Ratings fra 15 personer~~ ✅ ligger i `ml/ratings.csv`.
 2. Spørg underviserne: ML: er decision tree/XGBoost godkendt? AI: tæller GitHub Actions som "runner"?
 3. Tjek i Wiseflow: én samlet aflevering eller én pr. fag?
 
@@ -84,12 +84,12 @@ quizzes.json → simulate_data.py → CSV → notebook (træet) → suggestionTr
 ```
 
 1. **Claude (2 t):** `ml/simulate_data.py`: nyt mål `likes_quiz` i stedet for `attends_next_month`, og fjern `No sign-up`. Én quiz gemmes væk ad gangen, så træet ikke ser svaret. Lav CSV'en igen (med Farfars' præmie og #33), og push den, så Colab kan hente den.
-2. **Claude (2 t):** notebooken: samme metode som lektion 9 med det nye mål. Test træet på de 15 rigtige personer (`ml/real_ratings.csv`, 75 rækker: de 4 andre quizzer er "logbogen"). Sammenlign med "højest ratede quiz". `dtreeviz`-træ, hvis der er tid.
+2. **Claude (2 t):** notebooken: samme metode som lektion 9 med det nye mål. Test træet på de 15 rigtige personer (`ml/ratings.csv`, 75 rækker: de 4 andre quizzer er "logbogen"). Sammenlign med "højest ratede quiz". `dtreeviz`-træ, hvis der er tid.
 3. **Claude (2 t):** notebooken gemmer træet som `app/data/suggestionTree.json`. En lille funktion i appen går ned gennem træet og erstatter den midlertidige regel i `suggestionMatching.js`.
 4. **Du (30 min):** kør notebooken i Colab, gem med output, og tryk Suggest på telefonen.
 5. **Claude + du (3 t):** `ml/ml.md` med skærmbilleder og forklaringer: problem, data (**simuleret** til træning, **15 rigtige personer** til test), træet, dybde, confusion matrix, anbefalinger og hvad der kræves mere (flere personer, rigtige logbøger over flere måneder).
 
-Fravalgt: webserver. "Hvad betyder mest?" (`ml/real_users.csv`) bruges ikke som feature, for appen spørger ikke om det.
+Fravalgt: webserver. "Hvad betyder mest?" (`ml/users.csv`) bruges ikke som feature, for appen spørger ikke om det.
 
 ## Torsdag: Mobile
 1. **Claude (3 t):** ny branch.
