@@ -117,7 +117,7 @@ Seneste session: 2026-12-17. **Fabrikken ✅ og ML ✅** (Simon, 17/12: begge f�
 
 1. **Vejledningen er holdt ✅:** hvert punkt afleveres for sig (se nedenfor). AI må gerne have formuleret prompten (bekræftet).
 2. **AI Agenter, upload i Wiseflow:** de fem PDF'er og teksten i `factory/aflevering/ai-agenter/`.
-3. **Mobile ✅ (17/12):** Word-dokumentet `app/aflevering/mobile.docx` (11 sider, 8 features med skærmbillede, kodeudsnit og forklaring) er lavet. Simon eksporterer selv PDF'en og uploader.
+3. **Mobile ✅ (17/12):** Word-dokumentet `app/aflevering/mobile.docx` (11 sider, 8 features med skærmbillede, UI-kode, logik og forklaring) er lavet. Simon eksporterer selv PDF'en og uploader.
 4. **ML:** Simon læser `ml/ml.md`, tjekker formatkravet i Wiseflow, uploader. Spørgeskemaet har svarfrist i dag kl. 18. Ca. 30 min.
 5. **Forståelse:** Simon læser `docs/claude/fabrikken-under-motorhjelmen.html` (start med flowet og tilstandene, åbn nodekortene ét ad gangen) og svarer på "Prøv selv"-spørgsmålene. Derefter "lektion 3" i `docs/claude/roede-traad/`.
 
