@@ -3,17 +3,15 @@ import xgboost as xgb
 from sklearn.model_selection import train_test_split
 
 LIKED_RATING = 4
-WANTED_TAGS = {"price": "Free", "prize": "Prize", "deal": "Deal"}
 TEST_SIZE = 0.2
 RANDOM_STATE = 42
-BASE_FEATURES = ["price_dkk", "tag_match", "tag_rating", "has_wanted_tag", "quiz_avg_rating"]
+BASE_FEATURES = ["price_dkk", "tag_match", "tag_rating", "quiz_avg_rating"]
 
 
-def read_reference_data(ratings_file, users_file, quizzes_file):
+def read_reference_data(ratings_file, quizzes_file):
     ratings = pd.read_csv(ratings_file)
-    users = pd.read_csv(users_file).set_index("person_id")
     quizzes = pd.read_json(quizzes_file).set_index("id")
-    return ratings, users, quizzes
+    return ratings, quizzes
 
 
 def combine_ratings(survey_ratings, app_ratings, quizzes):
@@ -21,12 +19,12 @@ def combine_ratings(survey_ratings, app_ratings, quizzes):
     return all_ratings[all_ratings["quiz_id"].isin(quizzes.index)].reset_index(drop=True)
 
 
-def build_training_table(ratings, users, quizzes):
-    rows = [build_row(rating, ratings, users, quizzes) for _, rating in ratings.iterrows()]
+def build_training_table(ratings, quizzes):
+    rows = [build_row(rating, ratings, quizzes) for _, rating in ratings.iterrows()]
     return pd.get_dummies(pd.DataFrame(rows), columns=["day"], dtype=int)
 
 
-def build_row(rating, ratings, users, quizzes):
+def build_row(rating, ratings, quizzes):
     is_same_person = ratings["person_id"] == rating["person_id"]
     logbook = ratings[is_same_person & (ratings["quiz_id"] != rating["quiz_id"])]
     quiz = quizzes.loc[rating["quiz_id"]]
@@ -41,15 +39,8 @@ def build_row(rating, ratings, users, quizzes):
         "price_dkk": quiz["priceDkk"],
         "tag_match": len(quiz_tags & seen_tags) / len(quiz_tags),
         "tag_rating": similar_ratings.mean() if len(similar_ratings) else 0,
-        "has_wanted_tag": int(find_wanted_tag(rating["person_id"], users) in quiz_tags),
         "likes_quiz": int(rating["rating"] >= LIKED_RATING),
     }
-
-
-def find_wanted_tag(person_id, users):
-    if person_id not in users.index:
-        return None
-    return WANTED_TAGS.get(users.loc[person_id, "matters_most"])
 
 
 def split_with_quiz_average(table):
