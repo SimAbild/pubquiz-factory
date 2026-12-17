@@ -10,7 +10,7 @@ Eksamensprojekt i tre valgfag.
 
 Alt ligger i [app/](app/), også hvordan appen åbnes.
 
-Afleveringen (skærmbilleder, kode og forklaring af de primære features) er [mobile.docx](app/aflevering/mobile.docx).
+Afleveringen (skærmbilleder og kode for de primære features) er [Mobile Dev Aflevering.pdf](app/aflevering/Mobile%20Dev%20Aflevering.pdf). Word-filen den er lavet fra er [mobile.docx](app/aflevering/mobile.docx).
 
 ## Machine Learning
 
