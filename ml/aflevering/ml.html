@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="da"><head><meta charset="utf-8"><title>Machine Learning</title><style>@page{size:A4;margin:14mm}body{font-family:Segoe UI,Arial,sans-serif;font-size:11.5pt;color:#222;line-height:1.4}
+section{page-break-after:always}section:last-child{page-break-after:auto}h1{font-size:24pt;margin:0 0 4px}h2{font-size:17pt;border-bottom:2px solid #3b82f6;padding-bottom:4px}
+h3{margin:14px 0 4px}.sub{color:#555;margin-top:0}img{max-width:100%}pre{background:#f4f4f6;border:1px solid #ddd;border-radius:6px;padding:8px;font-size:7.6pt;line-height:1.25;white-space:pre-wrap}
+table{border-collapse:collapse;margin:8px 0}td,th{border:1px solid #bbb;padding:4px 10px;text-align:left}th{background:#eef3ff}
+.two{display:flex;gap:10px}.two>*{flex:1}figure{margin:0}figcaption{text-align:center;font-weight:600;color:#444}code{background:#eef;padding:0 3px}</style></head><body><section class="cover"><h1>Machine Learning: kan brugeren lide pubquizzen?</h1>
+<p class="sub">Decision tree og XGBoost til Suggest-knappen i Pubquiz CPH-appen</p>
+<h3>Hvad jeg har gjort</h3>
+<ol><li>Samlet ratings fra rigtige personer: først 15, senere 35 (164 ratings).</li>
+<li>Gjort hver rating til en række med 5 features (tag-match, rating af lignende quizzer, pris, ugedag, det personen går efter).</li>
+<li>Trænet et decision tree og XGBoost med samme kode som i lektion 9 (bankkunde-eksemplet).</li>
+<li>Kørt alt to gange: med 15 personer og med 35 personer, og sammenlignet.</li></ol>
+<h3>De vigtigste tal</h3>
+<table><tr><th></th><th>15 personer</th><th>35 personer</th></tr>
+<tr><td>Testrækker</td><td>15</td><td>33</td></tr>
+<tr><td>Decision tree</td><td>87 %</td><td>58 %</td></tr>
+<tr><td>XGBoost</td><td>87 %</td><td>64 %</td></tr>
+<tr><td>Gæt altid det hyppigste</td><td>60 %</td><td>55 %</td></tr></table>
+<h3>Hvad jeg har lært</h3>
+<ul><li>De 87 % var for pæne. Alle havde ratet de samme 5 quizzer, så modellen kunne regne sig frem til svaret.</li>
+<li>Med mere varierede data rammer modellen kun lidt over at gætte (64 % mod 55 %). Det er det ærlige tal.</li>
+<li>Mere og mere forskelligartede data er vigtigere end en smartere model.</li></ul></section><section><h2>1. Problemet og hvorfor decision tree</h2><p><b>Hensigt:</b> Suggest-knappen i appen skal anbefale en quiz, brugeren ikke har prøvet.</p><p><b>Spørgsmålet til modellen:</b> vil brugeren give quizzen 4 eller 5 (<code>likes_quiz</code> = 1) ud fra brugerens andre ratings? Ja/nej, altså klassifikation som bankkunde-eksemplet.</p><p><b>Hvorfor decision tree:</b> dataene er en lille tabel med få forståelige features, og træet kan tegnes, så jeg kan vise, hvilke spørgsmål modellen stiller.</p><p><b>Hvorfor også XGBoost:</b> det er samme metode som i lektion 9, og jeg kan sammenligne et enkelt træ med mange træer.</p></section><section><h2>2. Data</h2><img src="../billeder/ml-data.png" style="width:85%"><p><b>Hvad:</b> <code>real_ratings.csv</code> (person, quiz, rating 1–5), <code>real_users.csv</code> (hvad trækker mest) og quizzernes tags, pris og ugedag fra appen.</p><p><b>Hvorfor tjekke:</b> modellen kan ikke bruge tomme felter. Her er der 0 manglende værdier.</p><p><b>Tal:</b> 15 personer × 5 quizzer = 75 ratings. Efter spørgeskemaet 35 personer og 164 ratings, hvoraf 46 % er 4 eller 5.</p></section><section><h2>3. Fra rating til række (features)</h2><pre>LIKED_RATING = 4
+WANTED_TAGS = {&quot;price&quot;: &quot;Free&quot;, &quot;prize&quot;: &quot;Prize&quot;, &quot;deal&quot;: &quot;Deal&quot;}
+
+
+def build_row(rating):
+    is_same_person = ratings[&quot;person_id&quot;] == rating[&quot;person_id&quot;]
+    logbook = ratings[is_same_person &amp; (ratings[&quot;quiz_id&quot;] != rating[&quot;quiz_id&quot;])]
+    quiz = quizzes.loc[rating[&quot;quiz_id&quot;]]
+    quiz_tags = set(quiz[&quot;tags&quot;])
+    seen_tags = set(quizzes.loc[logbook[&quot;quiz_id&quot;], &quot;tags&quot;].explode())
+    shares_tag = logbook[&quot;quiz_id&quot;].map(lambda quiz_id: bool(quiz_tags &amp; set(quizzes.loc[quiz_id, &quot;tags&quot;])))
+    similar_ratings = logbook.loc[shares_tag, &quot;rating&quot;]
+    wanted_tag = WANTED_TAGS.get(users.loc[rating[&quot;person_id&quot;], &quot;matters_most&quot;])
+    return {
+        &quot;person_id&quot;: rating[&quot;person_id&quot;],
+        &quot;day&quot;: quiz[&quot;days&quot;][0],
+        &quot;price_dkk&quot;: quiz[&quot;priceDkk&quot;],
+        &quot;tag_match&quot;: len(quiz_tags &amp; seen_tags) / len(quiz_tags),
+        &quot;tag_rating&quot;: similar_ratings.mean() if len(similar_ratings) else 0,
+        &quot;has_wanted_tag&quot;: int(wanted_tag in quiz_tags),
+        &quot;likes_quiz&quot;: int(rating[&quot;rating&quot;] &gt;= LIKED_RATING),
+    }
+
+
+dataFrame = pd.DataFrame([build_row(rating) for _, rating in ratings.iterrows()])
+print(dataFrame.head())</pre><p><b>Idéen:</b> én rating bliver til én række. Quizzen gemmes væk, og personens <i>andre</i> quizzer er logbogen, ligesom i appen.</p><p><b>tag_match:</b> hvor stor en del af quizzens tags har personen mødt før?<br><b>tag_rating:</b> hvad gav personen i gennemsnit til quizzer med de samme tags?<br><b>has_wanted_tag:</b> har quizzen det tag, personen ønsker (pris → Free, præmie → Prize, tilbud → Deal)?</p><p><b>Hvorfor:</b> det er præcis de oplysninger, appen selv har, når den skal anbefale. Målet <code>likes_quiz</code> er 1 ved rating 4–5.</p></section><section><h2>4. Del data i træning og test</h2><pre>X = dataFrame[[&quot;day&quot;, &quot;price_dkk&quot;, &quot;tag_match&quot;, &quot;tag_rating&quot;, &quot;has_wanted_tag&quot;]]
+y = dataFrame[&quot;likes_quiz&quot;]
+
+X = pd.get_dummies(X)
+feature_names = X.columns.tolist()
+columnNames = list(X.columns)
+
+X = X.values
+y = y.values
+
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+
+print(f&quot;Training rows: {len(X_train)}, test rows: {len(X_test)}&quot;)</pre><p><b>get_dummies</b> laver ugedagen om til 0/1-kolonner, fordi modellen kun forstår tal.</p><p><b>80/20-deling</b> med <code>random_state=42</code> (som hos Jon): modellen lærer på 80 % og testes på 20 %, den ikke har set. Det viser, om den kan gætte nyt.</p><p><b>35 personer:</b> 131 træningsrækker og 33 testrækker. <b>15 personer:</b> 60 og 15.</p></section><section><h2>5. Decision tree</h2><pre>tree_model = DecisionTreeClassifier(max_depth=4, min_samples_split=10, random_state=42)
+tree_model.fit(X_train, y_train)
+y_pred_tree = tree_model.predict(X_test)
+
+print(f&quot;Decision Tree Accuracy: {accuracy_score(y_test, y_pred_tree):.4f}&quot;)
+print(classification_report(y_test, y_pred_tree))
+
+importances = tree_model.feature_importances_
+indices = np.argsort(importances)[::-1]
+
+plt.figure(figsize=(10, 6))
+plt.title(&quot;Decision Tree Feature Importance&quot;)
+plt.bar(range(len(importances)), importances[indices])
+plt.xticks(range(len(importances)), [feature_names[i] for i in indices], rotation=90)
+plt.tight_layout()
+plt.show()</pre><p><b>Indstillinger:</b> <code>max_depth=4</code> og <code>min_samples_split=10</code> som i lektion 9. De holder træet lille, så det ikke lærer data udenad.</p><p><b>Sådan læses en boks:</b> spørgsmål øverst, ja til venstre, nej til højre. Blå = flest ja, orange = flest nej. <b>gini</b> er urenhed: 0 betyder, at alle i boksen svarer ens.</p></section><section><h2>6. Træet med 15 personer</h2><img src="../billeder/ml-trae-15.png" style="width:100%"><p><b>Læring:</b> med 15 personer spurgte træet først til rating af lignende quizzer (<code>tag_rating</code>). Det var en genvej, for alle havde ratet de samme 5 quizzer.</p></section><section><h2>7. Træet med 35 personer</h2><img src="../billeder/ml-trae-35.png" style="width:100%"><p><b>Læring:</b> nu spørger træet først til <code>tag_match</code>, så til <code>tag_rating</code>. Genvejen er væk, og blade med 0 gini er små (2–9 rækker). Det er tegn på, at træet kun lige kan skille grupperne ad.</p></section><section><h2>8. Hvad bruger træet mest?</h2><div class="two"><figure><img src="../billeder/ml-importance-trae-15.png" style="width:100%"><figcaption>15 personer</figcaption></figure><figure><img src="../billeder/ml-importance-trae-35.png" style="width:100%"><figcaption>35 personer</figcaption></figure></div><p><b>Hvad:</b> søjlerne viser, hvor meget hver feature bidrager til træets beslutninger.</p><p><b>Læring:</b> <code>tag_rating</code> og <code>tag_match</code> betyder mest i begge. <code>has_wanted_tag</code> (det tag, personen ønsker) bruges slet ikke, så jeg kan ikke vise, at den hjælper.</p></section><section><h2>9. Decision tree: resultat</h2><table><tr><th>For svaret "ja"</th><th>15 personer</th><th>35 personer</th></tr>
+<tr><td>Accuracy</td><td>87 %</td><td>58 %</td></tr><tr><td>Precision</td><td>0,83</td><td>0,55</td></tr>
+<tr><td>Recall</td><td>0,83</td><td>0,40</td></tr><tr><td>f1-score</td><td>0,83</td><td>0,46</td></tr></table><p><b>Precision:</b> når modellen siger ja, hvor ofte har den ret?<br><b>Recall:</b> af alle quizzer, personen kunne lide, hvor mange finder modellen?</p><p><b>Læring:</b> med 35 personer finder træet kun 40 % af de quizzer, personerne kunne lide. Et enkelt træ er for simpelt til de nye data.</p></section><section><h2>10. XGBoost</h2><pre>xgb_model = xgb.XGBClassifier(
+    objective=&quot;binary:logistic&quot;,
+    n_estimators=100,
+    learning_rate=0.1,
+    max_depth=4,
+    random_state=42,
+    eval_metric=&quot;auc&quot;,
+)
+xgb_model.fit(X_train, y_train)
+
+y_pred_xgb = xgb_model.predict(X_test)
+y_prob_xgb = xgb_model.predict_proba(X_test)[:, 1]
+
+print(f&quot;XGBoost Accuracy : {accuracy_score(y_test, y_pred_xgb):.4f}&quot;)
+print(classification_report(y_test, y_pred_xgb))
+
+importances = xgb_model.feature_importances_
+indices = np.argsort(importances)[::-1]
+
+plt.figure(figsize=(10, 6))
+plt.title(&quot;XGBoost Feature Importance&quot;)
+plt.bar(range(len(importances)), importances[indices])
+plt.xticks(range(len(importances)), [feature_names[i] for i in indices], rotation=90)
+plt.tight_layout()
+plt.show()</pre><p><b>Idéen:</b> mange små træer efter hinanden, hvor hvert nyt træ retter fejlene fra de forrige. <code>n_estimators=100</code> er antal træer, <code>learning_rate=0.1</code> hvor kraftigt hvert træ retter.</p><p><b>Hvorfor:</b> samme indstillinger som i lektion 9. Jeg vil se, om mange træer slår ét træ.</p></section><section><h2>11. Hvad bruger XGBoost mest?</h2><div class="two"><figure><img src="../billeder/ml-importance-xgboost-15.png" style="width:100%"><figcaption>15 personer</figcaption></figure><figure><img src="../billeder/ml-importance-xgboost-35.png" style="width:100%"><figcaption>35 personer</figcaption></figure></div><p><b>Læring:</b> XGBoost fordeler vægten bredere end træet. Med 35 personer er <code>tag_match</code> størst, og pris og ugedage fylder også. Når vægten er så spredt, er der ikke ét tydeligt mønster i data.</p></section><section><h2>12. Confusion matrix og nyt gæt</h2><pre>model = xgb.XGBClassifier(
+    objective=&quot;binary:logistic&quot;,
+    n_estimators=100,
+    learning_rate=0.1,
+    max_depth=4,
+    random_state=42,
+)
+model.fit(X_train, y_train)
+
+y_pred = model.predict(X_test)
+accuracy = accuracy_score(y_test, y_pred)
+print(&quot;Accuracy:&quot;, accuracy)
+
+conf_matrix = confusion_matrix(y_test, y_pred)
+print(&quot;Confusion Matrix:&quot;)
+print(conf_matrix)
+
+xgb.plot_importance(model)
+plt.title(&quot;XGBoost Feature Importance&quot;)
+plt.show()
+
+new_quiz = {&quot;price_dkk&quot;: 0, &quot;tag_match&quot;: 1.0, &quot;tag_rating&quot;: 4.0, &quot;has_wanted_tag&quot;: 1, &quot;day_Tuesday&quot;: 1}
+newQuiz = [[new_quiz.get(name, 0) for name in columnNames]]
+prediction = model.predict(np.array(newQuiz))
+print(&quot;New quiz prediction (0 = no, 1 = likes it):&quot;, prediction)</pre><div class="two"><table><tr><th>15 personer</th><th>Gættede nej</th><th>Gættede ja</th></tr><tr><td>Svarede nej</td><td>7</td><td>2</td></tr><tr><td>Svarede ja</td><td>0</td><td>6</td></tr></table>
+<table><tr><th>35 personer</th><th>Gættede nej</th><th>Gættede ja</th></tr><tr><td>Svarede nej</td><td>14</td><td>4</td></tr><tr><td>Svarede ja</td><td>8</td><td>7</td></tr></table></div><p><b>Sådan læses den:</b> diagonalen (14 og 7) er rigtige gæt. Før fandt modellen alle 6 quizzer, personen kunne lide. Nu finder den 7 af 15 og overser 8.</p><p><b>Nyt gæt:</b> for en gratis quiz om tirsdagen med kendte tags svarer modellen 1 (kan lide den) i begge kørsler.</p></section><section><h2>13. Hvor ofte bruges hver feature?</h2><div class="two"><figure><img src="../billeder/ml-evaluering-15.png" style="width:100%"><figcaption>15 personer</figcaption></figure><figure><img src="../billeder/ml-evaluering-35.png" style="width:100%"><figcaption>35 personer</figcaption></figure></div><p><b>f0</b> = pris, <b>f1</b> = tag_match, <b>f2</b> = tag_rating, <b>f3</b> = has_wanted_tag, <b>f4–f7</b> = mandag, torsdag, tirsdag, onsdag.</p><p><b>Læring:</b> med 35 personer bruges <code>tag_rating</code> 426 gange og <code>tag_match</code> 163 gange. Modellen støtter sig altså mest på personens øvrige ratings, ikke på pris eller dag.</p></section><section><h2>14. Konklusion og læring</h2><table><tr><th></th><th>15 personer</th><th>35 personer</th></tr><tr><td>Decision tree</td><td>87 %</td><td>58 %</td></tr><tr><td>XGBoost</td><td>87 %</td><td>64 %</td></tr><tr><td>Gæt altid det hyppigste</td><td>60 %</td><td>55 %</td></tr></table><ul><li><b>Hvad virkede:</b> XGBoost slår både træet og at gætte, men kun med ca. 3 rækker af 33.</li><li><b>Hvorfor faldt tallet:</b> med 15 personer kunne modellen regne ud, hvilken quiz der var gemt væk, fordi alle havde ratet de samme 5. Med varierede svar virker den genvej ikke.</li><li><b>Hvorfor stadig usikkert:</b> 33 testrækker er få, og de samme personer er med i både træning og test. Testsættet er også et andet end før, så procenterne kan ikke sammenlignes en til en.</li><li><b>Læring:</b> flere og mere forskelligartede data betyder mere end en smartere model. Resultatet er en brugbar første version af anbefalinger, ikke mere.</li><li><b>Næste skridt:</b> lægge modellen på en gratis webserver, så appens Suggest-knap kan spørge den. Planen er lavet (Cloud Run), men ikke bygget.</li></ul></section></body></html>
