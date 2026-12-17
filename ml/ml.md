@@ -15,11 +15,17 @@ Features: `tag_match`, `tag_rating`, `price_dkk`, `day` (4 kolonner) og `quiz_av
 | Hele personer holdt ude, 30 gentagelser | 80 % / 84 % | 64 % / 61 % |
 | Altid det hyppigste svar i alle ratings | 55 % (ja) | 54 % (nej) |
 
+For svaret ja (35 personer) giver confusion matrixen 10 rigtige ja, 3 falske ja, 5 oversete ja og 15 rigtige nej. Det giver precision 10/13 = 0,77, recall 10/15 = 0,67 og F1 20/28 = 0,71. Træet og XGBoost har samme rapport.
+
+Suggest skal foreslå en quiz, personen ikke har været til. Testen efterligner det: testpersonen er holdt helt ude, og features regnes af personens andre ratings, så personens egen rating bruges kun som facit. Tre metoder vælger hver én quiz pr. testperson. En tilfældig quiz bruger ingen oplysninger, højeste quizgennemsnit bruger kun `quiz_avg_rating`, og XGBoost bruger alle 8 kolonner.
+
 | Suggests topvalg: testpersoner, der kunne lide den valgte quiz | 15 personer | 35 personer |
 |---|---|---|
 | Tilfældig quiz | 56 % | 44 % |
 | Quizzen med det højeste gennemsnit | 97 % | 59 % |
 | XGBoosts topvalg | 94 % | 52 % |
+
+Eksempel (seed 0, 35 personer): for P28 vælger både højeste gennemsnit og XGBoost farfars-bodega (sandsynlighed 0,581), og P28 kunne ikke lide den. For P3 vælger XGBoost leanowski (0,896) og højeste gennemsnit farfars-bodega, og P3 kunne lide begge.
 
 Med 35 personer er 64 % / 61 % det ærlige tal for en ny bruger. Modellen er bedre end at gætte det samme hver gang, men målet på 80 % er ikke nået, og dens topvalg er ikke bedre end blot at vælge den mest populære quiz. Tallene med 15 personer tæller ikke, fordi alle ratede de samme 5 quizzer. Det, der mangler, er flere brugere.
 
