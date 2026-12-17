@@ -2,6 +2,7 @@ import {useRef, useState} from 'react';
 import {buildLogFromFormFields, getLogValidationError} from '@/features/logbook/logic/logForm';
 import {formatQuizDropdownText, getPhotoErrorMessage, getSaveErrorMessage} from '@/features/logbook/logic/logFormatting';
 import {generateNewLogId, saveLogAndRating} from '@/features/logbook/api/logService';
+import {requestModelRetraining} from '@/features/logbook/api/modelTrainingService';
 import {pickPhotos, uploadLogPhotos} from '@/features/logbook/api/photoService';
 import {getAllQuizzes, getQuizById, sortQuizzesByName} from '@/features/quizzes/logic/quizCatalog';
 import {getMostRecentQuizDateOrToday, getRecentQuizDates} from '@/features/quizzes/logic/quizSchedule';
@@ -63,6 +64,9 @@ export default function useLogQuizForm({userId, initialQuizId, onSaved}) {
         logIdRef.current ??= generateNewLogId(userId);
         await uploadLogPhotos(userId, logIdRef.current, photoUris);
         await saveLogAndRating(userId, logIdRef.current, log);
+        if (log.quizId !== null) {
+            requestModelRetraining();
+        }
     }
 
     async function validateAndSaveLog() {
